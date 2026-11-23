@@ -243,6 +243,25 @@ class GetDepotPerformanceTest {
   }
 
   @Test
+  @SqlMergeMode(MERGE)
+  @Sql(statements = """
+      INSERT INTO DEPOT(ID, NAME, CURRENCY, CREATED_AT, UPDATED_AT, VERSION)
+      VALUES (100, 'D1', 'USD', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 0);
+      INSERT INTO TRANSACTION(ID, DATE, TIME, DEPOT_ID, SECURITY_ID, TRANSACTION_TYPE, SECURITY_COUNT_ORIGINAL, SECURITY_COUNT_SPLIT_ADJUSTED, GROSS_VALUE, TAX, FEE, CREATED_AT, UPDATED_AT, VERSION)
+      VALUES  (2001, '2023-11-30', null, 100, (SELECT ID FROM SECURITY WHERE NAME = 'Diageo'), 'BUY', '10', null, '400', null, null, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 0);
+      INSERT INTO HISTORICAL_SECURITY_PRICE (SECURITY_ID, DATA_SOURCE_ID, PRICE, CURRENCY, DATE, CREATED_AT, UPDATED_AT)
+      VALUES ((SELECT ID FROM SECURITY WHERE NAME = 'Diageo'), 103, 28.5, 'GBP', '2023-12-01', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP);
+      """)
+  void getDepotPerformance_priceInNeitherEurNorDepotCurrency_convertedThroughEur() throws Exception {
+    MvcResult mvcResult = getDepotPerformance(Set.of(100L)).andExpect(status().isOk()).andReturn();
+    DepotPerformanceDto responseBody = objectMapper.readValue(mvcResult.getResponse().getContentAsString(), DepotPerformanceDto.class);
+
+    // 10 * 28.5 (GBP) * 1.0875 (EUR to USD) / 0.86045 (EUR to GBP), the rates of 2023-12-01
+    assertThat(findByDate(responseBody.getValues(), LocalDate.of(2023, DECEMBER, 1)).getAbsoluteValue())
+        .isCloseTo(new BigDecimal("360.20396"), ACCURACY_ONE_THOUSANDTH);
+  }
+
+  @Test
   void getDepotPerformance_noTransactions_ok() throws Exception {
     MvcResult mvcResult = getDepotPerformance(Set.of(EMPTY_DEPOT)).andExpect(status().isOk()).andReturn();
     DepotPerformanceDto responseBody = objectMapper.readValue(mvcResult.getResponse().getContentAsString(), DepotPerformanceDto.class);
