@@ -26,6 +26,7 @@ import static java.time.Month.JANUARY;
 import static java.time.Month.JULY;
 import static java.time.Month.MARCH;
 import static java.time.Month.OCTOBER;
+import static java.util.Collections.nCopies;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.context.jdbc.SqlMergeMode.MergeMode.MERGE;
@@ -42,11 +43,13 @@ import java.sql.Connection;
 import java.sql.Date;
 import java.sql.DriverManager;
 import java.sql.PreparedStatement;
+import java.sql.SQLException;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.List;
+import java.util.Map;
 import java.util.Random;
 import java.util.Set;
 import org.junit.jupiter.api.BeforeEach;
@@ -63,6 +66,21 @@ import org.springframework.test.web.servlet.ResultActions;
 class GetDepotPerformanceTest {
 
   private static final String ENDPOINT = "/depot-performance";
+
+  private static final LocalDate LAST_PRICE_DATE = LocalDate.of(2023, DECEMBER, 29);
+  private static final BigDecimal PRICE_ON_LAST_PRICE_DATE = new BigDecimal("100");
+  // chosen so the expected depot values on LAST_PRICE_DATE are exact
+  private static final Map<String, BigDecimal> RATES_FROM_EUR_ON_LAST_PRICE_DATE = Map.ofEntries(
+      Map.entry("USD", new BigDecimal("1.6")),
+      Map.entry("JPY", new BigDecimal("160")),
+      Map.entry("GBP", new BigDecimal("0.8")),
+      Map.entry("CHF", new BigDecimal("1")),
+      Map.entry("SEK", new BigDecimal("10")),
+      Map.entry("NOK", new BigDecimal("12.5")),
+      Map.entry("DKK", new BigDecimal("6.4")),
+      Map.entry("PLN", new BigDecimal("4")),
+      Map.entry("AUD", new BigDecimal("2")),
+      Map.entry("CAD", new BigDecimal("1.25")));
 
   private final ObjectMapper objectMapper = new ObjectMapper().findAndRegisterModules();
 
@@ -243,6 +261,25 @@ class GetDepotPerformanceTest {
   }
 
   @Test
+  @SqlMergeMode(MERGE)
+  @Sql(statements = """
+      INSERT INTO DEPOT(ID, NAME, CURRENCY, CREATED_AT, UPDATED_AT, VERSION)
+      VALUES (100, 'D1', 'USD', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 0);
+      INSERT INTO TRANSACTION(ID, DATE, TIME, DEPOT_ID, SECURITY_ID, TRANSACTION_TYPE, SECURITY_COUNT_ORIGINAL, SECURITY_COUNT_SPLIT_ADJUSTED, GROSS_VALUE, TAX, FEE, CREATED_AT, UPDATED_AT, VERSION)
+      VALUES  (2001, '2023-11-30', null, 100, (SELECT ID FROM SECURITY WHERE NAME = 'Diageo'), 'BUY', '10', null, '400', null, null, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 0);
+      INSERT INTO HISTORICAL_SECURITY_PRICE (SECURITY_ID, DATA_SOURCE_ID, PRICE, CURRENCY, DATE, CREATED_AT, UPDATED_AT)
+      VALUES ((SELECT ID FROM SECURITY WHERE NAME = 'Diageo'), 103, 28.5, 'GBP', '2023-12-01', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP);
+      """)
+  void getDepotPerformance_priceInNeitherEurNorDepotCurrency_convertedThroughEur() throws Exception {
+    MvcResult mvcResult = getDepotPerformance(Set.of(100L)).andExpect(status().isOk()).andReturn();
+    DepotPerformanceDto responseBody = objectMapper.readValue(mvcResult.getResponse().getContentAsString(), DepotPerformanceDto.class);
+
+    // 10 * 28.5 (GBP) * 1.0875 (EUR to USD) / 0.86045 (EUR to GBP), the rates of 2023-12-01
+    assertThat(findByDate(responseBody.getValues(), LocalDate.of(2023, DECEMBER, 1)).getAbsoluteValue())
+        .isCloseTo(new BigDecimal("360.20396"), ACCURACY_ONE_THOUSANDTH);
+  }
+
+  @Test
   void getDepotPerformance_noTransactions_ok() throws Exception {
     MvcResult mvcResult = getDepotPerformance(Set.of(EMPTY_DEPOT)).andExpect(status().isOk()).andReturn();
     DepotPerformanceDto responseBody = objectMapper.readValue(mvcResult.getResponse().getContentAsString(), DepotPerformanceDto.class);
@@ -268,12 +305,48 @@ class GetDepotPerformanceTest {
   @SqlMergeMode(MERGE)
   @Sql(statements = "DELETE FROM EXCHANGE_RATE;")
   void getDepotPerformance_tenYearsOfForeignCurrencyPrices_respondsWithinAcceptableTime() throws Exception {
-    List<Long> securityIds = List.of(MSFT, AAPL, HAG, VNGGF, ASML, NVDA, DHR, CRM, MAIN, QCOM);
     // one distinct, non-EUR currency per security (see ServerConfigurationServiceImpl.SUPPORTED_CURRENCIES) - every
     // single price row now needs its own currency pair's exchange rate, instead of all 10 sharing one
     List<String> currencies = List.of("USD", "JPY", "GBP", "CHF", "SEK", "NOK", "DKK", "PLN", "AUD", "CAD");
+    insertTenYearsOfPrices(EMPTY_DEPOT, currencies, currencies);
+
+    long start = System.currentTimeMillis();
+    MvcResult mvcResult = getDepotPerformance(Set.of(EMPTY_DEPOT)).andExpect(status().isOk()).andReturn();
+    long elapsed = System.currentTimeMillis() - start;
+    assertThat(elapsed).isLessThan(3000);
+
+    // ensures every price on LAST_PRICE_DATE is converted into EUR: 10 shares * PRICE_ON_LAST_PRICE_DATE / the price currency's rate in
+    // RATES_FROM_EUR_ON_LAST_PRICE_DATE, summed over the ten securities
+    DepotPerformanceDto responseBody = objectMapper.readValue(mvcResult.getResponse().getContentAsString(), DepotPerformanceDto.class);
+    assertThat(findByDate(responseBody.getValues(), LAST_PRICE_DATE).getAbsoluteValue()).isEqualByComparingTo("4767.5");
+  }
+
+  @Test
+  @SqlMergeMode(MERGE)
+  @Sql(statements = """
+      DELETE FROM EXCHANGE_RATE;
+      INSERT INTO DEPOT(ID, NAME, CURRENCY, CREATED_AT, UPDATED_AT, VERSION)
+      VALUES (100, 'GBP Depot', 'GBP', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 0);
+      """)
+  void getDepotPerformance_tenYearsOfPricesConvertedThroughEur_respondsWithinAcceptableTime() throws Exception {
+    // every price is in USD and the only rates stored are from EUR into USD and into GBP, so EUR is the only route from USD to GBP
+    insertTenYearsOfPrices(100, nCopies(10, "USD"), List.of("USD", "GBP"));
+
+    long start = System.currentTimeMillis();
+    MvcResult mvcResult = getDepotPerformance(Set.of(100L)).andExpect(status().isOk()).andReturn();
+    long elapsed = System.currentTimeMillis() - start;
+    assertThat(elapsed).isLessThan(3000);
+
+    // ensures every price on LAST_PRICE_DATE is converted into GBP through EUR: 10 securities * 10 shares * PRICE_ON_LAST_PRICE_DATE *
+    // GBP's rate / USD's rate, both in RATES_FROM_EUR_ON_LAST_PRICE_DATE
+    DepotPerformanceDto responseBody = objectMapper.readValue(mvcResult.getResponse().getContentAsString(), DepotPerformanceDto.class);
+    assertThat(findByDate(responseBody.getValues(), LAST_PRICE_DATE).getAbsoluteValue()).isEqualByComparingTo("5000");
+  }
+
+  private void insertTenYearsOfPrices(long depotId, List<String> priceCurrencies, List<String> currenciesWithRatesFromEur)
+      throws SQLException {
+    List<Long> securityIds = List.of(MSFT, AAPL, HAG, VNGGF, ASML, NVDA, DHR, CRM, MAIN, QCOM);
     LocalDate firstDate = LocalDate.of(2014, JANUARY, 1);
-    LocalDate lastPriceDate = LocalDate.of(2023, DECEMBER, 29);
     Random random = new Random();
 
     try (Connection connection = DriverManager.getConnection("jdbc:h2:mem:traquity", "test-user", "test-password")) {
@@ -287,22 +360,24 @@ class GetDepotPerformanceTest {
           VALUES (?, 'EUR', ?, ?, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 0)
           """);
 
-      for (LocalDate date = firstDate; !date.isAfter(lastPriceDate); date = date.plusDays(1)) {
+      for (LocalDate date = firstDate; !date.isAfter(LAST_PRICE_DATE); date = date.plusDays(1)) {
         if (date.getDayOfWeek() == SATURDAY || date.getDayOfWeek() == SUNDAY) {
           continue;
         }
+        boolean lastPriceDate = date.equals(LAST_PRICE_DATE);
 
-        for (String currency : currencies) {
+        for (String currency : currenciesWithRatesFromEur) {
           exchangeRateStatement.setDate(1, Date.valueOf(date));
           exchangeRateStatement.setString(2, currency);
-          exchangeRateStatement.setBigDecimal(3, BigDecimal.valueOf(1 + random.nextDouble()));
+          exchangeRateStatement.setBigDecimal(3,
+              lastPriceDate ? RATES_FROM_EUR_ON_LAST_PRICE_DATE.get(currency) : BigDecimal.valueOf(1 + random.nextDouble()));
           exchangeRateStatement.addBatch();
         }
 
         for (int i = 0; i < securityIds.size(); i++) {
           priceStatement.setLong(1, securityIds.get(i));
-          priceStatement.setBigDecimal(2, BigDecimal.valueOf(1 + random.nextDouble() * 500));
-          priceStatement.setString(3, currencies.get(i));
+          priceStatement.setBigDecimal(2, lastPriceDate ? PRICE_ON_LAST_PRICE_DATE : BigDecimal.valueOf(1 + random.nextDouble() * 500));
+          priceStatement.setString(3, priceCurrencies.get(i));
           priceStatement.setDate(4, Date.valueOf(date));
           priceStatement.addBatch();
         }
@@ -315,17 +390,12 @@ class GetDepotPerformanceTest {
           VALUES ('2014-01-01', ?, ?, 'BUY', '10', '1000', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 0)
           """);
       for (long securityId : securityIds) {
-        transactionStatement.setLong(1, EMPTY_DEPOT);
+        transactionStatement.setLong(1, depotId);
         transactionStatement.setLong(2, securityId);
         transactionStatement.addBatch();
       }
       transactionStatement.executeBatch();
     }
-
-    long start = System.currentTimeMillis();
-    getDepotPerformance(Set.of(EMPTY_DEPOT)).andExpect(status().isOk());
-    long elapsed = System.currentTimeMillis() - start;
-    assertThat(elapsed).isLessThan(3000);
   }
 
   /**
