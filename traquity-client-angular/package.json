@@ -65,7 +65,7 @@
     "@ngrx/operators": "^22.0.1",
     "@ngrx/signals": "^22.0.1",
     "@ngrx/store": "^22.0.1",
-    "@openapitools/openapi-generator-cli": "^2.42.2",
+    "@openapitools/openapi-generator-cli": "^2.44.0",
     "@types/node": "^24.19.2",
     "date-fns": "^4.1.0",
     "echarts": "^6.0.0",
