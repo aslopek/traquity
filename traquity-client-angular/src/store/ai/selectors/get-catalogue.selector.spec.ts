@@ -33,27 +33,11 @@ describe('getCatalogueSelector', (): void => {
     expect(getCatalogueSelector(initialState)).toEqual([]);
   });
 
-  it('shows the download button on a not-installed entry when nothing is downloading', (): void => {
-    const [modelA] = getCatalogueSelector(state);
-
-    expect(modelA).toEqual(expect.objectContaining({
-      key: 'model-a',
-      downloading: false,
-      showDownloadButton: true
-    } satisfies Partial<CatalogueEntryViewModel>));
-  });
-
-  it('never shows the download button on an installed entry', (): void => {
-    const [, modelB] = getCatalogueSelector(state);
-
-    expect(modelB.showDownloadButton).toBe(false);
-  });
-
   describe('with a download in progress for one entry', (): void => {
     beforeEach((): void => {
       state = {
         ...state,
-        // model-c is not installed here too, so this block has another not-installed entry to assert the hiding on
+        // model-c is not installed here too, so this block has another not-installed entry to assert on
         models: {'model-b': {path: 'C:\\traquity\\ai\\models\\model-b.gguf', active: true}},
         download: {
           key: 'model-a',
@@ -67,12 +51,11 @@ describe('getCatalogueSelector', (): void => {
 
       expect(modelA).toEqual(expect.objectContaining({
         key: 'model-a',
-        downloading: true,
-        showDownloadButton: false
+        downloading: true
       } satisfies Partial<CatalogueEntryViewModel>));
     });
 
-    it('hides the download button on every other not-installed entry', (): void => {
+    it('reports every other not-installed entry as not downloading', (): void => {
       const catalogue: CatalogueEntryViewModel[] = getCatalogueSelector(state);
       const otherNotInstalled: CatalogueEntryViewModel[] = catalogue.filter(entry => entry.key !== 'model-a' && !entry.installed);
 
@@ -86,7 +69,6 @@ describe('getCatalogueSelector', (): void => {
           license: 'MIT',
           removalFailed: false,
           requiredVram: 3_000_000_000,
-          showDownloadButton: false,
           sizeBytes: 2_500_000_000,
           active: false,
           activationFailed: false

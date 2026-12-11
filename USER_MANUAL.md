@@ -961,8 +961,8 @@ feel like the application hangs.
 ### Downloading, activating and removing
 
 **Download** asks for a folder to put the model file in and then runs in the background — the progress, speed and remaining time appear in
-the app header, so you can keep using the app while it downloads. TraQuity checks that the folder's disk has room before it starts Only one
-download runs at a time.
+the app header, so you can keep using the app while it downloads. TraQuity checks that the folder's disk has space before it starts. Only
+one download runs at a time: while one runs, every **Download** button is disabled.
 
 **Activate** makes a downloaded model the one the app uses. At most one model is active at any given time, so activating one deactivates any
 other.

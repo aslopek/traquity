@@ -7,8 +7,6 @@ export type CatalogueEntryViewModel = CatalogueEntry & {
   /** True exactly for the one entry `state.download` names, if any. */
   downloading: boolean
   error: string | null
-  /** False for an installed entry, and for a not-installed one while any download - its own or another entry's - is running. */
-  showDownloadButton: boolean
   /** True exactly when the most recent removal attempt for this entry failed. */
   removalFailed: boolean
   /** True exactly for the currently active model. */
@@ -32,7 +30,6 @@ export function getCatalogueSelector(
       installed,
       downloading: download != null && download.key === entry.key,
       error: state.downloadErrors[entry.key] ?? null,
-      showDownloadButton: !installed && download == null,
       removalFailed: state.removalErrors[entry.key] != null,
       active: entry.key === activeKey,
       activationFailed: state.activationErrors[entry.key] != null,
