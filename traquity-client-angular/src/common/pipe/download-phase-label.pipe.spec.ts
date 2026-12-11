@@ -1,8 +1,8 @@
 import {describe, expect, it} from '@jest/globals';
-import {AiDownloadPhaseLabelPipe} from './ai-download-phase-label.pipe';
+import {DownloadPhaseLabelPipe} from './download-phase-label.pipe';
 
-describe('AiDownloadPhaseLabelPipe', (): void => {
-  const pipe: AiDownloadPhaseLabelPipe = new AiDownloadPhaseLabelPipe();
+describe('DownloadPhaseLabelPipe', (): void => {
+  const pipe: DownloadPhaseLabelPipe = new DownloadPhaseLabelPipe();
 
   it('labels the verifying phase', (): void => {
     expect(pipe.transform('verifying')).toBe('Verifying…');
@@ -12,7 +12,7 @@ describe('AiDownloadPhaseLabelPipe', (): void => {
     expect(pipe.transform('installing')).toBe('Installing…');
   });
 
-  it('has no label for the downloading phase, so the byte-derived line takes over', (): void => {
+  it('has no label for the downloading phase', (): void => {
     expect(pipe.transform('downloading')).toBeUndefined();
   });
 });

@@ -4,11 +4,14 @@ import {
   MemoizedSelector
 } from '@ngrx/store';
 import {Page} from '../../app/page.type';
+import {getActiveAiDownload} from '../ai/ai.selector';
 import {AppConfigState} from './app-config.state';
 import {
   appConfigSlice,
   AppState
 } from '../app.state';
+import {ActiveDownload, getActiveDownloadSelector} from './selectors/get-active-download.selector';
+import {isDownloadActiveSelector} from './selectors/is-download-active.selector';
 
 const appConfigSelector: MemoizedSelector<AppState, AppConfigState>
   = createFeatureSelector<AppConfigState>(appConfigSlice);
@@ -56,3 +59,9 @@ export const isDevModeActive: MemoizedSelector<AppState, boolean>
 export const isSideMenuOpen: MemoizedSelector<AppState, boolean>
   = createSelector(appConfigSelector,
   (state: AppConfigState) => state.sideMenuOpen);
+
+export const getActiveDownload: MemoizedSelector<AppState, ActiveDownload | null>
+  = createSelector(getActiveAiDownload, getActiveDownloadSelector);
+
+export const isDownloadActive: MemoizedSelector<AppState, boolean>
+  = createSelector(getActiveDownload, isDownloadActiveSelector);

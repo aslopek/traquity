@@ -71,16 +71,17 @@
                 }
 
                 <div class="ai-model__actions">
-                    @if (entry.showDownloadButton) {
-                        <button matButton="filled"
-                                (click)="download(entry.key)">
-                            Download
-                        </button>
-                    } @else if (entry.installed) {
+                    @if (entry.installed) {
                         <button matButton
                                 class="tq-danger"
                                 (click)="openRemoveDialog(entry)">
                             Remove
+                        </button>
+                    } @else {
+                        <button matButton="filled"
+                                [disabled]="downloadActive()"
+                                (click)="download(entry.key)">
+                            Download
                         </button>
                     }
                     @if (entry.installed && !entry.active) {
