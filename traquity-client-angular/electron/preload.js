@@ -160,6 +160,41 @@ contextBridge.exposeInMainWorld('traquityAi', {
   }
 });
 
+/** @import {UpdateDownloadProgress} from './update/update-download.js' */
+/** @import {AvailableUpdate, UpdateDownloadOutcome, UpdateFolderOutcome} from './ipc/update-bridge.js' */
+
+// The four request/response channels below plus `update:downloadProgress` are duplicated against `ipc/update-bridge.js`:
+//   - `update:getAvailable`
+//   - `update:pickFolder`
+//   - `update:download`
+//   - `update:showInFolder`
+//   - `update:downloadProgress` (push, main -> renderer)
+// The manual checklist (`electron/LLM.md`) is what keeps the two copies in step.
+contextBridge.exposeInMainWorld('traquityUpdate', {
+  /** @returns {Promise<AvailableUpdate | null>} */
+  getAvailableUpdate: () => ipcRenderer.invoke('update:getAvailable'),
+
+  /** @returns {Promise<UpdateFolderOutcome>} */
+  pickDownloadFolder: () => ipcRenderer.invoke('update:pickFolder'),
+
+  /** @returns {Promise<UpdateDownloadOutcome>} */
+  downloadUpdate: () => ipcRenderer.invoke('update:download'),
+
+  /** @returns {Promise<void>} */
+  showDownloadInFolder: () => ipcRenderer.invoke('update:showInFolder'),
+
+  /**
+   * @param {(progress: UpdateDownloadProgress) => void} listener
+   * @returns {() => void} unsubscribes the listener
+   */
+  onUpdateDownloadProgress: (listener) => {
+    /** @param {unknown} _event @param {UpdateDownloadProgress} progress */
+    const wrapped = (_event, progress) => listener(progress);
+    ipcRenderer.on('update:downloadProgress', wrapped);
+    return () => ipcRenderer.removeListener('update:downloadProgress', wrapped);
+  }
+});
+
 // `traquityFiles` registers no IPC channel: `webUtils.getPathForFile` is answered inside the preload itself, so
 // there is no channel-name literal here that `ipc/` has to be kept in step with.
 contextBridge.exposeInMainWorld('traquityFiles', {
