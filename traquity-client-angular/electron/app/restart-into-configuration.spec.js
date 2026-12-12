@@ -24,6 +24,9 @@ describe('restartIntoConfiguration', () => {
   const request = jest.fn(() => {
     calls.push('request()');
   });
+  const stopUpdateDownload = jest.fn(/** @type {() => Promise<void>} */ (async () => {
+    calls.push('stopUpdateDownload()');
+  }));
   const stop = jest.fn(/** @type {() => Promise<void>} */ (async () => {
     calls.push('stop()');
   }));
@@ -37,18 +40,39 @@ describe('restartIntoConfiguration', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     calls = [];
+    stopUpdateDownload.mockImplementation(async () => {
+      calls.push('stopUpdateDownload()');
+    });
 
     configureOnNextStart = {request};
     backendProcess = {stop};
     app = {relaunch, exit};
 
-    restartIntoConfiguration = createRestartIntoConfiguration({configureOnNextStart, backendProcess, app});
+    restartIntoConfiguration = createRestartIntoConfiguration({configureOnNextStart, stopUpdateDownload, backendProcess, app});
   });
 
-  it('sets the flag, stops the backend, relaunches and exits, in that order', async () => {
+  it('sets the flag, stops the update download and the backend, relaunches and exits, in that order', async () => {
     await restartIntoConfiguration.restart();
 
-    expect(calls).toEqual(['request()', 'stop()', 'relaunch()', 'exit(0)']);
+    expect(calls).toEqual(['request()', 'stopUpdateDownload()', 'stop()', 'relaunch()', 'exit(0)']);
+  });
+
+  it('calls stopUpdateDownload with no arguments', async () => {
+    await restartIntoConfiguration.restart();
+
+    expect(stopUpdateDownload).toHaveBeenCalledTimes(1);
+    expect(stopUpdateDownload).toHaveBeenCalledWith();
+  });
+
+  it('waits for the update download to end before stopping the backend', async () => {
+    stopUpdateDownload.mockImplementation(() => new Promise(() => undefined));
+
+    void restartIntoConfiguration.restart();
+    await Promise.resolve();
+
+    expect(stop).not.toHaveBeenCalled();
+    expect(relaunch).not.toHaveBeenCalled();
+    expect(exit).not.toHaveBeenCalled();
   });
 
   it('calls request with no arguments', async () => {

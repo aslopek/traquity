@@ -1,4 +1,5 @@
-const {app, dialog, ipcMain} = require('electron');
+const {app, dialog, ipcMain, shell} = require('electron');
+const {getTrustedRoot} = require('@sigstore/tuf');
 const spawn = require('child_process').spawn;
 const spawnSync = require('child_process').spawnSync;
 const path = require('path');
@@ -26,6 +27,12 @@ const {createAiDialogs} = require('./window/ai-dialogs.js');
 const {createStartupMode} = require('./window/startup-mode.js');
 const {createStartupBridge} = require('./ipc/startup-bridge.js');
 const {createAiBridge} = require('./ipc/ai-bridge.js');
+const {createUpdateBridge} = require('./ipc/update-bridge.js');
+const {createUpdateDialogs} = require('./window/update-dialogs.js');
+const {lookUpRelease} = require('./update/release-lookup.js');
+const {downloadUpdate} = require('./update/update-download.js');
+const {verifyReleaseArchive} = require('./update/verify-release-archive.js');
+const {GITHUB_TUF_ROOT_PATH, loadTrustedRoot} = require('./update/trusted-root.js');
 const {isTrustedSender} = require('./ipc/trusted-sender.js');
 const {createMainWindow, getMainWindow} = require('./window/main-window.js');
 const {findJavaOnPath, normalizeToJavaBinary} = require('./java/java-path.js');
@@ -52,6 +59,7 @@ ensureAppDataDir();
 
 const logPath = path.join(appDataDir, 'traquity.log');
 const logFile = createLogFile({fileSystem: fs, logPath});
+const tufCachePath = path.join(appDataDir, 'tuf');
 
 const configFile = createConfigFile({
   fileSystem: fs,
@@ -106,6 +114,11 @@ const aiDialogs = createAiDialogs({
   dialog,
   getParentWindow: getMainWindow
 });
+const updateDialogs = createUpdateDialogs({
+  dialog,
+  shell,
+  getParentWindow: getMainWindow
+});
 // `NodeJS.ProcessEnv` is a pure index signature (`interface ProcessEnv extends Dict<string> {}`), so it is never
 // structurally assignable to named keys a boundary declares as required, as a `Pick<>` of them does - the assertion
 // is what the real `process.env` needs there, not a sign of a wrong type upstream.
@@ -142,7 +155,35 @@ const backendProcess = createBackendProcess({
   delay
 });
 
-const restartIntoConfiguration = createRestartIntoConfiguration({configureOnNextStart, backendProcess, app});
+const updateBridge = createUpdateBridge({
+  state: {release: null, folder: null, downloadedPath: null, runningDownload: null},
+  abortController: new AbortController(),
+  ipcMain,
+  lookUpRelease: signal => lookUpRelease({
+    fetch,
+    currentVersion: app.getVersion(),
+    platform: process.platform,
+    arch: process.arch,
+    signal
+  }),
+  downloadUpdate: downloadUpdateArchive,
+  updateDialogs,
+  hasEnoughFreeSpace: checkFreeSpace,
+  delay,
+  platform: process.platform,
+  arch: process.arch,
+  getMainWindow,
+  tlsOverridden,
+  isTrustedSender: (event) => isTrustedSender(event, getMainWindow()),
+  log: logFile.write
+});
+
+const restartIntoConfiguration = createRestartIntoConfiguration({
+  configureOnNextStart,
+  stopUpdateDownload: updateBridge.stop,
+  backendProcess,
+  app
+});
 
 const startupMode = createStartupMode({
   configFile,
@@ -255,6 +296,36 @@ function downloadAiModel(entry, targetDirectory, onProgress) {
 }
 
 /**
+ * @param {string} tag
+ * @param {import('./update/release-lookup.js').ReleaseArchive} archive
+ * @param {string} targetDirectory
+ * @param {(progress: import('./update/update-download.js').UpdateDownloadProgress) => void} onProgress
+ * @param {AbortSignal} signal
+ * @returns {Promise<import('./update/update-download.js').UpdateDownloadResult>}
+ */
+function downloadUpdateArchive(tag, archive, targetDirectory, onProgress, signal) {
+  return downloadUpdate({
+    archive,
+    targetDirectory,
+    fetch,
+    fileSystem: fs,
+    now: () => Date.now(),
+    onProgress,
+    verifyArchive: archivePath => verifyReleaseArchive({
+      archivePath,
+      archiveName: archive.name,
+      tag,
+      fetch,
+      createReadStream: filePath => fs.createReadStream(filePath),
+      loadTrustedRoot: () => loadTrustedRoot({getTrustedRoot, rootPath: GITHUB_TUF_ROOT_PATH, cachePath: tufCachePath}),
+      signal,
+      log: logFile.write
+    }),
+    signal
+  });
+}
+
+/**
  * @param {string} directory
  * @param {number} requiredBytes
  * @returns {boolean}
@@ -357,10 +428,21 @@ app.on('ready', () => {
     isTrustedSender: (event) => isTrustedSender(event, getMainWindow()),
     log: logFile.write
   }).register();
+  updateBridge.register();
   createMainWindow();
 });
 
+// macOS ⌘Q closes the windows without `window-all-closed`
+app.on('before-quit', (event) => {
+  if (!updateBridge.isDownloading()) {
+    return;
+  }
+  event.preventDefault();
+  void updateBridge.stop().then(() => app.quit());
+});
+
 app.on('window-all-closed', async () => {
+  await updateBridge.stop();
   await backendProcess.stop();
   app.quit();
   process.exit(0);
