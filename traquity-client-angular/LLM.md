@@ -62,7 +62,7 @@ Angular + NgRx frontend, packaged as the Electron desktop app. Root `LLM.md` cov
   user-inserted file previews (treat as attacker-controlled content), security names, security symbols, security/transaction
   type display names and icons. Never render these fields raw.
 - **Generated API clients** (`src/gen/api/<domain>/`): one Angular service per spec, injected directly into
-  effects/Signal Store code. No handwritten HTTP layer on top, except the GitHub update check.
+  effects/Signal Store code. No handwritten HTTP layer on top.
 - **Charts**: `ngx-echarts`, only the types/components registered centrally in `app.config.ts`. Add new echarts features there,
   never ad hoc per component.
 - **Derived state belongs in the store; rendered artifacts belong in pipes.** The split is by what the thing *is*:

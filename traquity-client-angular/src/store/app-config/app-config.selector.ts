@@ -5,6 +5,7 @@ import {
 } from '@ngrx/store';
 import {Page} from '../../app/page.type';
 import {getActiveAiDownload} from '../ai/ai.selector';
+import {getActiveUpdateDownload} from '../update/update.selector';
 import {AppConfigState} from './app-config.state';
 import {
   appConfigSlice,
@@ -61,7 +62,7 @@ export const isSideMenuOpen: MemoizedSelector<AppState, boolean>
   (state: AppConfigState) => state.sideMenuOpen);
 
 export const getActiveDownload: MemoizedSelector<AppState, ActiveDownload | null>
-  = createSelector(getActiveAiDownload, getActiveDownloadSelector);
+  = createSelector(getActiveAiDownload, getActiveUpdateDownload, getActiveDownloadSelector);
 
 export const isDownloadActive: MemoizedSelector<AppState, boolean>
   = createSelector(getActiveDownload, isDownloadActiveSelector);

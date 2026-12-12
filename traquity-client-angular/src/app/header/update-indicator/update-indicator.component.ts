@@ -1,9 +1,14 @@
-import {Component, inject, OnInit, Signal} from '@angular/core';
+import {Component, inject, Signal} from '@angular/core';
 import {MatIconButton} from '@angular/material/button';
+import {MatDialog} from '@angular/material/dialog';
 import {MatIcon} from '@angular/material/icon';
 import {MatTooltip} from '@angular/material/tooltip';
-import {GithubRelease} from './github-release.type';
-import {UpdateCheckService} from './update-check.service';
+import {Store} from '@ngrx/store';
+import {AvailableUpdate} from '../../../bridge/update-bridge.type';
+import {isDownloadActive} from '../../../store/app-config/app-config.selector';
+import {AppState} from '../../../store/app.state';
+import {getAvailableUpdate} from '../../../store/update/update.selector';
+import {UpdateDialogComponent} from './update-dialog/update-dialog.component';
 
 @Component({
   selector: 'app-update-indicator',
@@ -15,16 +20,21 @@ import {UpdateCheckService} from './update-check.service';
   templateUrl: 'update-indicator.component.html',
   styleUrl: 'update-indicator.component.scss',
 })
-export class UpdateIndicatorComponent implements OnInit {
+export class UpdateIndicatorComponent {
 
-  private readonly updateCheckService: UpdateCheckService = inject(UpdateCheckService);
-  protected readonly availableUpdate: Signal<GithubRelease | null> = this.updateCheckService.availableUpdate;
+  private readonly store: Store<AppState> = inject(Store);
+  private readonly dialog: MatDialog = inject(MatDialog);
+  protected readonly availableUpdate: Signal<AvailableUpdate | null> = this.store.selectSignal(getAvailableUpdate);
+  protected readonly downloadActive: Signal<boolean> = this.store.selectSignal(isDownloadActive);
 
-  ngOnInit(): void {
-    this.updateCheckService.checkForUpdate();
-  }
-
-  protected openNewTab(url: string): void {
-    window.open(url, '_blank');
+  protected openDialog(): void {
+    this.dialog.open(UpdateDialogComponent, {
+      width: '50%',
+      minWidth: '30em',
+      maxHeight: '85vh',
+      panelClass: 'mat-app-background',
+      autoFocus: false,
+      disableClose: true,
+    });
   }
 }

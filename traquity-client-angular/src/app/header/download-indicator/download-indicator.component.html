@@ -1,6 +1,15 @@
 @if (activeDownload(); as download) {
     <div class="download-indicator">
-        <span class="download-indicator-label">Downloading {{ download.description }}</span>
+        <span class="download-indicator-label">
+            @switch (download.kind) {
+                @case ('ai') {
+                    Downloading {{ download.description }}
+                }
+                @case ('update') {
+                    Downloading TraQuity {{ download.version }}
+                }
+            }
+        </span>
         <app-download-progress [receivedBytes]="download.progress.receivedBytes"
                                [totalBytes]="download.progress.totalBytes ?? undefined"
                                [bytesPerSecond]="download.progress.bytesPerSecond"

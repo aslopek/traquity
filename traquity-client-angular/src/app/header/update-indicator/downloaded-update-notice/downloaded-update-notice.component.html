@@ -1,0 +1,18 @@
+@if (downloadedVersion(); as version) {
+    <div class="downloaded-update-notice">
+        <mat-icon class="downloaded-update-notice__icon"
+                  fontIcon="check_circle">
+        </mat-icon>
+        <span class="downloaded-update-notice__label">TraQuity {{ version }} download complete</span>
+        <button (click)="showInFolder()"
+                matButton>
+            Show in Folder
+        </button>
+        <button (click)="dismiss()"
+                mat-icon-button
+                aria-label="Dismiss"
+                matTooltip="Dismiss">
+            <mat-icon fontIcon="close"></mat-icon>
+        </button>
+    </div>
+}

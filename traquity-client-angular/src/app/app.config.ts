@@ -17,7 +17,10 @@ import {AppConfigEffects} from '../store/app-config/app-config.effects';
 import {appConfigReducer} from '../store/app-config/app-config.reducer';
 import {DividendAnnouncementEffects} from '../store/dividend-announcement/dividend-announcement.effects';
 import {dividendAnnouncementReducer} from '../store/dividend-announcement/dividend-announcement.reducer';
+import {NotificationEffects} from '../store/notification/notification.effects';
 import {notificationReducer} from '../store/notification/notification.reducer';
+import {UpdateEffects} from '../store/update/update.effects';
+import {updateReducer} from '../store/update/update.reducer';
 import {routes} from './app.routes';
 import {initializeStartup} from './startup/startup.initializer';
 import {BarChart, LineChart, PieChart} from 'echarts/charts';
@@ -32,6 +35,7 @@ import {
   dividendAnnouncementSlice,
   notificationSlice,
   securitySlice,
+  updateSlice,
 } from '../store/app.state';
 import {securityReducer} from '../store/security/security.reducer';
 import {SecurityEffects} from '../store/security/security.effects';
@@ -72,13 +76,16 @@ export const appConfig: ApplicationConfig = {
       [dividendAnnouncementSlice]: dividendAnnouncementReducer,
       [notificationSlice]: notificationReducer,
       [securitySlice]: securityReducer,
+      [updateSlice]: updateReducer,
     }),
     provideEffects(
       AiEffects,
       AppConfigEffects,
       DepotEffects,
       DividendAnnouncementEffects,
-      SecurityEffects),
+      NotificationEffects,
+      SecurityEffects,
+      UpdateEffects),
     importProvidersFrom(MatNativeDateModule),
     TqDatePipe,
     {provide: DateAdapter, useClass: TqDateAdapter},

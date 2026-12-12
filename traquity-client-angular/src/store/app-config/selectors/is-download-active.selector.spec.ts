@@ -7,6 +7,7 @@ describe('isDownloadActiveSelector', (): void => {
 
   beforeEach((): void => {
     activeDownload = {
+      kind: 'ai',
       description: 'Model A',
       progress: {
         phase: 'downloading',

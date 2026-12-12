@@ -1,0 +1,39 @@
+@if (availableUpdate(); as update) {
+    <app-title-toolbar (onClose)="close()"
+                       title="TraQuity {{ update.version }} is available">
+    </app-title-toolbar>
+
+    <div class="tq-dialog__body">
+        <app-release-notes [notes]="update.notes"/>
+
+        @if (update.archiveSizeBytes == null) {
+            <div class="tq-notice tq-notice--warn">
+                <mat-icon class="tq-notice__icon"
+                          fontIcon="warning">
+                </mat-icon>
+                <span>TraQuity {{ update.version }} is not offered for {{ update.platform | platformLabel }} {{ update.arch }}.</span>
+            </div>
+        }
+    </div>
+
+    <div class="tq-dialog__actions">
+        @if (update.archiveSizeBytes != null) {
+            <span class="download-size">
+                <span class="tq-muted">Download size:</span>
+                {{ update.archiveSizeBytes | tqByteSize:'MiB':'1.0-0' }}
+            </span>
+        }
+
+        <span class="tq-spacer"></span>
+
+        <button (click)="close()"
+                matButton>
+            Cancel
+        </button>
+        <button (click)="store.download()"
+                matButton="filled"
+                [disabled]="update.archiveSizeBytes == null || downloadActive()">
+            Download
+        </button>
+    </div>
+}
