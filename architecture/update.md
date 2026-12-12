@@ -92,4 +92,5 @@ The free-space check covers the disk the archive is written to, and the last ste
 **Consequences.**
 
 - Every quit path aborts a running download and waits for it to end, at most 10 seconds. The aborted download removes its staging file.
-- A killed process can leave `<archive>.download` behind.
+- A killed process can leave `<archive>.download` behind. So can a quit whose 10-second wait runs out: the TUF client takes no abort signal,
+  so a check waiting on `tuf-repo.github.com` can outlast the wait.

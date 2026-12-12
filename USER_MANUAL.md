@@ -3,7 +3,7 @@
 TraQuity is a free and opensource desktop application for tracking investment portfolios. It records depots, transactions, dividends and
 securities in a single encrypted database file on your own machine. There is no account and no cloud storage. The only outgoing network
 traffic is the market data you configure yourself, the European Central Bank exchange rates, an update check against GitHub, and — if you
-ask for them — a Java runtime download and an AI model download.
+ask for them — a Java runtime download, an AI model download and an update download.
 
 This manual is written to be read both by people and by language models answering questions about TraQuity. Every section states facts in
 short sentences, names buttons and screens exactly as the app labels them, and avoids relying on context from other sections.
@@ -12,6 +12,7 @@ short sentences, names buttons and screens exactly as the app labels them, and a
 
 - [Quick reference](#quick-reference)
 - [Installation](#installation)
+- [Updating TraQuity](#updating-traquity)
 - [What happens when the app starts](#what-happens-when-the-app-starts)
 - [Privacy: what leaves your computer](#privacy-what-leaves-your-computer)
 - [The configuration screen](#the-configuration-screen)
@@ -39,6 +40,7 @@ short sentences, names buttons and screens exactly as the app labels them, and a
 | Database password       | Chosen when the database is created; there is **no recovery**                                                             |
 | Configuration file      | `traquity.config.json` in a `traquity` folder in your home directory, e.g. `C:\Users\<you>\traquity\traquity.config.json` |
 | Log file                | `traquity.log` next to it, deleted and rewritten on every start                                                           |
+| Update signing metadata | `tuf/` in the same `traquity` folder: GitHub's signing metadata for update downloads, safe to delete                      |
 | Downloaded Java runtime | `java/` in the app's working directory (only if you choose the download)                                                  |
 | Downloaded AI model     | A folder you pick per download (only if you choose to download one)                                                       |
 | AI prompt overrides     | `ai/prompts/` in the same `traquity` folder (only if you create them)                                                     |
@@ -58,6 +60,23 @@ to put the app on macOS.
 
 TraQuity needs a Java 25 runtime to run its backend. You do not have to install one beforehand: if none is found, the app opens its
 configuration screen, where you can point it at an existing runtime or download one. See [The Java runtime](#the-java-runtime).
+
+## Updating TraQuity
+
+TraQuity asks GitHub for its latest release once each time the app opens. When that release is newer than the running version, the header
+shows an update button with the tooltip `Update available: <version>`. Click it to see what's new and start the download.
+
+The following failures may occur during the download:
+
+| Message                                                             | Cause                                                            |
+|---------------------------------------------------------------------|------------------------------------------------------------------|
+| `Not enough free space in <folder> to download TraQuity <version>.` | The disk of the picked folder is too full; the dialog stays open |
+| `The download of TraQuity <version> failed.`                        | The transfer broke off, e.g. the network dropped                 |
+| `The download of TraQuity <version> could not be verified.`         | The securitycheck failed, or GitHub could not be reached                 |
+
+While a download is active, all download buttons throughout the app are disabled.
+
+The updater creates a `~/traquity/tuf` cache directory which can be safely deleted at any time.
 
 ## What happens when the app starts
 
@@ -88,9 +107,12 @@ button, in the header and in the top right corner of the unlock and configuratio
 
 What the app sends, and when:
 
-| Recipient                             | When                                           | What it carries                               |
+| Recipient                             | When                                           | What it reveals                               |
 |---------------------------------------|------------------------------------------------|-----------------------------------------------|
 | GitHub (`api.github.com`)             | automatically, once each time the app opens    | nothing of yours; asks for the latest release |
+| GitHub (`api.github.com`)             | only when you start an update download         | nothing of yours; the archive's attestation   |
+| GitHub (`github.com`)                 | only when you start an update download         | nothing of yours; the release archive         |
+| GitHub (`tuf-repo.github.com`)        | only when you start an update download         | nothing of yours; GitHub's signing roots      |
 | European Central Bank                 | automatically, on every backend start          | nothing of yours; the daily rates file        |
 | the market data sources you configure | on every backend start, and on a manual update | the symbol/ISIN and the API key in your URL   |
 | Amazon Corretto (`corretto.aws`)      | only when you start the Java download          | nothing of yours                              |
@@ -1008,11 +1030,12 @@ Upcoming dividend announcements, grouped by week. New announcements also appear 
 
 ### The header
 
-Besides the page controls, the header holds the notification bell for new dividend announcements, an indicator that appears when a newer
-TraQuity release exists on GitHub, a link to the GitHub repository, an **About** dialog with version and third-party license information on
-its `About` tab and the [transparency note](#privacy-what-leaves-your-computer) on its `Transparency` tab, and — while dev mode is active —
-the database button. A running
-[AI model download](#ai-features) shows its progress here too.
+Besides the page controls, the header holds the notification bell for new dividend announcements, the
+[update button](#updating-traquity) that appears when a newer TraQuity release exists on GitHub, a link to the GitHub repository, an
+**About** dialog with version and third-party license information on its `About` tab and the
+[transparency note](#privacy-what-leaves-your-computer) on its `Transparency` tab, and — while dev mode is active — the database button. A
+running [AI model download](#ai-features) or [update download](#updating-traquity) shows its progress here too, and a verified update
+download its completion notice.
 
 ## Currency conversion
 

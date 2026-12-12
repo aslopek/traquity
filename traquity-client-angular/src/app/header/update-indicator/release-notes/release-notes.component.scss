@@ -1,0 +1,17 @@
+.release-notes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tq-space-3);
+
+  h3:not(:first-child) {
+    margin-top: var(--tq-space-3);
+  }
+
+  ul {
+    display: flex;
+    flex-direction: column;
+    gap: var(--tq-space-2);
+    margin: 0;
+    padding-left: var(--tq-space-5);
+  }
+}

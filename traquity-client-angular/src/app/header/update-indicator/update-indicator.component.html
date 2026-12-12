@@ -1,9 +1,10 @@
 @if (availableUpdate(); as update) {
-    <button (click)="openNewTab(update.html_url)"
+    <button (click)="openDialog()"
             mat-icon-button
             class="update-indicator"
-            [attr.aria-label]="'Update available: ' + update.tag_name"
-            [matTooltip]="'Update available: ' + update.tag_name">
+            [disabled]="downloadActive()"
+            [attr.aria-label]="'Update available: ' + update.version"
+            [matTooltip]="'Update available: ' + update.version">
         <mat-icon fontIcon="system_update"></mat-icon>
     </button>
 }
