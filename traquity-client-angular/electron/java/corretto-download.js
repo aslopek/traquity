@@ -1,10 +1,11 @@
 const path = require('node:path');
-const {Readable, Writable} = require('node:stream');
+const {Readable} = require('node:stream');
 const {pipeline} = require('node:stream/promises');
 const {createByteCapTransform} = require('../download/byte-cap-transform.js');
 const {cancelBody} = require('../download/cancel-body.js');
 const {messageOf} = require('../download/error-message.js');
 const {createProgressReporter} = require('../download/progress-reporter.js');
+const {readCappedBody} = require('../download/read-capped-body.js');
 
 /**
  * Downloads and verifies the Amazon Corretto JDK for the running platform, replacing whatever is at
@@ -169,34 +170,6 @@ function parseContentLength(headerValue) {
 }
 
 /**
- * Collects a response body into memory, ending the read with an error as soon as `maxBytes` is passed, so that a
- * sender deciding how much to send never decides how much this process allocates.
- *
- * @param {ReadableStream<Uint8Array>} body
- * @param {number} maxBytes
- * @returns {Promise<Buffer>}
- */
-async function readSignatureBody(body, maxBytes) {
-  /** @type {Buffer[]} */
-  const chunks = [];
-  let totalBytes = 0;
-
-  await pipeline(Readable.fromWeb(/** @type {import('node:stream/web').ReadableStream} */ (body)), new Writable({
-    write(chunk, _encoding, callback) {
-      totalBytes += chunk.length;
-      if (totalBytes > maxBytes) {
-        callback(new Error(`Signature exceeded ${maxBytes} bytes`));
-        return;
-      }
-      chunks.push(chunk);
-      callback(null);
-    }
-  }));
-
-  return Buffer.concat(chunks);
-}
-
-/**
  * @param {(command: string, args: string[]) => SpawnSyncResult} spawnSync
  * @param {string} command
  * @param {string[]} args
@@ -314,7 +287,7 @@ async function downloadCorretto(options) {
       await cancelBody(signatureResponse.body);
       return {status: 'failed', message: `Failed to download ${signatureUrl}: HTTP ${signatureResponse.status}`};
     }
-    const signatureBytes = await readSignatureBody(signatureResponse.body, MAX_SIGNATURE_BYTES);
+    const signatureBytes = await readCappedBody(signatureResponse.body, MAX_SIGNATURE_BYTES);
 
     if (!await verifySignature(archivePath, signatureBytes)) {
       return {status: 'failed', message: `Signature verification failed for ${archiveUrl}`};
