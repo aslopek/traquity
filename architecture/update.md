@@ -57,3 +57,39 @@ detection.
 - The TUF client copies the pinned root out of `app.asar` with `fs.copyFileSync`, which only a packaged run can confirm.
 - The TUF client takes no abort signal. A quit during a TUF request lets the check finish; the download refuses to place the archive
   once the quit signal aborted.
+
+## ADR-003: The main process looks up the release and downloads it
+
+**Status:** accepted
+
+**Decision.** The main process looks up TraQuity's latest release, keeps it, picks the folder and downloads the archive into it. No
+`update:*` channel takes an argument: the renderer cannot hand the download a URL, a file name, a size or a folder. It learns the version,
+the release notes, the archive's size and the running platform, and only `completed`, `failed` or `unverified` of a download.
+
+**Rationale.** The renderer displays untrusted content, the release notes among it, so nothing the download reads or writes may come from
+it. The running platform, which selects the archive, is only known in the main process. One zod schema covers the release where it arrives.
+
+**Consequences.**
+
+- The lookup sends the same request to the same host at the same time as the renderer's check did.
+- `https://api.github.com` is no longer required in the CSP.
+- Browser dev mode has no bridge, so it shows no update button.
+- The archive's URL is built from the tag and the archive's name. The release's own download URL is never read.
+
+## ADR-004: The archive is staged in the picked folder through Node, and only a quit aborts it
+
+**Status:** accepted
+
+**Decision.** The archive streams through Node's `fetch` and `fs` into `<archive>.download` in the picked folder. It is renamed to
+`<archive>` once it passed the integrity check. The free-space check and the byte cap both use the archive's exact size as the release lists
+it. There is no cancel button, quitting the app is the only way to abort.
+
+**Rationale.** The download manager marks a file as coming from the internet (Mark of the Web on Windows,
+quarantine on macOS), which brings back the SmartScreen and Gatekeeper warnings on the downloaded archive. Node sets no such marker.
+
+The free-space check covers the disk the archive is written to, and the last step is a rename on that disk.
+
+**Consequences.**
+
+- Every quit path aborts a running download and waits for it to end, at most 10 seconds. The aborted download removes its staging file.
+- A killed process can leave `<archive>.download` behind.
