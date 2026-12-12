@@ -127,11 +127,19 @@ COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER I
 OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.`;
 
 /**
+ * canonical Apache-2.0 license as published at https://www.apache.org/licenses/LICENSE-2.0.txt; the copyright line of its appendix is a
+ * placeholder
+ * @type {string}
+ */
+const APACHE_2_0 = fs.readFileSync(path.join(__dirname, 'licenses', 'Apache-2.0.txt'), 'utf-8');
+
+/**
  * The canonical text of an SPDX license id without copyright
  * @type {Record<string, string>}
  */
 const SPDX_LICENSE_TEMPLATES = {
-  MIT: MIT
+  MIT: MIT,
+  'Apache-2.0': APACHE_2_0
 };
 
 // The About dialog renders a license text in a `<pre>`, which does not wrap, so a generated paragraph is hard-wrapped
@@ -181,12 +189,12 @@ function provenanceNoteFor(name, packageJson) {
     ? 'the package names no copyright holder'
     : 'a declared author is not a copyright notice';
   return hardWrap(`${name} ships no license file of its own. ${declared} The canonical text of ${packageJson.license} `
-    + `follows; it carries no copyright line, because ${reason}.`);
+    + `follows; it has no copyright line, because ${reason}.`);
 }
 
 /**
  * The license text to attribute a package with: its own license file when it ships one, otherwise the canonical text
- * of the SPDX id its package.json declares, for the identifiers SPDX_LICENSE_TEMPLATES carries, under a note saying
+ * of the SPDX id its package.json declares, for the identifiers SPDX_LICENSE_TEMPLATES holds, under a note saying
  * so. Neither present is left to the missingTexts check in main() to catch.
  * @param {string} name
  * @param {string} packageDirectory
