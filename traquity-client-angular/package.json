@@ -35,6 +35,10 @@
   "dependencies": {
     "@fontsource/noto-color-emoji": "^5.3.2",
     "@fontsource/roboto": "^5.3.0",
+    "@sigstore/bundle": "^5.0.1",
+    "@sigstore/core": "^4.0.2",
+    "@sigstore/tuf": "^5.0.2",
+    "@sigstore/verify": "^4.1.4",
     "material-symbols": "^0.50.0",
     "node-llama-cpp": "^3.22.4",
     "zod": "^4.6.7"
@@ -66,6 +70,7 @@
     "@ngrx/signals": "^22.0.1",
     "@ngrx/store": "^22.0.1",
     "@openapitools/openapi-generator-cli": "^2.44.0",
+    "@sigstore/protobuf-specs": "^0.5.2",
     "@types/node": "^24.19.4",
     "date-fns": "^4.1.0",
     "echarts": "^6.0.0",

@@ -378,7 +378,7 @@ describe('downloadCorretto', () => {
 
     await expect(downloadCorretto(options)).resolves.toEqual({
       status: 'failed',
-      message: 'Signature exceeded 4096 bytes'
+      message: 'Body exceeded 4096 bytes'
     });
     expect(verifySignature).not.toHaveBeenCalled();
     expect(spawnSync).not.toHaveBeenCalled();
