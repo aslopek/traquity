@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **Update downloader. From now on, you no longer have to circumvent macOS or Windows security measures after downloading the app.**
+  This will come into effect for all versions of TraQuity you download through the app itself after this update. Trusting TraQuity becomes
+  a one-time decision for the first download only.
+
 ### Changed
 
 - Dependency updates.

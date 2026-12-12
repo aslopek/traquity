@@ -1,0 +1,11 @@
+// the body scrolls between a fixed title and fixed actions only while the host itself is bounded
+:host {
+  display: flex;
+  flex-direction: column;
+  max-height: 85vh;
+}
+
+.download-size {
+  display: flex;
+  flex-direction: column;
+}

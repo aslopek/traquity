@@ -13,22 +13,28 @@
 
     <h3>What third-party services TraQuity connects to</h3>
 
-    <h4>GitHub — <code>api.github.com</code></h4>
+    <h4>GitHub — <code>api.github.com</code>, <code>github.com</code>, <code>tuf-repo.github.com</code></h4>
     <p>
-        Asks for the latest published release of TraQuity to tell you when a newer version exists. The request carries
+        Asks for the latest published release of TraQuity to tell you when a newer version exists. The request reveals
         no data of yours; GitHub sees your IP address.
+    </p>
+    <p>
+        Only when you start an update download: downloads the archive of the newest release for your platform from <code>github.com</code>,
+        asks <code>api.github.com</code> for GitHub's signed attestation of it, and fetches GitHub's signing roots from
+        <code>tuf-repo.github.com</code>. TraQuity checks the archive against both. These requests contain no data of yours; GitHub sees
+        your IP address.
     </p>
 
     <h4>European Central Bank — <code>www.ecb.europa.eu</code></h4>
     <p>
         Downloads the European Central Bank's (ECB) euro foreign exchange reference rate history, which is what converts depots and
-        securities held in other currencies. The request carries no data of yours; the ECB sees your IP address.
+        securities held in other currencies. The request reveals no data of yours; the ECB sees your IP address.
     </p>
 
     <h4>The market data sources you configure</h4>
     <p>
         Historical prices and dividend announcements come from APIs you configure yourself. The request goes to
-        the URL pattern you entered and carries exactly what that pattern contains. That depends solely on your configuration. Usually,
+        the URL pattern you entered and includes exactly what that pattern contains. That depends solely on your configuration. Usually,
         it is an identifier of the security itself, such as an ISIN or a ticker symbol. You may also have configured an API key that travels
         to the third party's servers. In addition to your IP address, that provider therefore learns which securities you track, and its own
         terms and privacy policy apply to what it does with that. Before configuring any third-party data feed, ensure you review and accept
@@ -43,13 +49,13 @@
     <h4>Amazon Corretto — <code>corretto.aws</code></h4>
     <p>
         Downloads the Corretto JDK archive and its signature, which is verified before anything is unpacked. The
-        request carries no data of yours; corretto.aws sees your IP address. If you do not click the download button, this request is never
+        request reveals no data of yours; corretto.aws sees your IP address. If you do not click the download button, this request is never
         made.
     </p>
 
     <h4>Hugging Face — <code>huggingface.co</code></h4>
     <p>
-        Downloads the weights of an offered AI model. The request carries no data of yours; huggingface.co sees your IP address. If you do
+        Downloads the weights of an offered AI model. The request reveals no data of yours; huggingface.co sees your IP address. If you do
         not start a download in the AI settings section, this request is never made.
     </p>
 
@@ -59,9 +65,8 @@
 
     <h4>Links you click</h4>
     <p>
-        The GitHub button in the header, the package links in the 'About' dialog, and the Amazon Corretto FAQ link on the
-        configuration screen open in your default browser. From that point, the request is your browser's, made with
-        whatever it sends on your behalf.
+        The GitHub button in the header, the package links in the 'About' dialog, and the Amazon Corretto FAQ link on the configuration
+        screen open in your default browser. From that point, the request is your browser's, made with whatever it sends on your behalf.
     </p>
 
     <h4>The local backend</h4>

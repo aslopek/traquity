@@ -79,6 +79,7 @@
     "expect": "^30.5.2",
     "html2canvas-pro": "^2.6.6",
     "jest": "^30.5.2",
+    "marked": "^18.4.0",
     "ngx-echarts": "^22.0.0",
     "pdfjs-dist": "^6.5.438",
     "rimraf": "^6.1.4",

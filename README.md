@@ -96,6 +96,14 @@ sudo chmod 4755 chrome-sandbox
 Starting the app with `--no-sandbox` makes the same message go away, but it does so by dropping the renderer sandbox that isolates
 the files you import into TraQuity. The two commands above keep that sandbox intact, which is why they are the recommended route.
 
+### Updates
+
+TraQuity downloads newer releases itself: the update button in the header shows the release notes and downloads the archive for your
+platform into a folder you pick. The archive appears there only after TraQuity checked it against GitHub's signed attestation of the
+release. An archive TraQuity downloaded is not marked as coming from the internet, so the SmartScreen and Gatekeeper steps above are needed
+once, for the first installation. Unpacking it and replacing the version you run is your own step. See
+[Updating TraQuity](./USER_MANUAL.md#updating-traquity).
+
 ### Build from source
 
 Prerequisites: Java 25, Maven 3.9+, Node.js 24.
@@ -244,16 +252,13 @@ certificate verification for the whole process. The app treats that as a state i
 rather than as a setting: it starts into a dead end that explains the variable, spawns no JVM, and
 registers two IPC channels — read the startup state, and quit.
 
-**What the app sends out.** Five recipients, and the app names all of them itself, in the About
-dialog's `Transparency` tab:
-GitHub for the update check (once per start), the ECB for exchange rates (once per backend start),
-whichever market data provider you configured (once per backend start, carrying the security
-identifier and your API key), Amazon Corretto if you ask for a JDK download, and Hugging Face if
-you ask for an AI model download. There is no telemetry, no
-analytics and no crash reporting, and nothing about your portfolio leaves the machine other than
-the security identifier a data source you configured is asked about. That notice is a claim about
-the code, so adding a request to a new recipient means updating it in the same change — see the
-root `LLM.md`.
+**What the app sends out.** Five recipients, and the app names all of them itself, in the About dialog's `Transparency` tab: GitHub for the
+update check (once per start) and, if you ask for an update download, for the archive (`github.com`), its attestation and GitHub's signing
+roots (`tuf-repo.github.com`), the ECB for exchange rates (once per backend start), whichever market data provider you configured (once per
+backend start, carrying the security identifier and your API key), Amazon Corretto if you ask for a JDK download, and Hugging Face if you
+ask for an AI model download. There is no telemetry, no analytics and no crash reporting, and nothing about your portfolio leaves the
+machine other than the security identifier a data source you configured is asked about. That notice is a claim about the code, so adding a
+request to a new recipient means updating it in the same change — see the root `LLM.md`.
 
 Every one of these trade-offs is made for a process that lives and dies with one desktop app on one
 machine, which is also what makes `traquity-server-spring` **not suitable to deploy as a hosted
