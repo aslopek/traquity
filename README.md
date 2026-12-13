@@ -4,37 +4,28 @@
 
 ## Features
 
-- **Depots & transactions** — track any number of depots; record buys, sells, dividends,
-  special dividends, and taxes manually or through a CSV import wizard.
-- **Performance analysis** — depot value over time, invested capital, XIRR (annualized
-  money-weighted return), and configurable benchmarks: "what if I had put the same money into
-  another financial instrument instead?"
-- **Positions** — per-holding returns, drill-down into individual purchase lots, allocation
-  chart; list and chart can be grouped by security's sector.
-- **Sell Simulation** — simulate what happens when you sell shares. Takes the purchase lots in
-  FIFO order to estimate taxable gains, so you can see what proceeds a given share count would
-  bring in, or how to use up an available tax credit.
-- **Dividends** — per-depot dividend history and yield tables, plus a calendar of upcoming
-  dividend announcements with in-app notifications.
-- **Securities** — master data, stock splits, and historical price charts for every security
-  you track.
-- **Bring-your-own market data** — historical prices and dividend announcements are pulled from
-  HTTP/JSON APIs you configure declaratively (URL, JSON paths, date formats, market closing
-  times). The app comes with preconfigured historical price sources — just add your own API
-  key. Exchange rates come from the official ECB reference rates, so multi-currency depots are
-  converted with daily precision.
-- **Privacy by design** — password-protected, AES-encrypted local database; a "hide absolute
-  values" mode for sharing your screen without sharing your net worth. No account, no cloud, no
-  telemetry — and the app itself lists every server it contacts, in the About dialog's
-  `Transparency` tab.
+- **Depots and transaction import**
+  - **CSV import** — a wizard guides you through the steps to import transactions from a CSV file.
+  - **PDF import, one document** — drop a broker PDF into the *Add Transaction* dialog and the form is filled in for you to check.
+  - **PDF import, whole folder** — a wizard guides you through the steps to import all PDF files from a given directory.
+  - **Manual entry** — buys, sells, dividends, special dividends and taxes through a form.
+- **Performance analysis** — depot value over time, invested capital and XIRR (annualized money-weighted return) for any selection of
+  depots.
+- **What-if benchmarks** — "what if I had put the same money elsewhere?" Replay your actual cashflows, or a monthly savings plan, into a
+  fixed-interest account or any security you pick. A "lucky investor" variant invests each year's money on that year's cheapest and on
+  its most expensive day. A summary shows how far your depot is ahead of or behind the benchmark.
+- **Positions** — per-holding returns, drill-down into individual purchase lots, allocation chart; list and chart can be grouped by the
+  security's sector.
+- **Sell Simulation** — simulate what happens when you sell shares. Takes the purchase lots in FIFO order to estimate gains or losses, so
+  you can see what proceeds a given share count would bring in.
 
 <p>
   <img src="./doc-assets/depot-positions-list.png" alt="Positions with per-holding returns and income" width="49%">
   <img src="./doc-assets/depot-positions-allocation.png" alt="Allocation donut chart" width="49%">
 </p>
 <p>
-  <img src="./doc-assets/depot-dividends.png" alt="Dividend history bar chart" width="49%">
-  <img src="./doc-assets/security-detail.png" alt="Historical price chart of a security" width="49%">
+  <img src="./doc-assets/depot-performance-benchmark.png" alt="A benchmark line next to the depot value curve" width="49%">
+  <img src="./doc-assets/depot-position-details-lots.png" alt="Purchase lots of a position next to the Sell Simulation" width="49%">
 </p>
 
 ## Getting started
