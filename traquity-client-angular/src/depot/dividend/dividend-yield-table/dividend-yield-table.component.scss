@@ -34,6 +34,11 @@ table {
   width: 100%;
 }
 
+// the table background is transparent, so a pinned header needs its own fill or the rows show through it
+tr[mat-header-row] {
+  background-color: var(--tq-surface-raised);
+}
+
 tr[mat-row] {
   transition: background-color var(--tq-duration-fast) var(--tq-ease);
 
