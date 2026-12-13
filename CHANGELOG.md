@@ -12,9 +12,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Update downloader. From now on, you no longer have to circumvent macOS or Windows security measures after downloading the app.**
   This will come into effect for all versions of TraQuity you download through the app itself after this update. Trusting TraQuity becomes
   a one-time decision for the first download only.
+- **Trailing twelve months** the dividend yield table on *Depot / Dividends* now shows information about the dividends received in the past
+  twelve months.
 
 ### Changed
 
+- The yield table's header row stays in view while the rows scroll, its yields read as per-year rates, and its estimated columns are titled
+  *(estimated)*.
 - Dependency updates.
 
 ### Fixed

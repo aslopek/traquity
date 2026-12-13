@@ -1,51 +1,41 @@
 import {DividendYield} from '../../../gen/api/depot-dividend';
+import {dividendYieldCell, YieldCell} from './dividend-yield-cell';
 
-const YIELD_PROPERTIES: readonly string[] = [
-  'currentYieldGross',
-  'currentYieldNet',
-  'yieldOnCostGross',
-  'yieldOnCostNet'
-] as const satisfies YieldProperty[];
-
-const ESTIMATE_PROPERTIES: readonly string[] = [
-  'regularDividendPaymentsPerYear',
-  'estimatedPaymentGross',
-  'estimatedPaymentNet'
-] as const satisfies EstimateProperty[];
-
-type YieldProperty = 'currentYieldGross' | 'currentYieldNet' | 'yieldOnCostGross' | 'yieldOnCostNet';
-
-type EstimateProperty = 'regularDividendPaymentsPerYear' | 'estimatedPaymentGross' | 'estimatedPaymentNet';
-
-function isYieldProperty(property: string): property is YieldProperty {
-  return YIELD_PROPERTIES.includes(property);
-}
-
-function isEstimateProperty(property: string): property is EstimateProperty {
-  return ESTIMATE_PROPERTIES.includes(property);
+function yieldCellSortValue(cell: YieldCell): number {
+  switch (cell.kind) {
+    case 'rate':
+      return cell.value;
+    case 'unbounded':
+      return Number.POSITIVE_INFINITY;
+    case 'empty':
+      return 0;
+  }
 }
 
 /**
- * Returns the number a dividend yield sorts by. A yield without `regularDividendPaymentsPerYear` sorts as zero. A yield absent or null
- * despite `regularDividendPaymentsPerYear` is infinite and sorts above every finite one. An absent estimate sorts as zero.
+ * Returns the number a dividend yield sorts by in a column. An empty yield cell sorts as `0` and an unbounded one as `Infinity`. An
+ * absent estimate sorts as `0`.
  *
  * @param dividendYield the dividend yield to sort
- * @param property the name of the yield or estimate to sort by
- * @returns the property's value, `Infinity` for an absent or null yield with `regularDividendPaymentsPerYear`, or `0` for an absent
- * estimate or a yield without `regularDividendPaymentsPerYear`
- * @throws Error if `property` names neither a yield nor an estimate
+ * @param column the name of the column to sort by
+ * @param useGrossValues whether the gross or the net values are read
+ * @returns the number the column shows for the dividend yield
+ * @throws Error if `column` is not a sortable column
  */
-export function dividendYieldSortValue(dividendYield: DividendYield, property: string): number {
-  if (isYieldProperty(property)) {
-    if (dividendYield.regularDividendPaymentsPerYear == null) {
-      return 0;
-    }
-    return dividendYield[property] ?? Number.POSITIVE_INFINITY;
+export function dividendYieldSortValue(dividendYield: DividendYield, column: string, useGrossValues: boolean): number {
+  switch (column) {
+    case 'currentYield':
+    case 'yieldOnCost':
+    case 'ttmCurrentYield':
+    case 'ttmYieldOnCost':
+      return yieldCellSortValue(dividendYieldCell(dividendYield, column, useGrossValues));
+    case 'regularDividendPaymentsPerYear':
+      return dividendYield.regularDividendPaymentsPerYear ?? 0;
+    case 'estimatedPayment':
+      return (useGrossValues ? dividendYield.estimatedPaymentGross : dividendYield.estimatedPaymentNet) ?? 0;
+    case 'ttmIncome':
+      return useGrossValues ? dividendYield.ttmIncomeGross : dividendYield.ttmIncomeNet;
+    default:
+      throw new Error(`Dividend yields cannot be sorted by ${column}`);
   }
-
-  if (isEstimateProperty(property)) {
-    return dividendYield[property] ?? 0;
-  }
-
-  throw new Error(`Dividend yields cannot be sorted by ${property}`);
 }
