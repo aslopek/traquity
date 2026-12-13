@@ -63,14 +63,14 @@ class DepotPositionServiceImpl implements DepotPositionService {
       throw new BadRequestException();
     }
 
-    Map<Long, DepotPosition> positionsById = new HashMap<>();
+    Map<PositionKey, DepotPosition> positionsById = new HashMap<>();
     List<DepotPosition> depotPositions;
     DepotPosition existing;
     for (long id : depotIds) {
       depotPositions = getDepotPositions(id, false).getPositions();
       for (DepotPosition position : depotPositions) {
-        if (positionsById.containsKey(position.getPositionId())) {
-          existing = positionsById.get(position.getPositionId());
+        if (positionsById.containsKey(position.getPositionKey())) {
+          existing = positionsById.get(position.getPositionKey());
           existing.setCount(existing.getCount().add(position.getCount(), mathContext));
           existing.setBuyInAbsolute(existing.getBuyInAbsolute().add(position.getBuyInAbsolute(), mathContext));
           existing.setCurrentSizeAbsolute(existing.getCurrentSizeAbsolute().add(position.getCurrentSizeAbsolute(),
@@ -79,7 +79,7 @@ class DepotPositionServiceImpl implements DepotPositionService {
               mathContext));
           setPerformanceRelative(existing);
         } else {
-          positionsById.put(position.getPositionId(), position);
+          positionsById.put(position.getPositionKey(), position);
         }
       }
     }

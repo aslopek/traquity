@@ -67,6 +67,7 @@
                 <td *matCellDef="let row"
                     mat-cell
                     class="yield-table__numeric tq-numeric"
+                    [matTooltipDisabled]="row.regularDividendPaymentsPerYear == null"
                     matTooltip="Based on last regular payment of {{
                         ((useGrossValues() ? row.estimatedPaymentGross : row.estimatedPaymentNet)
                             / row.regularDividendPaymentsPerYear) | tqCurrency:currency()
@@ -85,11 +86,13 @@
                 <td *matCellDef="let row"
                     mat-cell
                     class="yield-table__numeric tq-numeric">
-                    @let currentYield = useGrossValues() ? row.currentYieldGross : row.currentYieldNet;
-                    @if (currentYield == null) {
-                        &infin;
-                    } @else {
-                        {{ currentYield | tqPercent }}
+                    @if (row.regularDividendPaymentsPerYear != null) {
+                        @let currentYield = useGrossValues() ? row.currentYieldGross : row.currentYieldNet;
+                        @if (currentYield == null) {
+                            &infin;
+                        } @else {
+                            {{ currentYield | tqPercent }}
+                        }
                     }
                 </td>
             </ng-container>
@@ -104,11 +107,13 @@
                 <td *matCellDef="let row"
                     mat-cell
                     class="yield-table__numeric tq-numeric">
-                    @let yieldOnCost = useGrossValues() ? row.yieldOnCostGross : row.yieldOnCostNet;
-                    @if (yieldOnCost == null) {
-                        &infin;
-                    } @else {
-                        {{ yieldOnCost | tqPercent }}
+                    @if (row.regularDividendPaymentsPerYear != null) {
+                        @let yieldOnCost = useGrossValues() ? row.yieldOnCostGross : row.yieldOnCostNet;
+                        @if (yieldOnCost == null) {
+                            &infin;
+                        } @else {
+                            {{ yieldOnCost | tqPercent }}
+                        }
                     }
                 </td>
             </ng-container>

@@ -104,10 +104,7 @@ components:
           items:
             $ref: '#/components/schemas/DividendsByMonth'
         dividendYield:
-          description: '''
-            Contains further calculations on the dividend yield for each security with at least three regular dividend
-            payments.
-            '''
+          description: One entry per held position with at least one dividend transaction.
           type: array
           nullable: false
           minItems: 0
@@ -146,55 +143,98 @@ components:
         - type: object
           nullable: false
           required:
-            - estimatedPaymentGross
-            - estimatedPaymentNet
-            - regularDividendPaymentsPerYear
+            - ttmIncomeGross
+            - ttmIncomeNet
           properties:
             estimatedPaymentGross:
-              description: Estimated payment per year based on the latest regular payment (gross value).
+              description: >
+                Estimated payment per year based on the latest regular payment (gross value). Absent if no payment rhythm was
+                determined.
               type: number
               nullable: false
             estimatedPaymentNet:
-              description: Estimated payment per year based on the latest regular payment (net value).
+              description: >
+                Estimated payment per year based on the latest regular payment (net value). Absent if no payment rhythm was determined.
               type: number
               nullable: false
             currentYieldGross:
               description: >
                 estimatedPaymentGross / current position size as a percentage (e.g. 0.1 meaning 10%). 0 if both are 0. Absent if only the
-                current position size is 0, meaning an infinite yield.
+                current position size is 0, meaning an infinite yield. Absent if no payment rhythm was determined.
               type: number
               nullable: false
               minimum: 0
             currentYieldNet:
               description: >
                 estimatedPaymentNet / current position size as a percentage (e.g. 0.1 meaning 10%). 0 if both are 0. Absent if only the
-                current position size is 0, meaning an infinite yield.
+                current position size is 0, meaning an infinite yield. Absent if no payment rhythm was determined.
               type: number
               nullable: false
               minimum: 0
             yieldOnCostGross:
               description: >
                 estimatedPaymentGross / buy-in position size as a percentage (e.g. 0.1 meaning 10%). 0 if both are 0. Absent if only the
-                buy-in position size is 0, meaning an infinite yield.
+                buy-in position size is 0, meaning an infinite yield. Absent if no payment rhythm was determined.
               type: number
               nullable: false
               minimum: 0
             yieldOnCostNet:
               description: >
                 estimatedPaymentNet / buy-in position size as a percentage (e.g. 0.1 meaning 10%). 0 if both are 0. Absent if only the
-                buy-in position size is 0, meaning an infinite yield.
+                buy-in position size is 0, meaning an infinite yield. Absent if no payment rhythm was determined.
               type: number
               nullable: false
               minimum: 0
             regularDividendPaymentsPerYear:
-              description: '''
-                The number of regular dividend payments per year. Calculated by comparing the pay dates of the three most
-                recent dividend payments.
-                '''
+              description: >
+                The number of regular dividend payments per year. Calculated by comparing the pay dates of the three most recent regular
+                dividend payments. Absent if no payment rhythm was determined.
               type: integer
               format: int32
               nullable: false
               minimum: 1
+            ttmIncomeGross:
+              description: >
+                Sum of the gross values of the dividends with a pay date in the trailing twelve months: (today - 1 year) < pay date <=
+                today.
+              type: number
+              nullable: false
+              minimum: 0
+            ttmIncomeNet:
+              description: >
+                Sum of the net values of the dividends with a pay date in the trailing twelve months: (today - 1 year) < pay date <=
+                today.
+              type: number
+              nullable: false
+              minimum: 0
+            ttmCurrentYieldGross:
+              description: >
+                ttmIncomeGross / current position size as a percentage (e.g. 0.1 meaning 10%). 0 if both are 0. Absent if only the
+                current position size is 0, meaning an infinite yield.
+              type: number
+              nullable: false
+              minimum: 0
+            ttmCurrentYieldNet:
+              description: >
+                ttmIncomeNet / current position size as a percentage (e.g. 0.1 meaning 10%). 0 if both are 0. Absent if only the
+                current position size is 0, meaning an infinite yield.
+              type: number
+              nullable: false
+              minimum: 0
+            ttmYieldOnCostGross:
+              description: >
+                ttmIncomeGross / buy-in position size as a percentage (e.g. 0.1 meaning 10%). 0 if both are 0. Absent if only the buy-in
+                position size is 0, meaning an infinite yield.
+              type: number
+              nullable: false
+              minimum: 0
+            ttmYieldOnCostNet:
+              description: >
+                ttmIncomeNet / buy-in position size as a percentage (e.g. 0.1 meaning 10%). 0 if both are 0. Absent if only the buy-in
+                position size is 0, meaning an infinite yield.
+              type: number
+              nullable: false
+              minimum: 0
 
     Dividend:
       allOf:
