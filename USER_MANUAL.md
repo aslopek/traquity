@@ -1120,8 +1120,6 @@ XIRR is an effective annual rate. A nominal 16.5% compounded quarterly works out
 that visually matches your depot curve can differ from your XIRR by about a percentage point. Neither number is wrong; they are different
 conventions.
 
-![A running Fixed Interest benchmark (orange) next to the depot value curve](./doc-assets/depot-performance-benchmark.png)
-
 ### Security Benchmark (Cashflow based)
 
 This answers: "what would the money I put into the depot be worth if I had invested all of it into one security instead?" Pick the
@@ -1140,6 +1138,8 @@ The line is shown in the currency of the selected depots, converted as [Currency
 the price only: dividends of the security are not part of it. Only a security whose prices reach back to the oldest shown day can be
 picked. A price counts only where it can be converted into the currency of the selected depots. Any other security is listed greyed out,
 with the day its prices start beside it, or **No prices** if it has none.
+
+![A running Security (Cashflow based) benchmark (orange) with its summary, next to the depot value curve](./doc-assets/depot-performance-benchmark.png)
 
 ### Security Benchmark (Regular Investments)
 
