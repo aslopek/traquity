@@ -12,6 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Update downloader. From now on, you no longer have to circumvent macOS or Windows security measures after downloading the app.**
   This will come into effect for all versions of TraQuity you download through the app itself after this update. Trusting TraQuity becomes
   a one-time decision for the first download only.
+- **Singapore Dollar (SGD)** can now be used as the currency of depots and securities.
 - **Trailing twelve months** the dividend yield table on *Depot / Dividends* now shows information about the dividends received in the past
   twelve months.
 

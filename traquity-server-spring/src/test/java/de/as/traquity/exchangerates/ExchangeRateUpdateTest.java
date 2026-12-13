@@ -21,6 +21,7 @@ import java.time.Clock;
 import java.time.LocalDate;
 import java.time.Month;
 import java.util.Iterator;
+import java.util.List;
 import java.util.stream.Stream;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
@@ -126,6 +127,35 @@ public class ExchangeRateUpdateTest {
 
   @Test
   @Transactional
+  void updateExchangeRates_oneCurrencyHasNoExchangeRatesYet_fetchesItsFullHistoryAndOthersOnlyAfterTheirLatest() throws IOException {
+    mockDownload("""
+        Date,USD,GBP,SGD,
+        2023-12-11,1.0757,0.8558,1.4342,
+        2023-12-08,1.0777,0.8569,1.4421,
+        2023-12-07,1.0771,0.8575,1.4403,
+        2023-12-01,1.0875,0.86045,1.4519,
+        """);
+
+    subject.updateExchangeRates();
+
+    List<ExchangeRateEntity> usdRates = exchangeRateRepository.findAllByBaseCurrencyAndTargetCurrencyOrderByDateAsc("EUR", "USD");
+    assertThat(usdRates).hasSize(9);
+    verifyExchangeRateEntity(usdRates.getLast(), LocalDate.of(2023, Month.DECEMBER, 11), "USD", new BigDecimal("1.0757"));
+    List<ExchangeRateEntity> gbpRates = exchangeRateRepository.findAllByBaseCurrencyAndTargetCurrencyOrderByDateAsc("EUR", "GBP");
+    assertThat(gbpRates).hasSize(9);
+    verifyExchangeRateEntity(gbpRates.getLast(), LocalDate.of(2023, Month.DECEMBER, 11), "GBP", new BigDecimal("0.8558"));
+    List<ExchangeRateEntity> sgdRates = exchangeRateRepository.findAllByBaseCurrencyAndTargetCurrencyOrderByDateAsc("EUR", "SGD");
+    assertThat(sgdRates).hasSize(4);
+    verifyExchangeRateEntity(sgdRates.get(0), LocalDate.of(2023, Month.DECEMBER, 1), "SGD", new BigDecimal("1.4519"));
+    verifyExchangeRateEntity(sgdRates.get(1), LocalDate.of(2023, Month.DECEMBER, 7), "SGD", new BigDecimal("1.4403"));
+    verifyExchangeRateEntity(sgdRates.get(2), LocalDate.of(2023, Month.DECEMBER, 8), "SGD", new BigDecimal("1.4421"));
+    verifyExchangeRateEntity(sgdRates.get(3), LocalDate.of(2023, Month.DECEMBER, 11), "SGD", new BigDecimal("1.4342"));
+    assertThat(exchangeRateRepository.count()).isEqualTo(22);
+    mockServer.verify();
+  }
+
+  @Test
+  @Transactional
   void updateExchangeRates_downloadFails() {
     mockServer.reset();
     mockServer.expect(ExpectedCount.once(), requestTo(EXCHANGE_RATE_URL)).andExpect(method(GET))
@@ -140,12 +170,7 @@ public class ExchangeRateUpdateTest {
   @Test
   @Transactional
   void updateExchangeRates_unparsableDate() throws IOException {
-    mockServer.reset();
-    HttpHeaders responseHeaders = new HttpHeaders();
-    responseHeaders.add("Content-Type", "application/zip");
-    byte[] zip = zipCsv("Date,USD,GBP,\nnot-a-date,1.1,0.8,\n");
-    mockServer.expect(ExpectedCount.once(), requestTo(EXCHANGE_RATE_URL)).andExpect(method(GET))
-        .andRespond(withStatus(OK).body(zip).headers(responseHeaders));
+    mockDownload("Date,USD,GBP,\nnot-a-date,1.1,0.8,\n");
     long count = exchangeRateRepository.count();
 
     assertThatCode(subject::updateExchangeRates).doesNotThrowAnyException();
@@ -157,6 +182,14 @@ public class ExchangeRateUpdateTest {
     assertThat(exchangeRateRepository.count()).isEqualTo(expectedExchangeRateCount);
     assertThat(applicationEvents.stream(ExchangeRateReadyEvent.class)).hasSize(1);
     mockServer.verify();
+  }
+
+  private void mockDownload(String csv) throws IOException {
+    mockServer.reset();
+    HttpHeaders responseHeaders = new HttpHeaders();
+    responseHeaders.add("Content-Type", "application/zip");
+    mockServer.expect(ExpectedCount.once(), requestTo(EXCHANGE_RATE_URL)).andExpect(method(GET))
+        .andRespond(withStatus(OK).body(zipCsv(csv)).headers(responseHeaders));
   }
 
   private static byte[] zipCsv(String csv) throws IOException {

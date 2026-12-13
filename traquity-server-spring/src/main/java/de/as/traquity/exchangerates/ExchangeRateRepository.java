@@ -14,6 +14,8 @@ interface ExchangeRateRepository extends JpaRepository<ExchangeRateEntity, Long>
 
   Optional<ExchangeRateEntity> findFirstByBaseCurrencyAndTargetCurrencyOrderByDateAsc(String baseCurrency, String targetCurrency);
 
+  Optional<ExchangeRateEntity> findFirstByBaseCurrencyAndTargetCurrencyOrderByDateDesc(String baseCurrency, String targetCurrency);
+
   List<ExchangeRateEntity> findAllByBaseCurrencyAndTargetCurrencyOrderByDateAsc(String baseCurrency,
                                                                                 String targetCurrency);
 }

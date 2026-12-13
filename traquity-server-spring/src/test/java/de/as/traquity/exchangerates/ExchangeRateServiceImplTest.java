@@ -14,6 +14,7 @@ import static org.mockito.Mockito.when;
 
 import de.as.traquity.common.config.ArithmeticConfig;
 import de.as.traquity.common.error.NotFoundException;
+import de.as.traquity.configuration.ServerConfigurationService;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.Month;
@@ -58,7 +59,9 @@ class ExchangeRateServiceImplTest {
     exchangeRateRepositoryMock = mock(ExchangeRateRepository.class);
     ArithmeticConfig arithmeticConfig = mock(ArithmeticConfig.class);
     when(arithmeticConfig.mathContext()).thenReturn(MATH_CONTEXT);
-    subject = new ExchangeRateServiceImpl(ecbExchangeRateFetcherSupplier, exchangeRateRepositoryMock, arithmeticConfig);
+    ServerConfigurationService serverConfigurationService = mock(ServerConfigurationService.class);
+    subject = new ExchangeRateServiceImpl(ecbExchangeRateFetcherSupplier, exchangeRateRepositoryMock, arithmeticConfig,
+        serverConfigurationService);
   }
 
   @Test

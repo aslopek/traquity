@@ -5,12 +5,15 @@ import static java.time.temporal.ChronoUnit.DAYS;
 
 import de.as.traquity.common.config.ArithmeticConfig;
 import de.as.traquity.common.error.NotFoundException;
+import de.as.traquity.configuration.ServerConfigurationService;
 import jakarta.transaction.Transactional;
 import java.math.BigDecimal;
 import java.math.MathContext;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.function.Function;
 import java.util.function.Supplier;
@@ -33,17 +36,25 @@ class ExchangeRateServiceImpl implements ExchangeRateService {
   private final Supplier<EcbExchangeRateFetcher> ecbExchangeRateFetcherSupplier;
   private final ExchangeRateRepository exchangeRateRepository;
   private final ArithmeticConfig arithmeticConfig;
+  private final ServerConfigurationService serverConfigurationService;
 
+  /**
+   * Stores the rates from {@link #PIVOT_CURRENCY} that are missing for each supported currency: every rate after the latest stored one, or
+   * the full history if the currency has none yet.
+   */
   @Transactional
   public void updateExchangeRates() {
-    ExchangeRateEntity latestExchangeRate;
-    try (Stream<ExchangeRateEntity> eurUsdRates =
-             exchangeRateRepository.findAllByBaseCurrencyAndTargetCurrencyOrderByDateDesc("EUR", "USD")) {
-      latestExchangeRate = eurUsdRates.findFirst().orElse(null);
+    Map<String, LocalDate> minimumDateByCurrency = new HashMap<>();
+    for (String currency : serverConfigurationService.getSupportedCurrencies()) {
+      if (!PIVOT_CURRENCY.equals(currency)) {
+        minimumDateByCurrency.put(currency, exchangeRateRepository
+            .findFirstByBaseCurrencyAndTargetCurrencyOrderByDateDesc(PIVOT_CURRENCY, currency)
+            .map(latestRate -> latestRate.getDate().plusDays(1))
+            .orElse(LocalDate.EPOCH));
+      }
     }
-    LocalDate minDate = latestExchangeRate == null ? LocalDate.EPOCH : latestExchangeRate.getDate().plusDays(1);
     EcbExchangeRateFetcher fetcher = ecbExchangeRateFetcherSupplier.get();
-    List<ExchangeRateEntity> exchangeRateEntities = fetcher.fetchExchangeRates(minDate);
+    List<ExchangeRateEntity> exchangeRateEntities = fetcher.fetchExchangeRates(minimumDateByCurrency);
 
     if (!exchangeRateEntities.isEmpty()) {
       exchangeRateRepository.saveAll(exchangeRateEntities);
