@@ -44,6 +44,6 @@ class ServerConfigurationTest {
     List<String> supportedCurrencies =
         objectMapper.readValue(mvcResult.getResponse().getContentAsString(), new TypeReference<>() {});
     assertThat(supportedCurrencies).containsExactlyInAnyOrder("EUR", "USD", "JPY", "DKK", "GBP", "PLN", "SEK", "CHF",
-        "NOK", "AUD", "CAD", "CNY", "HKD", "ILS", "BRL");
+        "NOK", "AUD", "CAD", "CNY", "HKD", "ILS", "BRL", "SGD");
   }
 }

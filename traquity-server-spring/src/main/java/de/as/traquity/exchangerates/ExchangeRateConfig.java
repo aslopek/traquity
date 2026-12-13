@@ -1,6 +1,5 @@
 package de.as.traquity.exchangerates;
 
-import de.as.traquity.configuration.ServerConfigurationService;
 import java.util.function.Supplier;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
@@ -12,8 +11,7 @@ import org.springframework.web.client.RestTemplate;
 class ExchangeRateConfig {
 
   @Bean
-  Supplier<EcbExchangeRateFetcher> ecbExchangeRateFetcherSupplier(final RestTemplate restTemplate,
-                                                                  final ServerConfigurationService serverConfigurationService) {
-    return () -> new EcbExchangeRateFetcher(restTemplate, serverConfigurationService);
+  Supplier<EcbExchangeRateFetcher> ecbExchangeRateFetcherSupplier(final RestTemplate restTemplate) {
+    return () -> new EcbExchangeRateFetcher(restTemplate);
   }
 }

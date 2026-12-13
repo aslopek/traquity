@@ -10,7 +10,7 @@ class ServerConfigurationServiceImpl implements ServerConfigurationService {
 
   private static final String DEFAULT_CURRENCY = "EUR";
   private static final Set<String> SUPPORTED_CURRENCIES =
-      Set.of("EUR", "USD", "JPY", "DKK", "GBP", "PLN", "SEK", "CHF", "NOK", "AUD", "CAD", "CNY", "HKD", "ILS", "BRL");
+      Set.of("EUR", "USD", "JPY", "DKK", "GBP", "PLN", "SEK", "CHF", "NOK", "AUD", "CAD", "CNY", "HKD", "ILS", "BRL", "SGD");
 
   @Override
   public String getDefaultCurrency() {

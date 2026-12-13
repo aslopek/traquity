@@ -2,7 +2,6 @@ package de.as.traquity.exchangerates;
 
 import com.opencsv.CSVReader;
 import com.opencsv.exceptions.CsvValidationException;
-import de.as.traquity.configuration.ServerConfigurationService;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
@@ -32,9 +31,20 @@ class EcbExchangeRateFetcher {
   static final String BASE_CURRENCY = "EUR";
 
   private final RestTemplate restTemplate;
-  private final ServerConfigurationService serverConfigurationService;
 
-  List<ExchangeRateEntity> fetchExchangeRates(LocalDate minimumDate) {
+  /**
+   * Downloads the ECB's daily reference rates from {@link #BASE_CURRENCY} and picks, for every currency in the map, the rates on or after
+   * that currency's minimum date.
+   *
+   * @param minimumDateByCurrency the earliest date to fetch per currency; a currency not in the map is not fetched
+   * @return the rates, sorted ascending by date; empty if the download or the parsing fails
+   */
+  List<ExchangeRateEntity> fetchExchangeRates(Map<String, LocalDate> minimumDateByCurrency) {
+    if (minimumDateByCurrency.isEmpty()) {
+      return List.of();
+    }
+    LocalDate earliestDate = Collections.min(minimumDateByCurrency.values());
+
     String exchangeRatesCsv;
     try {
       exchangeRatesCsv = downloadExchangeRates();
@@ -47,16 +57,16 @@ class EcbExchangeRateFetcher {
     try (Reader reader = new StringReader(exchangeRatesCsv)) {
       CSVReader csvReader = new CSVReader(reader);
       String[] line = csvReader.readNext();
-      Map<String, Integer> indices = csvHeader(line);
+      Map<String, Integer> indices = csvHeader(line, minimumDateByCurrency.keySet());
       Map<String, BigDecimal> exchangeRates;
       LocalDate date;
 
       while ((line = csvReader.readNext()) != null) {
         date = LocalDate.parse(line[0]);
-        if (date.isBefore(minimumDate)) {
+        if (date.isBefore(earliestDate)) {
           break;
         }
-        exchangeRates = parseExchangeRates(line, indices);
+        exchangeRates = parseExchangeRates(line, indices, date, minimumDateByCurrency);
         exchangeRateEntities.addAll(createEntities(date, exchangeRates));
       }
     } catch (IOException | CsvValidationException | RuntimeException e) {
@@ -100,23 +110,25 @@ class EcbExchangeRateFetcher {
     return new String(unzipped);
   }
 
-  private Map<String, Integer> csvHeader(String[] header) {
+  private Map<String, Integer> csvHeader(String[] header, Set<String> currencies) {
     Map<String, Integer> indices = new HashMap<>();
     List<String> headerAsList = List.of(header);
-    String defaultCurrency = serverConfigurationService.getDefaultCurrency();
-    Set<String> supportedCurrencies = serverConfigurationService.getSupportedCurrencies();
-    supportedCurrencies.forEach(currency -> {
-      if (headerAsList.contains(currency) && !currency.equals(defaultCurrency)) {
+    currencies.forEach(currency -> {
+      if (headerAsList.contains(currency)) {
         indices.put(currency, headerAsList.indexOf(currency));
       }
     });
     return indices;
   }
 
-  private Map<String, BigDecimal> parseExchangeRates(String[] line, Map<String, Integer> indices) {
+  private Map<String, BigDecimal> parseExchangeRates(String[] line, Map<String, Integer> indices, LocalDate date,
+                                                     Map<String, LocalDate> minimumDateByCurrency) {
     Map<String, BigDecimal> exchangeRates = new HashMap<>();
     BigDecimal parsedValue;
     for (Map.Entry<String, Integer> entry : indices.entrySet()) {
+      if (date.isBefore(minimumDateByCurrency.get(entry.getKey()))) {
+        continue;
+      }
       try {
         parsedValue = new BigDecimal(line[entry.getValue()]);
       } catch (NullPointerException | NumberFormatException e) {
