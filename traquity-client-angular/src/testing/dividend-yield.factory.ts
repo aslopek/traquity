@@ -11,8 +11,12 @@ export function dividendYieldFactory(overrides?: Partial<DividendYield>): Divide
     yieldOnCostGross: 0.08,
     yieldOnCostNet: 0.06,
     regularDividendPaymentsPerYear: 12,
-    ttmIncomeGross: 12,
-    ttmIncomeNet: 9,
+    ttmIncomeGross: 14,
+    ttmIncomeNet: 10,
+    ttmCurrentYieldGross: 0.07,
+    ttmCurrentYieldNet: 0.052,
+    ttmYieldOnCostGross: 0.09,
+    ttmYieldOnCostNet: 0.068,
     ...overrides
   };
 }

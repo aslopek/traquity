@@ -21,12 +21,12 @@
             Use Gross Values
         </mat-slide-toggle>
 
-        @if (showDiagramControls()) {
-            <mat-slide-toggle (change)="toggleIncludeSpecialDividends($event)"
-                              [checked]="includeSpecialDividends()">
-                Include Special Dividends
-            </mat-slide-toggle>
+        <mat-slide-toggle (change)="toggleIncludeSpecialDividends($event)"
+                          [checked]="includeSpecialDividends()">
+            Include Special Dividends
+        </mat-slide-toggle>
 
+        @if (showDiagramControls()) {
             <mat-button-toggle-group hideSingleSelectionIndicator="true">
                 <mat-button-toggle (click)="selectAggregationTimespan('month')"
                                    [checked]="aggregationTimespan() === 'month'"

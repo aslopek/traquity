@@ -453,6 +453,15 @@ value in the tooltip. The chosen grouping is remembered for the next start.
 
 ![Positions tab: allocation donut with an outer ring of sector groups](./doc-assets/depot-positions-allocation-grouped-by-sector.png)
 
+The **Dividends** tab switches between a bar chart of the received dividends and a yield table with one row per held position that has paid
+a dividend. **Payments per Year** is the position's regular payment rhythm. **Estimated Payment per Year** extends its latest regular
+payment over a year, and **Current Yield (estimated)** and **Yield on Cost (estimated)** put that estimate against the current value and the
+buy-in. These columns stay empty for a position without a regular payment rhythm: fewer than three regular payments, or no monthly,
+quarterly or annual interval between them. **Dividends (TTM)** is what the position paid over the last twelve months, up to and including
+today. **Current Yield (TTM)** and **Yield on Cost (TTM)** put that amount against the same two values. All yields are per-year rates, and
+`∞` marks a yield without a base to divide by, such as a buy-in of zero. **Include Special Dividends** changes the (TTM) columns only.
+**Hide Absolute Values** hides **Estimated Payment per Year** and **Dividends (TTM)** and keeps the yields.
+
 ![Dividends tab: received dividends per month, grouped by year](./doc-assets/depot-dividends.png)
 
 ![Performance tab: depot value over time with KPI tiles](./doc-assets/depot-performance.png)

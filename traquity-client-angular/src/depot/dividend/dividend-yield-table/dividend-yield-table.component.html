@@ -59,7 +59,7 @@
 
             <ng-container matColumnDef="estimatedPayment">
                 <th *matHeaderCellDef
-                    mat-sort-header="estimatedPaymentGross"
+                    mat-sort-header
                     mat-header-cell
                     class="yield-table__numeric tq-table__cell--numeric">
                     Estimated Payment per Year
@@ -78,47 +78,76 @@
 
             <ng-container matColumnDef="currentYield">
                 <th *matHeaderCellDef
-                    mat-sort-header="currentYieldGross"
+                    mat-sort-header
                     mat-header-cell
                     class="yield-table__numeric tq-table__cell--numeric">
-                    Current Yield
+                    Current Yield (estimated)
                 </th>
                 <td *matCellDef="let row"
                     mat-cell
                     class="yield-table__numeric tq-numeric">
-                    @if (row.regularDividendPaymentsPerYear != null) {
-                        @let currentYield = useGrossValues() ? row.currentYieldGross : row.currentYieldNet;
-                        @if (currentYield == null) {
-                            &infin;
-                        } @else {
-                            {{ currentYield | tqPercent }}
-                        }
-                    }
+                    {{ row | dividendYieldLabel : 'currentYield' : useGrossValues() }}
                 </td>
             </ng-container>
 
             <ng-container matColumnDef="yieldOnCost">
                 <th *matHeaderCellDef
-                    mat-sort-header="yieldOnCostGross"
+                    mat-sort-header
                     mat-header-cell
                     class="yield-table__numeric tq-table__cell--numeric">
-                    Yield on Cost
+                    Yield on Cost (estimated)
                 </th>
                 <td *matCellDef="let row"
                     mat-cell
                     class="yield-table__numeric tq-numeric">
-                    @if (row.regularDividendPaymentsPerYear != null) {
-                        @let yieldOnCost = useGrossValues() ? row.yieldOnCostGross : row.yieldOnCostNet;
-                        @if (yieldOnCost == null) {
-                            &infin;
-                        } @else {
-                            {{ yieldOnCost | tqPercent }}
-                        }
-                    }
+                    {{ row | dividendYieldLabel : 'yieldOnCost' : useGrossValues() }}
                 </td>
             </ng-container>
 
-            <tr *matHeaderRowDef="columnNames"
+            <ng-container matColumnDef="ttmIncome">
+                <th *matHeaderCellDef
+                    mat-sort-header
+                    mat-header-cell
+                    class="yield-table__numeric tq-table__cell--numeric"
+                    matTooltip="Received from {{ trailingTwelveMonths.first | tqDate }} to {{ trailingTwelveMonths.last | tqDate }}">
+                    Dividends (TTM)
+                </th>
+                <td *matCellDef="let row"
+                    mat-cell
+                    class="yield-table__numeric tq-numeric">
+                    {{ (useGrossValues() ? row.ttmIncomeGross : row.ttmIncomeNet) | tqCurrency:currency() }}
+                </td>
+            </ng-container>
+
+            <ng-container matColumnDef="ttmCurrentYield">
+                <th *matHeaderCellDef
+                    mat-sort-header
+                    mat-header-cell
+                    class="yield-table__numeric tq-table__cell--numeric">
+                    Current Yield (TTM)
+                </th>
+                <td *matCellDef="let row"
+                    mat-cell
+                    class="yield-table__numeric tq-numeric">
+                    {{ row | dividendYieldLabel : 'ttmCurrentYield' : useGrossValues() }}
+                </td>
+            </ng-container>
+
+            <ng-container matColumnDef="ttmYieldOnCost">
+                <th *matHeaderCellDef
+                    mat-sort-header
+                    mat-header-cell
+                    class="yield-table__numeric tq-table__cell--numeric">
+                    Yield on Cost (TTM)
+                </th>
+                <td *matCellDef="let row"
+                    mat-cell
+                    class="yield-table__numeric tq-numeric">
+                    {{ row | dividendYieldLabel : 'ttmYieldOnCost' : useGrossValues() }}
+                </td>
+            </ng-container>
+
+            <tr *matHeaderRowDef="columnNames; sticky: true"
                 mat-header-row>
             </tr>
             <tr *matRowDef="let row; columns: columnNames"
