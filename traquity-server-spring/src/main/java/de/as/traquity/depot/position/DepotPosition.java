@@ -35,11 +35,11 @@ public class DepotPosition implements Comparable<DepotPosition>, Performance {
     return this.getCurrentSizeAbsolute().compareTo(other.getCurrentSizeAbsolute());
   }
 
-  public Long getPositionId() {
+  public PositionKey getPositionKey() {
     if (this.securityIds.size() == 1) {
-      return securityIds.getFirst();
+      return PositionKey.ofSecurity(securityIds.getFirst());
     } else {
-      return securityGroupId;
+      return PositionKey.ofSecurityGroup(securityGroupId);
     }
   }
 }

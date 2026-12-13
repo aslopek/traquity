@@ -1,6 +1,8 @@
 package de.as.traquity.depot.dividend;
 
 import static de.as.traquity.common.arithmetic.MathFunctions.ratioOf;
+import static java.math.BigDecimal.ZERO;
+import static java.time.temporal.ChronoUnit.DAYS;
 
 import de.as.traquity.common.error.BadRequestException;
 import de.as.traquity.common.error.NotFoundException;
@@ -15,12 +17,15 @@ import de.as.traquity.depot.dividend.api.model.DividendsByYearDto;
 import de.as.traquity.depot.dividend.api.model.DividendsDto;
 import de.as.traquity.depot.position.DepotPosition;
 import de.as.traquity.depot.position.DepotPositionService;
+import de.as.traquity.depot.position.PositionKey;
 import de.as.traquity.depot.transaction.Transaction;
 import de.as.traquity.depot.transaction.TransactionService;
 import de.as.traquity.depot.transaction.api.model.TransactionTypeDto;
 import de.as.traquity.security.SecurityService;
 import java.math.BigDecimal;
 import java.math.MathContext;
+import java.time.Clock;
+import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -29,6 +34,7 @@ import java.util.HashMap;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
@@ -44,7 +50,9 @@ class DividendServiceImpl implements DividendService {
 
   private static final List<Integer> QUARTERS = List.of(1, 2, 3, 4);
   private static final List<Integer> MONTHS = List.of(1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12);
+  private static final Comparator<DividendYieldDto> DIVIDEND_YIELD_ORDER = new DividendYieldComparator();
 
+  private final Clock clock;
   private final DepotService depotService;
   private final DepotPositionService depotPositionService;
   private final TransactionService transactionService;
@@ -253,113 +261,141 @@ class DividendServiceImpl implements DividendService {
   private List<DividendYieldDto> calculateDividendYields(Set<Long> depotIds,
                                                          Map<Long, List<Transaction>> dividendsBySecurityId) {
     Map<Long, SecurityGroup> securityGroups = securityGroupService.getSecurityGroupsBySecurityId();
-    Map<Long, DividendYieldDto> dividendYields = new HashMap<>(dividendsBySecurityId.size());
-    Map<Long, DepotPosition> depotPositions = new HashMap<>();
+    Map<PositionKey, DividendYieldDto> dividendYields = new HashMap<>(dividendsBySecurityId.size());
+    Map<PositionKey, DepotPosition> depotPositions = new HashMap<>();
+    LocalDate today = LocalDate.now(clock);
     DividendYieldDto dividendYield;
     List<Transaction> regularDividends;
-    Transaction latestPayment;
-    Transaction secondLatestPayment;
-    Transaction thirdLatestPayment;
+    Integer regularPaymentsPerYear;
     long securityId;
-    long intervalLatestToSecond;
-    long intervalSecondToThird;
-    BigDecimal regularPaymentsPerYear;
-    BigDecimal estimatedPaymentPerYear;
+    PositionKey positionKey;
 
     for (DepotPosition depotPosition : depotPositionService.getDepotPositions(depotIds, true).getPositions()) {
-      depotPositions.put(depotPosition.getPositionId(), depotPosition);
+      depotPositions.put(depotPosition.getPositionKey(), depotPosition);
     }
 
-    /*
-     * For each security that has at least three regular dividend payments:
-     * - compare the interval between latest, second-latest and third-latest payment
-     * - if the intervals by more than 15 days or 165 <= interval <= 195: Consider semi-annually payment
-     * - if interval <= 35: consider monthly payment
-     * - if 80 <= interval <= 100: consider quarterly payment
-     * - if 350 <= interval <= 380: consider yearly payment
-     */
     for (Map.Entry<Long, List<Transaction>> entry : dividendsBySecurityId.entrySet()) {
       securityId = entry.getKey();
+      positionKey = PositionKey.ofSecurity(securityId);
+
+      // If the respective depot position was consolidated by security group, also consolidate the dividend payment.
+      if (securityGroups.containsKey(securityId) && !depotPositions.containsKey(positionKey)) {
+        positionKey = PositionKey.ofSecurityGroup(securityGroups.get(securityId).getId());
+      }
+
+      if (!depotPositions.containsKey(positionKey)) {
+        continue;
+      }
+
+      dividendYield = dividendYields.get(positionKey);
+      if (dividendYield == null) {
+        dividendYield = new DividendYieldDto();
+        dividendYield.setSecurityIds(new LinkedList<>());
+        dividendYield.setSecurityGroupId(depotPositions.get(positionKey).getSecurityGroupId());
+        dividendYield.setTtmIncomeGross(ZERO);
+        dividendYield.setTtmIncomeNet(ZERO);
+        dividendYields.put(positionKey, dividendYield);
+      }
+      dividendYield.getSecurityIds().add(securityId);
+      addTrailingTwelveMonthsIncome(dividendYield, entry.getValue(), today);
+
       regularDividends = getRegularDividends(depotIds, entry.getValue());
-
-      /*
-       * Only calculate dividend yields if at least three regular payments exist. With less regular payments, it is
-       * not possible to safely distinguish between semi-annually and other payment intervals.
-       */
-      if (regularDividends.size() < 3) {
-        continue;
+      regularPaymentsPerYear = getRegularPaymentsPerYear(securityId, regularDividends);
+      if (regularPaymentsPerYear != null) {
+        addEstimatedPayment(dividendYield, regularPaymentsPerYear, regularDividends.getLast());
       }
+    }
 
-      latestPayment = regularDividends.get(regularDividends.size() - 1);
-      secondLatestPayment = regularDividends.get(regularDividends.size() - 2);
-      thirdLatestPayment = regularDividends.get(regularDividends.size() - 3);
-
-      intervalLatestToSecond = ChronoUnit.DAYS.between(secondLatestPayment.getDate(), latestPayment.getDate());
-      intervalSecondToThird = ChronoUnit.DAYS.between(thirdLatestPayment.getDate(), secondLatestPayment.getDate());
-
-      if (Math.abs(intervalLatestToSecond - intervalSecondToThird) > 15
-          || (intervalLatestToSecond >= 165) && (intervalLatestToSecond <= 195)) {
-        regularPaymentsPerYear = new BigDecimal("2");
-      } else if (intervalLatestToSecond <= 35) {
-        regularPaymentsPerYear = new BigDecimal("12");
-      } else if (intervalLatestToSecond >= 80 && intervalLatestToSecond <= 100) {
-        regularPaymentsPerYear = new BigDecimal("4");
-      } else if (intervalLatestToSecond >= 350 && intervalLatestToSecond <= 380) {
-        regularPaymentsPerYear = BigDecimal.ONE;
-      } else {
-        log.warn(
-            "Could not estimate regular dividend payments for securityId {} - latest regular pay dates: {}, {}, {}",
-            securityId, latestPayment.getDate(), secondLatestPayment.getDate(), thirdLatestPayment.getDate());
-        continue;
-      }
-
-      /*
-       * If the respective depot position was consolidated by security group, also consolidate the dividend payment.
-       */
-      if (securityGroups.containsKey(securityId) && !depotPositions.containsKey(securityId)) {
-        securityId = securityGroups.get(securityId).getId();
-      }
-
-      if (depotPositions.containsKey(securityId)) {
-        if (dividendYields.containsKey(securityId)) {
-          dividendYield = dividendYields.get(securityId);
-          dividendYield.getSecurityIds().add(entry.getKey());
-        } else {
-          dividendYield = new DividendYieldDto();
-          dividendYield.setSecurityIds(new LinkedList<>());
-          dividendYield.getSecurityIds().add(entry.getKey());
-          dividendYield.setSecurityGroupId(depotPositions.get(securityId).getSecurityGroupId());
-          dividendYield.setRegularDividendPaymentsPerYear(regularPaymentsPerYear.intValue());
-          dividendYields.put(securityId, dividendYield);
-          dividendYield.setEstimatedPaymentGross(BigDecimal.ZERO);
-          dividendYield.setEstimatedPaymentNet(BigDecimal.ZERO);
-        }
-
-        estimatedPaymentPerYear = regularPaymentsPerYear.multiply(latestPayment.getGrossValue(), mathContext);
-        estimatedPaymentPerYear =
-            estimatedPaymentPerYear.add(dividendYield.getEstimatedPaymentGross(),
-                mathContext);
-        dividendYield.setEstimatedPaymentGross(estimatedPaymentPerYear);
-        dividendYield.setCurrentYieldGross(ratioOf(estimatedPaymentPerYear, depotPositions.get(securityId).getCurrentSizeAbsolute(),
-            mathContext));
-        dividendYield.setYieldOnCostGross(ratioOf(estimatedPaymentPerYear, depotPositions.get(securityId).getBuyInAbsolute(),
-            mathContext));
-
-        estimatedPaymentPerYear = regularPaymentsPerYear.multiply(latestPayment.getNetValue(mathContext));
-        estimatedPaymentPerYear =
-            estimatedPaymentPerYear.add(dividendYield.getEstimatedPaymentNet(),
-                mathContext);
-        dividendYield.setEstimatedPaymentNet(estimatedPaymentPerYear);
-        dividendYield.setCurrentYieldNet(ratioOf(estimatedPaymentPerYear, depotPositions.get(securityId).getCurrentSizeAbsolute(),
-            mathContext));
-        dividendYield.setYieldOnCostNet(ratioOf(estimatedPaymentPerYear, depotPositions.get(securityId).getBuyInAbsolute(),
-            mathContext));
-      }
+    for (Map.Entry<PositionKey, DividendYieldDto> entry : dividendYields.entrySet()) {
+      setYields(entry.getValue(), depotPositions.get(entry.getKey()));
     }
 
     List<DividendYieldDto> result = new ArrayList<>(dividendYields.values());
-    result.sort(Comparator.comparing(DividendYieldDto::getYieldOnCostGross, Comparator.nullsLast(Comparator.reverseOrder())));
+    result.sort(DIVIDEND_YIELD_ORDER);
     return result;
+  }
+
+  private void addTrailingTwelveMonthsIncome(DividendYieldDto dividendYield, List<Transaction> dividends, LocalDate today) {
+    for (Transaction dividend : dividends) {
+      if (dividend.getDate().isAfter(today.minusYears(1)) && !dividend.getDate().isAfter(today)) {
+        dividendYield.setTtmIncomeGross(dividendYield.getTtmIncomeGross().add(dividend.getGrossValue(), mathContext));
+        dividendYield.setTtmIncomeNet(dividendYield.getTtmIncomeNet().add(dividend.getNetValue(mathContext), mathContext));
+      }
+    }
+  }
+
+  /**
+   * Determines the number of regular payments per year from the intervals between the three latest regular payments. Checked in this
+   * order, with the interval being the days from the second-latest to the latest payment:
+   * <ul>
+   *   <li>the two intervals differ by more than 15 days, or the interval is 165 to 195 days: semi-annually</li>
+   *   <li>at most 35 days: monthly</li>
+   *   <li>80 to 100 days: quarterly</li>
+   *   <li>350 to 380 days: yearly</li>
+   * </ul>
+   * With fewer than three regular payments, semi-annual payments cannot be told apart from the others.
+   *
+   * @param securityId identifies the security the payments belong to
+   * @param regularDividends the security's regular dividend payments, ordered by date ascending
+   * @return the number of regular payments per year, or {@code null} if no payment rhythm can be determined
+   */
+  private Integer getRegularPaymentsPerYear(long securityId, List<Transaction> regularDividends) {
+    if (regularDividends.size() < 3) {
+      return null;
+    }
+
+    Transaction latestPayment = regularDividends.getLast();
+    Transaction secondLatestPayment = regularDividends.get(regularDividends.size() - 2);
+    Transaction thirdLatestPayment = regularDividends.get(regularDividends.size() - 3);
+
+    long intervalLatestToSecond = DAYS.between(secondLatestPayment.getDate(), latestPayment.getDate());
+    long intervalSecondToThird = DAYS.between(thirdLatestPayment.getDate(), secondLatestPayment.getDate());
+
+    if (Math.abs(intervalLatestToSecond - intervalSecondToThird) > 15
+        || (intervalLatestToSecond >= 165) && (intervalLatestToSecond <= 195)) {
+      return 2;
+    } else if (intervalLatestToSecond <= 35) {
+      return 12;
+    } else if (intervalLatestToSecond >= 80 && intervalLatestToSecond <= 100) {
+      return 4;
+    } else if (intervalLatestToSecond >= 350 && intervalLatestToSecond <= 380) {
+      return 1;
+    }
+
+    log.warn("Could not estimate regular dividend payments for securityId {} - latest regular pay dates: {}, {}, {}", securityId,
+        latestPayment.getDate(), secondLatestPayment.getDate(), thirdLatestPayment.getDate());
+    return null;
+  }
+
+  private void addEstimatedPayment(DividendYieldDto dividendYield, int regularPaymentsPerYear, Transaction latestPayment) {
+    if (dividendYield.getRegularDividendPaymentsPerYear() == null) {
+      dividendYield.setRegularDividendPaymentsPerYear(regularPaymentsPerYear);
+    }
+
+    BigDecimal paymentsPerYear = BigDecimal.valueOf(regularPaymentsPerYear);
+    BigDecimal estimatedGross = Objects.requireNonNullElse(dividendYield.getEstimatedPaymentGross(), ZERO);
+    BigDecimal estimatedNet = Objects.requireNonNullElse(dividendYield.getEstimatedPaymentNet(), ZERO);
+    dividendYield.setEstimatedPaymentGross(estimatedGross.add(
+        paymentsPerYear.multiply(latestPayment.getGrossValue(), mathContext), mathContext));
+    dividendYield.setEstimatedPaymentNet(estimatedNet.add(
+        paymentsPerYear.multiply(latestPayment.getNetValue(mathContext), mathContext), mathContext));
+  }
+
+  private void setYields(DividendYieldDto dividendYield, DepotPosition depotPosition) {
+    BigDecimal currentSize = depotPosition.getCurrentSizeAbsolute();
+    BigDecimal buyIn = depotPosition.getBuyInAbsolute();
+
+    if (dividendYield.getRegularDividendPaymentsPerYear() != null) {
+      dividendYield.setCurrentYieldGross(ratioOf(dividendYield.getEstimatedPaymentGross(), currentSize, mathContext));
+      dividendYield.setCurrentYieldNet(ratioOf(dividendYield.getEstimatedPaymentNet(), currentSize, mathContext));
+      dividendYield.setYieldOnCostGross(ratioOf(dividendYield.getEstimatedPaymentGross(), buyIn, mathContext));
+      dividendYield.setYieldOnCostNet(ratioOf(dividendYield.getEstimatedPaymentNet(), buyIn, mathContext));
+    }
+
+    dividendYield.setTtmCurrentYieldGross(ratioOf(dividendYield.getTtmIncomeGross(), currentSize, mathContext));
+    dividendYield.setTtmCurrentYieldNet(ratioOf(dividendYield.getTtmIncomeNet(), currentSize, mathContext));
+    dividendYield.setTtmYieldOnCostGross(ratioOf(dividendYield.getTtmIncomeGross(), buyIn, mathContext));
+    dividendYield.setTtmYieldOnCostNet(ratioOf(dividendYield.getTtmIncomeNet(), buyIn, mathContext));
   }
 
   private List<Transaction> getRegularDividends(Set<Long> depotIds, List<Transaction> transactions) {
@@ -375,27 +411,44 @@ class DividendServiceImpl implements DividendService {
     Transaction previous = null;
 
     for (Transaction transaction : regularDividends) {
-      consolidateWithPrevious = previous != null && ChronoUnit.DAYS.between(previous.getDate(),
+      consolidateWithPrevious = previous != null && DAYS.between(previous.getDate(),
           transaction.getDate()) <= maxDifferenceInDays;
       if (consolidateWithPrevious) {
         consolidateTransaction(previous, transaction);
       } else {
-        previous = transaction;
-        consolidated.add(transaction);
+        // Consolidation adds into previous, so it works on a copy to leave the given transactions unchanged.
+        previous = copyOfPayment(transaction);
+        consolidated.add(previous);
       }
     }
 
     return consolidated;
   }
 
+  /**
+   * Copies the fields a payment's gross and net value are computed from.
+   *
+   * @param transaction the payment to copy
+   * @return a new transaction with the date, transaction type, gross value, tax and fee of {@code transaction}
+   */
+  private Transaction copyOfPayment(Transaction transaction) {
+    Transaction copy = new Transaction();
+    copy.setDate(transaction.getDate());
+    copy.setTransactionType(transaction.getTransactionType());
+    copy.setGrossValue(transaction.getGrossValue());
+    copy.setTax(transaction.getTax());
+    copy.setFee(transaction.getFee());
+    return copy;
+  }
+
   private void consolidateTransaction(Transaction base, Transaction summand) {
     base.setGrossValue(base.getGrossValue().add(summand.getGrossValue(), mathContext));
-    BigDecimal baseValue = base.getTax() == null ? BigDecimal.ZERO : base.getTax();
-    BigDecimal summandValue = summand.getTax() == null ? BigDecimal.ZERO : summand.getTax();
+    BigDecimal baseValue = base.getTax() == null ? ZERO : base.getTax();
+    BigDecimal summandValue = summand.getTax() == null ? ZERO : summand.getTax();
     base.setTax(baseValue.add(summandValue, mathContext));
 
-    baseValue = base.getFee() == null ? BigDecimal.ZERO : base.getFee();
-    summandValue = summand.getFee() == null ? BigDecimal.ZERO : summand.getFee();
+    baseValue = base.getFee() == null ? ZERO : base.getFee();
+    summandValue = summand.getFee() == null ? ZERO : summand.getFee();
     base.setFee(baseValue.add(summandValue, mathContext));
   }
 
@@ -494,8 +547,8 @@ class DividendServiceImpl implements DividendService {
   @Data
   private class Sums {
 
-    private BigDecimal grossSum = BigDecimal.ZERO;
-    private BigDecimal netSum = BigDecimal.ZERO;
+    private BigDecimal grossSum = ZERO;
+    private BigDecimal netSum = ZERO;
     private List<Long> securityIds = new LinkedList<>();
     private Long securityGroupId = null;
 
