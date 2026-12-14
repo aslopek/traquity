@@ -1,5 +1,6 @@
 const path = require('path');
 const fs = require('fs');
+const {execFileSync} = require('child_process');
 const {rimrafSync} = require('rimraf')
 const {FusesPlugin} = require('@electron-forge/plugin-fuses');
 const {FuseV1Options, FuseVersion} = require('@electron/fuses');
@@ -9,7 +10,7 @@ const {FuseV1Options, FuseVersion} = require('@electron/fuses');
 // delivered as an extraResource). Hence an allowlist rather than a list of exclusions: a file added later ships only
 // if it lands somewhere named here, instead of shipping by default and being noticed by nobody.
 const packagedPaths = [
-  '/package.json',            // Electron resolves the 'main' entry point through it
+    '/package.json',            // Electron resolves the 'main' entry point through it
     '/electron',                // the main process
     '/dist/traquity/browser', // the built Angular app that electron/main.js loads
     '/node_modules'             // production dependency closure - electron-packager prunes the devDependencies itself
@@ -53,6 +54,26 @@ function isPackaged(filePath) {
       || packagedPath.startsWith(`${filePath}/`));
 }
 
+/**
+ * Signs every app bundle in the given directories ad hoc, nested code included, and verifies the result strictly. Throws if either step
+ * fails.
+ *
+ * @param {string[]} outputPaths the packaged directories, each holding an `.app` bundle
+ */
+function adHocSignMacApps(outputPaths) {
+    for (const outputPath of outputPaths) {
+        for (const appName of fs.readdirSync(outputPath).filter(name => name.endsWith('.app'))) {
+            const appPath = path.join(outputPath, appName);
+            execFileSync('codesign',
+              ['--sign', '-', '--force', '--deep', '--preserve-metadata=entitlements,requirements,flags,runtime', appPath],
+              {stdio: 'inherit'});
+            execFileSync('codesign',
+              ['--verify', '--deep', '--strict', '--verbose=2', appPath],
+              {stdio: 'inherit'});
+        }
+    }
+}
+
 module.exports = {
     hooks: {
         generateAssets: async (_config, _buildPath, _electronVersion, _platform, _arch) => {
@@ -72,6 +93,13 @@ module.exports = {
             fs.cpSync(backendSrc, path.join(resources, 'backend.jar'));
             fs.cpSync(aiNoticeSrc, path.join(resources, 'ai-notice.component.html'));
             fs.cpSync(promptsSrc, path.join(resources, 'prompts'), {recursive: true});
+        },
+        // Packaging changes the bundle after Electron's own ad-hoc signature was made: it rewrites Info.plist, renames the helpers, adds
+        // the resources and flips the fuses.
+        postPackage: async (_config, {platform, outputPaths}) => {
+            if (platform === 'darwin') {
+                adHocSignMacApps(outputPaths);
+            }
         }
     },
     packagerConfig: {

@@ -54,9 +54,15 @@ short sentences, names buttons and screens exactly as the app labels them, and a
 Download the archive for your platform from the [GitHub Releases page](https://github.com/aslopek/traquity/releases) and unpack it. The
 archive contains the complete application directory; there is no installer to run.
 
-The builds are not code-signed, so Windows and macOS both warn about them on first launch. The
-[Getting started](./README.md#getting-started) section of the README explains what each warning looks like, how to get past it, and where
-to put the app on macOS.
+The builds are not code-signed, so Windows and macOS both warn about them on first launch. On macOS, the first launch stops with *"Apple
+could not verify TraQuity is free of malware"*. To open the app:
+
+1. Choose **Done**.
+2. Open **System Settings → Privacy & Security** and scroll down to the message that TraQuity was blocked.
+3. Click **Open Anyway**, confirm with **Open Anyway** once more and authenticate with your password or Touch ID.
+
+The button is there for about an hour after the blocked launch. From then on, the app opens without asking. The
+[Getting started](./README.md#getting-started) section of the README explains the Windows warning and where to put the app on macOS.
 
 TraQuity needs a Java 25 runtime to run its backend. You do not have to install one beforehand: if none is found, the app opens its
 configuration screen, where you can point it at an existing runtime or download one. See [The Java runtime](#the-java-runtime).
