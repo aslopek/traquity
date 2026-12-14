@@ -69,17 +69,19 @@ SmartScreen shows *"Windows protected your PC"*. Choose **More info → Run anyw
 
 ### macOS
 
-Gatekeeper refuses to open the app and may call it *"damaged"*. Run this once in Terminal, with `sudo` if the folder needs it:
+The first launch stops with *"Apple could not verify TraQuity is free of malware"*:
 
-```shell
-xattr -cr <path-to-TraQuity.app>
-```
+1. Choose **Done**.
+2. Open **System Settings → Privacy & Security** and scroll down to the message that TraQuity was blocked.
+3. Click **Open Anyway**, confirm with **Open Anyway** once more and authenticate with your password or Touch ID.
+
+The button is there for about an hour after the blocked launch. From then on, the app opens without asking.
 
 Put the app in your home directory, e.g. `~/Applications/TraQuity`, not in `/Applications`: a Java runtime the app downloads for you is
 installed next to it. Keep it out of `~/traquity/`, which holds the app's configuration file and log.
 
 <details>
-<summary>Downloading from Terminal instead makes the <code>xattr</code> step unnecessary</summary>
+<summary>Downloading from Terminal instead skips these steps</summary>
 
 `curl` does not set the quarantine attribute that triggers the warning:
 
