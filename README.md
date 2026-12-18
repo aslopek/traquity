@@ -232,5 +232,5 @@ Please refer to [SECURITY.md](./SECURITY.md) for guidance on how to report vulne
 ## License
 
 MIT — see [LICENSE](./LICENSE). The "TraQuity" name and logo files are excluded from the license;
-see the exception note in the LICENSE file. Third-party attributions are shown in the app's
+see [NOTICE](./NOTICE). Third-party attributions are shown in the app's
 About dialog.

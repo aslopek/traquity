@@ -13,5 +13,16 @@ appreciation: TraQuity doubles as a showcase of my personal work, so I want ever
 this repository to be my own — and accepting outside code would also raise copyright and
 licensing questions I'd rather avoid entirely.
 
-The best way to influence the project is a well-described issue. Also, at any given time you may fork this repo in accordance with the
-[LICENSE](./LICENSE).
+The best way to influence the project is a well-described issue.
+
+## Forking
+
+You may fork this repo at any time in accordance with the [LICENSE](./LICENSE) and the name and logo exception in [NOTICE](./NOTICE).
+
+A fork that ships its own builds should point the update check to its own repository. Otherwise the fork's users get offered the
+releases of this repository, which replace the fork's build with the original app. The repository is hard-coded in:
+
+- `traquity-client-angular/electron/update/release-lookup.js`
+- `traquity-client-angular/electron/update/verify-release-archive.js`
+
+The GitHub link in the app header (`traquity-client-angular/src/app/header/header.component.html`) points to this repository as well.
