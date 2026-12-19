@@ -1,4 +1,4 @@
-const {app, dialog, ipcMain, shell} = require('electron');
+const {app, dialog, ipcMain} = require('electron');
 const {getTrustedRoot} = require('@sigstore/tuf');
 const spawn = require('child_process').spawn;
 const spawnSync = require('child_process').spawnSync;
@@ -19,6 +19,7 @@ const {hasEnoughFreeSpace} = require('./download/free-space.js');
 const {createConfigurationWriter} = require('./config/configuration-writer.js');
 const {createConfigureOnNextStart} = require('./config/configure-on-next-start.js');
 const {createRestartIntoConfiguration} = require('./app/restart-into-configuration.js');
+const {createShutDown} = require('./app/shut-down.js');
 const {BACKEND_PID_URL, createBackendReachability} = require('./backend/backend-reachable.js');
 const {createBackendProcess} = require('./backend/backend-process.js');
 const {createDatabaseDialogs} = require('./window/database-dialogs.js');
@@ -28,9 +29,12 @@ const {createStartupMode} = require('./window/startup-mode.js');
 const {createStartupBridge} = require('./ipc/startup-bridge.js');
 const {createAiBridge} = require('./ipc/ai-bridge.js');
 const {createUpdateBridge} = require('./ipc/update-bridge.js');
-const {createUpdateDialogs} = require('./window/update-dialogs.js');
 const {lookUpRelease} = require('./update/release-lookup.js');
 const {downloadUpdate} = require('./update/update-download.js');
+const {managedJavaDirectoryOf, inspectInstallation, resolveAppDirectory, updateDirectoriesOf} = require('./update/installation.js');
+const {unpackUpdate} = require('./update/unpack-update.js');
+const {prepareUpdate} = require('./update/prepare-update.js');
+const {startInstaller} = require('./update/update-installer.js');
 const {verifyReleaseArchive} = require('./update/verify-release-archive.js');
 const {GITHUB_TUF_ROOT_PATH, loadTrustedRoot} = require('./update/trusted-root.js');
 const {isTrustedSender} = require('./ipc/trusted-sender.js');
@@ -114,11 +118,6 @@ const aiDialogs = createAiDialogs({
   dialog,
   getParentWindow: getMainWindow
 });
-const updateDialogs = createUpdateDialogs({
-  dialog,
-  shell,
-  getParentWindow: getMainWindow
-});
 // `NodeJS.ProcessEnv` is a pure index signature (`interface ProcessEnv extends Dict<string> {}`), so it is never
 // structurally assignable to named keys a boundary declares as required, as a `Pick<>` of them does - the assertion
 // is what the real `process.env` needs there, not a sign of a wrong type upstream.
@@ -156,7 +155,11 @@ const backendProcess = createBackendProcess({
 });
 
 const updateBridge = createUpdateBridge({
-  state: {release: null, folder: null, downloadedPath: null, runningDownload: null},
+  state: {
+    release: null,
+    runningDownload: null,
+    readyUpdate: null
+  },
   abortController: new AbortController(),
   ipcMain,
   lookUpRelease: signal => lookUpRelease({
@@ -166,9 +169,28 @@ const updateBridge = createUpdateBridge({
     arch: process.arch,
     signal
   }),
-  downloadUpdate: downloadUpdateArchive,
-  updateDialogs,
-  hasEnoughFreeSpace: checkFreeSpace,
+  appDirectory: app.isPackaged ? resolveAppDirectory(process.execPath, process.platform) : null,
+  downloadedJavaDirectory: () => managedJavaDirectoryOf(config.java),
+  updateDirectoriesOf,
+  inspectInstallation: (appDirectory, javaDirectory, archiveSizeBytes) => inspectInstallation({
+    appDirectory,
+    javaDirectory,
+    archiveSizeBytes,
+    fileSystem: fs
+  }),
+  prepareUpdate: prepareUpdateArchive,
+  startInstaller: request => startInstaller(request, {
+    platform: process.platform,
+    pid: process.pid,
+    executablePath: process.execPath,
+    workingDirectory: process.cwd(),
+    logPath,
+    scriptDirectory: path.join(__dirname, 'update'),
+    systemRoot: process.env['SystemRoot'] ?? 'C:\\Windows',
+    fileSystem: fs,
+    spawn: spawnInstaller
+  }),
+  restart: () => shutDown.shutDown(true),
   delay,
   platform: process.platform,
   arch: process.arch,
@@ -178,11 +200,17 @@ const updateBridge = createUpdateBridge({
   log: logFile.write
 });
 
-const restartIntoConfiguration = createRestartIntoConfiguration({
-  configureOnNextStart,
+const shutDown = createShutDown({
   stopUpdateDownload: updateBridge.stop,
   backendProcess,
-  app
+  installUpdate: updateBridge.installUpdate,
+  app,
+  log: logFile.write
+});
+
+const restartIntoConfiguration = createRestartIntoConfiguration({
+  configureOnNextStart,
+  shutDown
 });
 
 const startupMode = createStartupMode({
@@ -326,6 +354,53 @@ function downloadUpdateArchive(tag, archive, targetDirectory, onProgress, signal
 }
 
 /**
+ * @param {string} tag
+ * @param {import('./update/release-lookup.js').ReleaseArchive} archive
+ * @param {import('./update/installation.js').UpdateDirectories} directories
+ * @param {(progress: import('./update/update-download.js').UpdateDownloadProgress) => void} onProgress
+ * @param {AbortSignal} signal
+ * @returns {Promise<import('./update/prepare-update.js').PreparedUpdate>}
+ */
+function prepareUpdateArchive(tag, archive, directories, onProgress, signal) {
+  return prepareUpdate({
+    stagingDirectory: directories.staging,
+    previousDirectory: directories.previous,
+    download: targetDirectory => downloadUpdateArchive(tag, archive, targetDirectory, onProgress, signal),
+    unpack: (archivePath, targetDirectory) => unpackUpdate({
+      archivePath,
+      targetDirectory,
+      platform: process.platform,
+      tarPath: resolveTarPath(),
+      spawn: spawnUnpack,
+      fileSystem: fs,
+      signal
+    }),
+    onProgress,
+    fileSystem: fs
+  });
+}
+
+/**
+ * @param {string} command
+ * @param {string[]} args
+ * @param {import('./update/unpack-update.js').UnpackSpawnOptions} spawnOptions
+ * @returns {import('./update/unpack-update.js').UnpackChildProcess}
+ */
+function spawnUnpack(command, args, spawnOptions) {
+  return spawn(command, args, spawnOptions);
+}
+
+/**
+ * @param {string} command
+ * @param {string[]} args
+ * @param {import('./update/update-installer.js').InstallerSpawnOptions} spawnOptions
+ * @returns {import('./update/update-installer.js').InstallerChildProcess}
+ */
+function spawnInstaller(command, args, spawnOptions) {
+  return spawn(command, args, spawnOptions);
+}
+
+/**
  * @param {string} directory
  * @param {number} requiredBytes
  * @returns {boolean}
@@ -432,17 +507,10 @@ app.on('ready', () => {
   createMainWindow();
 });
 
-app.on('before-quit', (event) => {
-  if (!updateBridge.isDownloading()) {
-    return;
-  }
-  event.preventDefault();
-  void updateBridge.stop().then(() => app.quit());
-});
+app.on('window-all-closed', () => app.quit());
 
-app.on('window-all-closed', async () => {
-  await updateBridge.stop();
-  await backendProcess.stop();
-  app.quit();
-  process.exit(0);
+// `shutDown` ends in `app.exit()`, which skips `before-quit`
+app.on('before-quit', (event) => {
+  event.preventDefault();
+  void shutDown.shutDown(false);
 });

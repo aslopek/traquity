@@ -41,6 +41,13 @@ registry.recordProvenStart(databasePath, password);
 expect(config.auth).toEqual({[databasePath]: {scrypt: {/* ... */}}});
 ```
 
+## Log output is never tested
+
+- Never assert what a unit logs: no message, no call count, no "nothing was logged". Assert the other effects of the case instead
+  (result, state, thrown error).
+- Exception: a test may assert that a secret never reaches log or console output.
+- A log writer itself is tested like any other unit.
+
 ## Assertion precision
 
 - Never use a type-only check (`expect.any(String)`) where a concrete value is cheap to check. Assert the exact shape: decoded byte

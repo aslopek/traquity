@@ -62,9 +62,9 @@ detection.
 
 **Status:** accepted
 
-**Decision.** The main process looks up TraQuity's latest release, keeps it, picks the folder and downloads the archive into it. No
-`update:*` channel takes an argument: the renderer cannot hand the download a URL, a file name, a size or a folder. It learns the version,
-the release notes, the archive's size and the running platform, and only `completed`, `failed` or `unverified` of a download.
+**Decision.** The main process looks up TraQuity's latest release and downloads the archive. The one argument an `update:*` channel takes is
+the boolean of `update:download` that says whether the Java runtime TraQuity downloaded survives the update. It picks one of two fixed
+behaviors only. The renderer cannot hand the download a URL or any other parameter to control what is downloaded.
 
 **Rationale.** The renderer displays untrusted content, the release notes among it, so nothing the download reads or writes may come from
 it. The running platform, which selects the archive, is only known in the main process. One zod schema covers the release where it arrives.
@@ -76,21 +76,47 @@ it. The running platform, which selects the archive, is only known in the main p
 - Browser dev mode has no bridge, so it shows no update button.
 - The archive's URL is built from the tag and the archive's name. The release's own download URL is never read.
 
-## ADR-004: The archive is staged in the picked folder through Node, and only a quit aborts it
+## ADR-004: The archive is staged beside the app directory through Node, and only a quit aborts it
 
 **Status:** accepted
 
-**Decision.** The archive streams through Node's `fetch` and `fs` into `<archive>.download` in the picked folder. It is renamed to
-`<archive>` once it passed the integrity check. The free-space check and the byte cap both use the archive's exact size as the release lists
-it. There is no cancel button, quitting the app is the only way to abort.
+**Decision.** The archive streams through Node's `fetch` and `fs` into `<archive>.download` in a staging directory beside the app directory.
+It is renamed to `<archive>` once it passed the integrity check, then unpacked into the same staging directory. The byte cap uses the
+archive's exact size as the release lists it. The free-space check needs the archive and the installed app together and a margin, since the
+unpacked size of the new version is unknown beforehand.
 
-**Rationale.** The download manager marks a file as coming from the internet (Mark of the Web on Windows,
-quarantine on macOS), which brings back the SmartScreen and Gatekeeper warnings on the downloaded archive. Node sets no such marker.
+There is no cancel button, quitting the app is the only way to abort.
 
-The free-space check covers the disk the archive is written to, and the last step is a rename on that disk.
+**Rationale.** A browser's download manager marks a file as coming from the internet (Mark of the Web on Windows, quarantine on macOS),
+which brings back the SmartScreen and Gatekeeper warnings on the downloaded archive. Node sets no such marker.
 
 **Consequences.**
 
-- Every quit path aborts a running download and waits for it to end, at most 10 seconds. The aborted download removes its staging file.
-- A killed process can leave `<archive>.download` behind. So can a quit whose 10-second wait runs out: the TUF client takes no abort signal,
-  so a check waiting on `tuf-repo.github.com` can outlast the wait.
+- Every quit path aborts a running download or unpacking and waits for it to end, at most 10 seconds. The aborted run removes its staging
+  directory.
+- A killed process can leave the staging directory behind. So can a quit whose 10-second wait runs out: the TUF client takes no abort
+  signal, so a check waiting on `tuf-repo.github.com` can outlast the wait. The next update deletes it first.
+- An unpacking that outgrows the estimate ends as `unpackFailed`.
+
+## ADR-005: A detached script swaps the app directory after TraQuity has exited
+
+**Status:** accepted
+
+**Decision.** Every shutdown with an unpacked update starts a script that outlives the process: PowerShell on Windows, `/bin/sh` on macOS
+and Linux. It waits for TraQuity's process to exit, moves the app directory aside, moves the new version into its place, then deletes the
+old one. The main process computes every path and decides what happens to the Java runtime managed by TraQuity. The script only moves and
+deletes what it is handed.
+
+**Rationale.** Windows does not let a running app replace its own files, so the swap must run in a process outside the app. The bundled
+Electron cannot be that process, since the `RunAsNode` fuse is turned off.
+
+**Consequences.**
+
+- The swap is two renames. If the second one fails, the old version moves back, so the app directory holds either version, never a mix.
+- A failed swap is silent: TraQuity no longer runs to report it. The old version stays and the next start offers the update again.
+- The folder around the app directory must be writable, and macOS App Management can refuse to rename the bundle. Either way, the old
+  version stays.
+- PowerShell runs the unsigned script under `-ExecutionPolicy RemoteSigned`, never `Bypass`, which virus scanners treat as suspicious.
+  `RemoteSigned` only demands a signature from files Windows marked as downloaded. This is not the case here, since node writes it to disk.
+  Group Policy can still forbid scripts.
+- Windows PowerShell does not run as a detached process. A short-lived PowerShell starts the script through `Start-Process`.

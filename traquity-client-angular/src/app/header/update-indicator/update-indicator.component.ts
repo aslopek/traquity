@@ -7,7 +7,7 @@ import {Store} from '@ngrx/store';
 import {AvailableUpdate} from '../../../bridge/update-bridge.type';
 import {isDownloadActive} from '../../../store/app-config/app-config.selector';
 import {AppState} from '../../../store/app.state';
-import {getAvailableUpdate} from '../../../store/update/update.selector';
+import {getAvailableUpdate, isUpdateReady} from '../../../store/update/update.selector';
 import {UpdateDialogComponent} from './update-dialog/update-dialog.component';
 
 @Component({
@@ -25,6 +25,7 @@ export class UpdateIndicatorComponent {
   private readonly store: Store<AppState> = inject(Store);
   private readonly dialog: MatDialog = inject(MatDialog);
   protected readonly availableUpdate: Signal<AvailableUpdate | null> = this.store.selectSignal(getAvailableUpdate);
+  protected readonly updateReady: Signal<boolean> = this.store.selectSignal(isUpdateReady);
   protected readonly downloadActive: Signal<boolean> = this.store.selectSignal(isDownloadActive);
 
   protected openDialog(): void {

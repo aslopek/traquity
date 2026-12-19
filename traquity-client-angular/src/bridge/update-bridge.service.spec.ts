@@ -7,44 +7,48 @@ import {
   TraQuityUpdateBridge,
   UpdateDownloadOutcome,
   UpdateDownloadProgress,
-  UpdateFolderOutcome
+  UpdateInstallation
 } from './update-bridge.type';
 
 type GetAvailableUpdate = () => Promise<AvailableUpdate | null>;
-type PickDownloadFolder = () => Promise<UpdateFolderOutcome>;
-type DownloadUpdate = () => Promise<UpdateDownloadOutcome>;
-type ShowDownloadInFolder = () => Promise<void>;
+type GetUpdateInstallation = () => Promise<UpdateInstallation | null>;
+type DownloadUpdate = (keepJavaRuntime: boolean) => Promise<UpdateDownloadOutcome>;
+type RestartToUpdate = () => void;
 type OnUpdateDownloadProgress = (listener: (progress: UpdateDownloadProgress) => void) => () => void;
 
 describe('UpdateBridgeService', (): void => {
   let availableUpdate: AvailableUpdate;
-  let folderOutcome: UpdateFolderOutcome;
+  let installation: UpdateInstallation;
   let downloadOutcome: UpdateDownloadOutcome;
   let getAvailableUpdate: jest.Mock<GetAvailableUpdate>;
-  let pickDownloadFolder: jest.Mock<PickDownloadFolder>;
+  let getUpdateInstallation: jest.Mock<GetUpdateInstallation>;
   let downloadUpdate: jest.Mock<DownloadUpdate>;
-  let showDownloadInFolder: jest.Mock<ShowDownloadInFolder>;
+  let restartToUpdate: jest.Mock<RestartToUpdate>;
   let onUpdateDownloadProgress: jest.Mock<OnUpdateDownloadProgress>;
   let unsubscribeUpdateDownloadProgress: jest.Mock<() => void>;
   let service: UpdateBridgeService;
 
   beforeEach((): void => {
     availableUpdate = {version: '1.6.0', notes: '## Added', archiveSizeBytes: 160000000, platform: 'win32', arch: 'x64'};
-    folderOutcome = {status: 'picked'};
-    downloadOutcome = {status: 'completed'};
+    installation = {
+      appDirectory: 'C:\\Apps\\TraQuity',
+      javaRuntimeExists: true,
+      enoughSpace: true
+    };
+    downloadOutcome = {status: 'ready'};
 
     getAvailableUpdate = jest.fn<GetAvailableUpdate>(() => Promise.resolve(availableUpdate));
-    pickDownloadFolder = jest.fn<PickDownloadFolder>(() => Promise.resolve(folderOutcome));
+    getUpdateInstallation = jest.fn<GetUpdateInstallation>(() => Promise.resolve(installation));
     downloadUpdate = jest.fn<DownloadUpdate>(() => Promise.resolve(downloadOutcome));
-    showDownloadInFolder = jest.fn<ShowDownloadInFolder>(() => Promise.resolve());
+    restartToUpdate = jest.fn<RestartToUpdate>();
     unsubscribeUpdateDownloadProgress = jest.fn<() => void>();
     onUpdateDownloadProgress = jest.fn<OnUpdateDownloadProgress>(() => unsubscribeUpdateDownloadProgress);
 
     const traquityUpdate: TraQuityUpdateBridge = {
       getAvailableUpdate,
-      pickDownloadFolder,
+      getUpdateInstallation,
       downloadUpdate,
-      showDownloadInFolder,
+      restartToUpdate,
       onUpdateDownloadProgress
     };
     const bridgeHost: BridgeHost = {traquityUpdate};
@@ -73,41 +77,39 @@ describe('UpdateBridgeService', (): void => {
     expect(getAvailableUpdate).toHaveBeenCalledWith();
   });
 
-  it('does not call the bridge before subscription for pickDownloadFolder', (): void => {
-    service.pickDownloadFolder();
+  it('does not call the bridge before subscription for getInstallation', (): void => {
+    service.getInstallation();
 
-    expect(pickDownloadFolder).not.toHaveBeenCalled();
+    expect(getUpdateInstallation).not.toHaveBeenCalled();
   });
 
-  it('picks the download folder through the bridge', async (): Promise<void> => {
-    await expect(firstValueFrom(service.pickDownloadFolder())).resolves.toEqual({status: 'picked'});
-    expect(pickDownloadFolder).toHaveBeenCalledTimes(1);
-    expect(pickDownloadFolder).toHaveBeenCalledWith();
+  it('resolves the installation through the bridge', async (): Promise<void> => {
+    await expect(firstValueFrom(service.getInstallation())).resolves.toEqual({
+      appDirectory: 'C:\\Apps\\TraQuity',
+      javaRuntimeExists: true,
+      enoughSpace: true
+    });
+    expect(getUpdateInstallation).toHaveBeenCalledTimes(1);
+    expect(getUpdateInstallation).toHaveBeenCalledWith();
   });
 
   it('does not call the bridge before subscription for downloadUpdate', (): void => {
-    service.downloadUpdate();
+    service.downloadUpdate(true);
 
     expect(downloadUpdate).not.toHaveBeenCalled();
   });
 
-  it('downloads the update through the bridge', async (): Promise<void> => {
-    await expect(firstValueFrom(service.downloadUpdate())).resolves.toEqual({status: 'completed'});
+  it('downloads the update through the bridge, passing on whether to keep the Java runtime', async (): Promise<void> => {
+    await expect(firstValueFrom(service.downloadUpdate(true))).resolves.toEqual({status: 'ready'});
     expect(downloadUpdate).toHaveBeenCalledTimes(1);
-    expect(downloadUpdate).toHaveBeenCalledWith();
+    expect(downloadUpdate).toHaveBeenCalledWith(true);
   });
 
-  it('does not call the bridge before subscription for showDownloadInFolder', (): void => {
-    service.showDownloadInFolder();
+  it('restarts to update through the bridge', (): void => {
+    service.restartToUpdate();
 
-    expect(showDownloadInFolder).not.toHaveBeenCalled();
-  });
-
-  it('shows the download in its folder through the bridge', async (): Promise<void> => {
-    await firstValueFrom(service.showDownloadInFolder());
-
-    expect(showDownloadInFolder).toHaveBeenCalledTimes(1);
-    expect(showDownloadInFolder).toHaveBeenCalledWith();
+    expect(restartToUpdate).toHaveBeenCalledTimes(1);
+    expect(restartToUpdate).toHaveBeenCalledWith();
   });
 
   it('registers no download progress listener before subscription', (): void => {
@@ -154,15 +156,18 @@ describe('UpdateBridgeService', (): void => {
       service = new UpdateBridgeService({});
     });
 
+    it('throws on restartToUpdate', (): void => {
+      expect((): void => service.restartToUpdate()).toThrow('The traquity bridge is not available');
+    });
+
     it('reports the bridge as unavailable', (): void => {
       expect(service.available).toBe(false);
     });
 
     it.each([
       ['getAvailableUpdate', (): unknown => firstValueFrom(service.getAvailableUpdate())],
-      ['pickDownloadFolder', (): unknown => firstValueFrom(service.pickDownloadFolder())],
-      ['downloadUpdate', (): unknown => firstValueFrom(service.downloadUpdate())],
-      ['showDownloadInFolder', (): unknown => firstValueFrom(service.showDownloadInFolder())],
+      ['getInstallation', (): unknown => firstValueFrom(service.getInstallation())],
+      ['downloadUpdate', (): unknown => firstValueFrom(service.downloadUpdate(false))],
       ['downloadProgress$', (): unknown => firstValueFrom(service.downloadProgress$)]
     ])('rejects %s', async (_name: string, call: () => unknown): Promise<void> => {
       await expect(call()).rejects.toThrow('The traquity bridge is not available');

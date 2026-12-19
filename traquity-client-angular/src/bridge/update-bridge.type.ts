@@ -11,15 +11,18 @@ export type AvailableUpdate = {
   arch: string
 };
 
-export type UpdateFolderOutcome =
-  | { status: 'picked' | 'cancelled' }
-  | { status: 'insufficientSpace', folder: string };
-
-export type UpdateDownloadOutcome = {
-  status: 'completed' | 'failed' | 'unverified'
+/** Mirrors the main process's `UpdateInstallation`. */
+export type UpdateInstallation = {
+  appDirectory: string
+  javaRuntimeExists: boolean
+  enoughSpace: boolean
 };
 
-export type UpdateDownloadPhase = 'downloading' | 'verifying';
+export type UpdateDownloadOutcome = {
+  status: 'ready' | 'failed' | 'unverified' | 'unpackFailed'
+};
+
+export type UpdateDownloadPhase = 'downloading' | 'verifying' | 'unpacking';
 
 export type UpdateDownloadProgress = {
   phase: UpdateDownloadPhase
@@ -31,8 +34,8 @@ export type UpdateDownloadProgress = {
 
 export type TraQuityUpdateBridge = {
   getAvailableUpdate: () => Promise<AvailableUpdate | null>
-  pickDownloadFolder: () => Promise<UpdateFolderOutcome>
-  downloadUpdate: () => Promise<UpdateDownloadOutcome>
-  showDownloadInFolder: () => Promise<void>
+  getUpdateInstallation: () => Promise<UpdateInstallation | null>
+  downloadUpdate: (keepJavaRuntime: boolean) => Promise<UpdateDownloadOutcome>
+  restartToUpdate: () => void
   onUpdateDownloadProgress: (listener: (progress: UpdateDownloadProgress) => void) => () => void
 };
