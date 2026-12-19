@@ -1,5 +1,6 @@
 import {Component, inject, Signal} from '@angular/core';
 import {MatButton} from '@angular/material/button';
+import {MatCheckbox} from '@angular/material/checkbox';
 import {MatDialogRef} from '@angular/material/dialog';
 import {MatIcon} from '@angular/material/icon';
 import {Store} from '@ngrx/store';
@@ -18,6 +19,7 @@ import {ReadableUpdateDialogStore, updateDialogStore} from './store/update-dialo
   selector: 'app-update-dialog',
   imports: [
     MatButton,
+    MatCheckbox,
     MatIcon,
     PlatformLabelPipe,
     ReleaseNotesComponent,

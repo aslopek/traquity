@@ -41,7 +41,7 @@ short sentences, names buttons and screens exactly as the app labels them, and a
 | Configuration file      | `traquity.config.json` in a `traquity` folder in your home directory, e.g. `C:\Users\<you>\traquity\traquity.config.json` |
 | Log file                | `traquity.log` next to it, deleted and rewritten on every start                                                           |
 | Update signing metadata | `tuf/` in the same `traquity` folder: GitHub's signing metadata for update downloads, safe to delete                      |
-| Downloaded Java runtime | `java/` in the app's working directory (only if you choose the download)                                                  |
+| Downloaded Java runtime | `java/` in the app's working directory (only if you choose the download); an update deletes it unless you keep it         |
 | Downloaded AI model     | A folder you pick per download (only if you choose to download one)                                                       |
 | AI prompt overrides     | `ai/prompts/` in the same `traquity` folder (only if you create them)                                                     |
 | Backend port            | `127.0.0.1:23726`                                                                                                         |
@@ -70,15 +70,23 @@ configuration screen, where you can point it at an existing runtime or download 
 ## Updating TraQuity
 
 TraQuity asks GitHub for its latest release once each time the app opens. When that release is newer than the running version, the header
-shows an update button with the tooltip `Update available: <version>`. Click it to see what's new and start the download.
+shows an update button with the tooltip `Update available: <version>`. Click it to see what's new, then click `Update`. TraQuity downloads,
+checks and unpacks the update while you keep using it. Then the header shows `Restart Now to update`, which closes TraQuity and starts the
+new version right away. If you do not click it, the update installs whenever TraQuity closes, and the new version starts the next time you
+open it.
 
-The following failures may occur during the download:
+Installing deletes everything in the app directory (`TraQuity.app` on macOS) and puts the new version there. The folder around the app
+directory must be writable for that. If you downloaded a Java runtime through TraQuity, the dialog offers `Keep the Java runtime TraQuity
+downloaded`. Unticked, the runtime is deleted, and the next start asks about Java again.
 
-| Message                                                             | Cause                                                            |
-|---------------------------------------------------------------------|------------------------------------------------------------------|
-| `Not enough free space in <folder> to download TraQuity <version>.` | The disk of the picked folder is too full; the dialog stays open |
-| `The download of TraQuity <version> failed.`                        | The transfer broke off, e.g. the network dropped                 |
-| `The download of TraQuity <version> could not be verified.`         | The securitycheck failed, or GitHub could not be reached                 |
+The following failures may occur:
+
+| Message                                                     | Cause                                                              |
+|-------------------------------------------------------------|--------------------------------------------------------------------|
+| `Not enough free space to update TraQuity.`                 | The disk of the app directory is too full; `Update` stays disabled |
+| `TraQuity <version> could not be unpacked.`                 | The verified archive could not be unpacked                         |
+| `The download of TraQuity <version> failed.`                | The transfer broke off, e.g. the network dropped                   |
+| `The download of TraQuity <version> could not be verified.` | The security check failed, or GitHub could not be reached          |
 
 While a download is active, all download buttons throughout the app are disabled.
 
@@ -1049,8 +1057,8 @@ Besides the page controls, the header holds the notification bell for new divide
 [update button](#updating-traquity) that appears when a newer TraQuity release exists on GitHub, a link to the GitHub repository, an
 **About** dialog with version and third-party license information on its `About` tab and the
 [transparency note](#privacy-what-leaves-your-computer) on its `Transparency` tab, and — while dev mode is active — the database button. A
-running [AI model download](#ai-features) or [update download](#updating-traquity) shows its progress here too, and a verified update
-download its completion notice.
+running [AI model download](#ai-features) or [update download](#updating-traquity) shows its progress here too, and an unpacked update
+shows `Restart Now to update`.
 
 ## Currency conversion
 

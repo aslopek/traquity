@@ -5,7 +5,7 @@ import {UpdateBridgeService} from '../../bridge/update-bridge.service';
 import {AppState} from '../app.state';
 import {downloadUpdate, DownloadUpdateEffectArgs} from './effects/download-update.effect';
 import {loadAvailableUpdate, LoadAvailableUpdateEffectArgs} from './effects/load-available-update.effect';
-import {showDownloadedUpdate, ShowDownloadedUpdateEffectArgs} from './effects/show-downloaded-update.effect';
+import {restartToUpdate, RestartToUpdateEffectArgs} from './effects/restart-to-update.effect';
 import {trackUpdateDownloadProgress, TrackUpdateDownloadProgressEffectArgs} from './effects/track-update-download-progress.effect';
 
 @Injectable()
@@ -31,8 +31,8 @@ export class UpdateEffects {
     updateBridgeService: this.updateBridgeService
   } satisfies TrackUpdateDownloadProgressEffectArgs));
 
-  readonly showDownloadedUpdate = createEffect(() => showDownloadedUpdate({
+  readonly restartToUpdate = createEffect(() => restartToUpdate({
     actions$: this.actions$,
     updateBridgeService: this.updateBridgeService
-  } satisfies ShowDownloadedUpdateEffectArgs), {dispatch: false});
+  } satisfies RestartToUpdateEffectArgs), {dispatch: false});
 }

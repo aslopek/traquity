@@ -100,20 +100,32 @@ ditto -x -k traquity-macos-arm64.zip .
 Unpack the `.tar.gz` and run the `traquity` binary. There is no signature warning.
 
 On Ubuntu 24.04 and its derivatives, the app may abort with *"The SUID sandbox helper binary was found, but is not configured
-correctly"*. Fix it once, inside the unpacked directory:
+correctly"*. Ubuntu refuses unprivileged user namespaces to an app without an AppArmor profile that grants them, which makes Chromium fall
+back to a setuid helper. Grant them to TraQuity once, inside the unpacked directory:
 
 ```shell
-sudo chown root:root chrome-sandbox
-sudo chmod 4755 chrome-sandbox
+sudo tee /etc/apparmor.d/traquity > /dev/null << EOF
+abi <abi/4.0>,
+include <tunables/global>
+
+profile traquity "$PWD/traquity" flags=(unconfined) {
+  userns,
+}
+EOF
+sudo apparmor_parser -r /etc/apparmor.d/traquity
 ```
+
+The profile lifts Ubuntu's restriction for whatever runs from that path. An update keeps the path, so the profile survives it. After moving
+the app, run the commands again in the new directory. If you fixed the error earlier by changing the owner of `chrome-sandbox`, the first
+automatic update undoes that fix: set up the profile instead.
 
 Starting the app with `--no-sandbox` also silences the message, but it turns off the sandbox that isolates the files you import.
 
 ### Updates
 
-The update button in the app's header shows the release notes and downloads the new archive into a folder you pick, after checking it
-against GitHub's signed attestation of the release. An archive downloaded this way triggers no SmartScreen or Gatekeeper warning. Unpacking
-it and replacing your current version is up to you. See [Updating TraQuity](./USER_MANUAL.md#updating-traquity).
+The update button in the app's header shows the release notes and downloads the new archive, after checking it against GitHub's signed
+attestation of the release. TraQuity unpacks it and replaces itself when it closes, or right away with **Restart Now to update**. An archive
+downloaded this way triggers no SmartScreen or Gatekeeper warning. See [Updating TraQuity](./USER_MANUAL.md#updating-traquity).
 
 ### Build from source
 

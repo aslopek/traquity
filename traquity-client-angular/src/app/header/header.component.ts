@@ -18,7 +18,7 @@ import {Page} from '../page.type';
 import {DepotControlsComponent} from '../../depot/depot-controls/depot-controls.component';
 import {SecurityControlsComponent} from '../../security/security-controls/security-controls.component';
 import {DownloadIndicatorComponent} from './download-indicator/download-indicator.component';
-import {DownloadedUpdateNoticeComponent} from './update-indicator/downloaded-update-notice/downloaded-update-notice.component';
+import {RestartToUpdateComponent} from './update-indicator/restart-to-update/restart-to-update.component';
 import {UpdateIndicatorComponent} from './update-indicator/update-indicator.component';
 
 @Component({
@@ -32,7 +32,7 @@ import {UpdateIndicatorComponent} from './update-indicator/update-indicator.comp
     SecurityControlsComponent,
     DepotControlsComponent,
     DownloadIndicatorComponent,
-    DownloadedUpdateNoticeComponent,
+    RestartToUpdateComponent,
     UpdateIndicatorComponent,
     AboutButtonComponent,
   ],

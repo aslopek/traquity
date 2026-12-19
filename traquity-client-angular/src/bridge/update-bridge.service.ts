@@ -6,12 +6,12 @@ import {
   TraQuityUpdateBridge,
   UpdateDownloadOutcome,
   UpdateDownloadProgress,
-  UpdateFolderOutcome
+  UpdateInstallation
 } from './update-bridge.type';
 
 /**
- * Wraps the `update:*` channels of the `window.traquityUpdate` `contextBridge` surface: an `available` flag plus one wrapper per channel,
- * each deferring the bridge call until subscription.
+ * Wraps the `update:*` channels of the `window.traquityUpdate` `contextBridge` surface: an `available` flag plus one wrapper per channel.
+ * A wrapper of a request/response channel defers the bridge call until subscription.
  */
 @Injectable({providedIn: 'root'})
 export class UpdateBridgeService {
@@ -30,16 +30,19 @@ export class UpdateBridgeService {
     return defer((): Observable<AvailableUpdate | null> => from(this.requireBridge().getAvailableUpdate()));
   }
 
-  pickDownloadFolder(): Observable<UpdateFolderOutcome> {
-    return defer((): Observable<UpdateFolderOutcome> => from(this.requireBridge().pickDownloadFolder()));
+  getInstallation(): Observable<UpdateInstallation | null> {
+    return defer((): Observable<UpdateInstallation | null> => from(this.requireBridge().getUpdateInstallation()));
   }
 
-  downloadUpdate(): Observable<UpdateDownloadOutcome> {
-    return defer((): Observable<UpdateDownloadOutcome> => from(this.requireBridge().downloadUpdate()));
+  downloadUpdate(keepJavaRuntime: boolean): Observable<UpdateDownloadOutcome> {
+    return defer((): Observable<UpdateDownloadOutcome> => from(this.requireBridge().downloadUpdate(keepJavaRuntime)));
   }
 
-  showDownloadInFolder(): Observable<void> {
-    return defer((): Observable<void> => from(this.requireBridge().showDownloadInFolder()));
+  /**
+   * Fire-and-forget: nothing here may depend on the app still running afterward.
+   */
+  restartToUpdate(): void {
+    this.requireBridge().restartToUpdate();
   }
 
   /**

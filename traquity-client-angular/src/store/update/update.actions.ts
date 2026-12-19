@@ -9,6 +9,10 @@ export type UpdateDownloadProgressActionArgs = {
   progress: UpdateDownloadProgress
 };
 
+export type DownloadUpdateActionArgs = {
+  keepJavaRuntime: boolean
+};
+
 export type UpdateDownloadFailedActionArgs = {
   message: string
 };
@@ -17,11 +21,10 @@ export const UpdateActions = createActionGroup({
   source: 'Update',
   events: {
     'Load Available Update Done': props<LoadAvailableUpdateDoneActionArgs>(),
-    'Download Update': emptyProps(),
+    'Download Update': props<DownloadUpdateActionArgs>(),
     'Update Download Progress': props<UpdateDownloadProgressActionArgs>(),
-    'Update Download Completed': emptyProps(),
+    'Update Ready': emptyProps(),
     'Update Download Failed': props<UpdateDownloadFailedActionArgs>(),
-    'Show Downloaded Update': emptyProps(),
-    'Dismiss Downloaded Update': emptyProps()
+    'Restart To Update': emptyProps()
   }
 });

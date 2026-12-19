@@ -55,7 +55,7 @@ describe('getActiveUpdateDownloadSelector', (): void => {
     state = {
       ...state,
       download: {
-        status: 'completed'
+        status: 'ready'
       }
     };
 

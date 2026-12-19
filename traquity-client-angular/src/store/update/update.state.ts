@@ -2,11 +2,14 @@ import {AvailableUpdate, UpdateDownloadProgress} from '../../bridge/update-bridg
 
 export type UpdateDownload =
   | {status: 'running', progress: UpdateDownloadProgress}
-  | {status: 'completed'};
+  | {status: 'ready'};
 
 export type UpdateState = {
   /** The newest release if it is newer than the currently running version. {@code null} if the current version is the latest. */
   availableUpdate: AvailableUpdate | null
-  /** The download of the available update: `running` while download and integrity check are underway, `completed` until dismissed. */
+  /**
+   * The download of the available update: `running` while download, integrity check and unpacking are underway, `ready` once the update
+   * is unpacked.
+   */
   download: UpdateDownload | null
 };

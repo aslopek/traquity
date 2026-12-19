@@ -9,7 +9,7 @@ import {UpdateActions} from '../update.actions';
 import {getAvailableUpdate} from '../update.selector';
 import {downloadUpdate, DownloadUpdateEffectArgs} from './download-update.effect';
 
-type DownloadUpdate = () => Observable<UpdateDownloadOutcome>;
+type DownloadUpdate = (keepJavaRuntime: boolean) => Observable<UpdateDownloadOutcome>;
 type Select = (selector: unknown) => Observable<AvailableUpdate | null>;
 type MockedStore = Pick<Store<AppState>, 'select'>;
 
@@ -42,7 +42,7 @@ describe('downloadUpdate', (): void => {
 
     actionMarbles = '-a';
     responseMarbles = '--(o|)';
-    outcome = {status: 'completed'};
+    outcome = {status: 'ready'};
     availableUpdate = {
       version: '1.6.0',
       notes: '## Added',
@@ -51,9 +51,10 @@ describe('downloadUpdate', (): void => {
       arch: 'x64'
     };
 
-    // marble alphabet of the action stream: `a` requests the download of the available update
+    // marble alphabet of the action stream: `a` requests the update without keeping the Java runtime, `k` keeping it
     actionValues = {
-      a: UpdateActions.downloadUpdate()
+      a: UpdateActions.downloadUpdate({keepJavaRuntime: false}),
+      k: UpdateActions.downloadUpdate({keepJavaRuntime: true})
     };
 
     select = jest.fn<Select>((): Observable<AvailableUpdate | null> => of(availableUpdate));
@@ -66,16 +67,38 @@ describe('downloadUpdate', (): void => {
     };
   });
 
-  it('downloads through the bridge and completes the download', (): void => {
+  it('downloads through the bridge and marks the update ready', (): void => {
     const emitted: Action[] = expectEffect('---c', {
-      c: UpdateActions.updateDownloadCompleted()
+      c: UpdateActions.updateReady()
     });
 
-    expect(emitted).toEqual([UpdateActions.updateDownloadCompleted()]);
+    expect(emitted).toEqual([UpdateActions.updateReady()]);
     expect(select).toHaveBeenCalledTimes(1);
     expect(select).toHaveBeenCalledWith(getAvailableUpdate);
     expect(downloadUpdateMock).toHaveBeenCalledTimes(1);
-    expect(downloadUpdateMock).toHaveBeenCalledWith();
+    expect(downloadUpdateMock).toHaveBeenCalledWith(false);
+  });
+
+  it('passes on the choice to keep the Java runtime', (): void => {
+    actionMarbles = '-k';
+
+    const emitted: Action[] = expectEffect('---c', {
+      c: UpdateActions.updateReady()
+    });
+
+    expect(emitted).toEqual([UpdateActions.updateReady()]);
+    expect(downloadUpdateMock).toHaveBeenCalledTimes(1);
+    expect(downloadUpdateMock).toHaveBeenCalledWith(true);
+  });
+
+  it('fails the update with the unpacking message for an archive that could not be unpacked', (): void => {
+    outcome = {status: 'unpackFailed'};
+
+    const emitted: Action[] = expectEffect('---f', {
+      f: UpdateActions.updateDownloadFailed({message: 'TraQuity 1.6.0 could not be unpacked.'})
+    });
+
+    expect(emitted).toEqual([UpdateActions.updateDownloadFailed({message: 'TraQuity 1.6.0 could not be unpacked.'})]);
   });
 
   it('fails the download with the verification message for an unverified archive', (): void => {
@@ -113,12 +136,12 @@ describe('downloadUpdate', (): void => {
     responseMarbles = '---(o|)';
 
     const emitted: Action[] = expectEffect('----c', {
-      c: UpdateActions.updateDownloadCompleted()
+      c: UpdateActions.updateReady()
     });
 
-    expect(emitted).toEqual([UpdateActions.updateDownloadCompleted()]);
+    expect(emitted).toEqual([UpdateActions.updateReady()]);
     expect(downloadUpdateMock).toHaveBeenCalledTimes(1);
-    expect(downloadUpdateMock).toHaveBeenCalledWith();
+    expect(downloadUpdateMock).toHaveBeenCalledWith(false);
   });
 
   it('downloads nothing without an available update', (): void => {
