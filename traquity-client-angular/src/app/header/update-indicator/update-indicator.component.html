@@ -1,10 +1,12 @@
 @if (availableUpdate(); as update) {
-    <button (click)="openDialog()"
-            mat-icon-button
-            class="update-indicator"
-            [disabled]="downloadActive()"
-            [attr.aria-label]="'Update available: ' + update.version"
-            [matTooltip]="'Update available: ' + update.version">
-        <mat-icon fontIcon="system_update"></mat-icon>
-    </button>
+    @if (!updateReady()) {
+        <button (click)="openDialog()"
+                mat-icon-button
+                class="update-indicator"
+                [disabled]="downloadActive()"
+                [attr.aria-label]="'Update available: ' + update.version"
+                [matTooltip]="'Update available: ' + update.version">
+            <mat-icon fontIcon="system_update"></mat-icon>
+        </button>
+    }
 }

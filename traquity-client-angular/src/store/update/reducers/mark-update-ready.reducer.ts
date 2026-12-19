@@ -1,10 +1,10 @@
 import {UpdateState} from '../update.state';
 
-export function completeUpdateDownload(state: UpdateState): UpdateState {
+export function markUpdateReady(state: UpdateState): UpdateState {
   return state.download?.status !== 'running' ? state : {
     ...state,
     download: {
-      status: 'completed'
+      status: 'ready'
     }
   };
 }

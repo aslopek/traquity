@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **Update installer.** TraQuity installs a downloaded update itself when it closes, or right away with **Restart Now to update**.
+
+### Changed
+
+- **Linux sandbox fix.** The README now sets up an AppArmor profile, which survives updates. If you applied the earlier chrome-sandbox fix,
+  set up the profile once.
+
 ## [1.7.1] - 2026-12-14
 
 ### Fixed

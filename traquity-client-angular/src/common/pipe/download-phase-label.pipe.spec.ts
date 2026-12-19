@@ -8,6 +8,10 @@ describe('DownloadPhaseLabelPipe', (): void => {
     expect(pipe.transform('verifying')).toBe('Verifying…');
   });
 
+  it('labels the unpacking phase', (): void => {
+    expect(pipe.transform('unpacking')).toBe('Unpacking…');
+  });
+
   it('labels the installing phase', (): void => {
     expect(pipe.transform('installing')).toBe('Installing…');
   });

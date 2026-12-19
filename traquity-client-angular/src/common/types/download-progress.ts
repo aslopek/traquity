@@ -1,4 +1,4 @@
-export type DownloadPhase = 'downloading' | 'verifying' | 'installing';
+export type DownloadPhase = 'downloading' | 'verifying' | 'unpacking' | 'installing';
 
 export type DownloadProgress = {
   phase: DownloadPhase

@@ -62,9 +62,11 @@ detection.
 
 **Status:** accepted
 
-**Decision.** The main process looks up TraQuity's latest release, keeps it, picks the folder and downloads the archive into it. No
-`update:*` channel takes an argument: the renderer cannot hand the download a URL, a file name, a size or a folder. It learns the version,
-the release notes, the archive's size and the running platform, and only `completed`, `failed` or `unverified` of a download.
+**Decision.** The main process looks up TraQuity's latest release, keeps it and downloads the archive. The one argument an `update:*`
+channel takes is the boolean of `update:download` that says whether the Java runtime TraQuity downloaded survives the update. It picks one
+of two fixed behaviors, so the renderer cannot hand the download a URL, a file name, a size or a folder. It learns the version, the release
+notes, the archive's size, the installation (the app directory, whether a Java runtime exists, whether the disk has room) and the running
+platform, and only `ready`, `failed`, `unverified` or `unpackFailed` of a download.
 
 **Rationale.** The renderer displays untrusted content, the release notes among it, so nothing the download reads or writes may come from
 it. The running platform, which selects the archive, is only known in the main process. One zod schema covers the release where it arrives.
@@ -76,21 +78,53 @@ it. The running platform, which selects the archive, is only known in the main p
 - Browser dev mode has no bridge, so it shows no update button.
 - The archive's URL is built from the tag and the archive's name. The release's own download URL is never read.
 
-## ADR-004: The archive is staged in the picked folder through Node, and only a quit aborts it
+## ADR-004: The archive is staged beside the app directory through Node, and only a quit aborts it
 
 **Status:** accepted
 
-**Decision.** The archive streams through Node's `fetch` and `fs` into `<archive>.download` in the picked folder. It is renamed to
-`<archive>` once it passed the integrity check. The free-space check and the byte cap both use the archive's exact size as the release lists
-it. There is no cancel button, quitting the app is the only way to abort.
+**Decision.** The archive streams through Node's `fetch` and `fs` into `<archive>.download` in a staging directory beside the app directory.
+It is renamed to `<archive>` once it passed the integrity check, then unpacked into the same staging directory. The byte cap uses the
+archive's exact size as the release lists it. The free-space check needs the archive and the installed app together, plus a 50% margin: the
+unpacked size of the new version is unknown beforehand, so the installed one stands in for it. There is no cancel button, quitting the app
+is the only way to abort.
 
 **Rationale.** The download manager marks a file as coming from the internet (Mark of the Web on Windows,
 quarantine on macOS), which brings back the SmartScreen and Gatekeeper warnings on the downloaded archive. Node sets no such marker.
 
-The free-space check covers the disk the archive is written to, and the last step is a rename on that disk.
+The free-space check covers the disk the archive is written to. Staging beside the app directory keeps the swap a rename on one disk.
 
 **Consequences.**
 
-- Every quit path aborts a running download and waits for it to end, at most 10 seconds. The aborted download removes its staging file.
-- A killed process can leave `<archive>.download` behind. So can a quit whose 10-second wait runs out: the TUF client takes no abort signal,
-  so a check waiting on `tuf-repo.github.com` can outlast the wait.
+- Every quit path aborts a running download or unpacking and waits for it to end, at most 10 seconds. The aborted run removes its staging
+  directory.
+- A killed process can leave the staging directory behind. So can a quit whose 10-second wait runs out: the TUF client takes no abort
+  signal, so a check waiting on `tuf-repo.github.com` can outlast the wait. The next update deletes it first.
+- An unpacking that outgrows the estimate ends as `unpackFailed`.
+
+## ADR-005: A detached script swaps the app directory after TraQuity exited
+
+**Status:** accepted
+
+**Decision.** Installing is two renames on the disk of the app directory `D`: the current version moves to `.<name of D>.previous`, then the
+unpacked version moves to `D`. If the second rename fails, the first one is undone, so `D` holds either the old or the new version, never a
+mix. A script does it after TraQuity has exited: PowerShell on Windows, `/bin/sh` on macOS and Linux. Node computes every path and decision
+and hands them over as arguments; the script only moves and deletes what it is handed. The script is copied into the staging directory,
+because the copy inside `app.asar` cannot be run by a shell.
+
+**Rationale.** Windows cannot replace the files of a running app. The `RunAsNode` fuse rules out using the bundled Electron as a Node
+helper. The update installs whenever TraQuity closes, including the restart from Settings into the configuration screen, which then starts
+the new version.
+
+**Consequences.**
+
+- A failed swap is silent: TraQuity is gone by then. The next start offers the update again.
+- macOS App Management may refuse to rename the ad-hoc-signed `TraQuity.app`. Windows Group Policy may forbid scripts despite
+  `-ExecutionPolicy Bypass`. In both cases the old version stays.
+- On Linux, the update replaces the root-owned `chrome-sandbox` of the README's former fix by the archive's plain one. The README sets up an
+  AppArmor profile for the app's path instead, which survives updates.
+- The folder holding `D` must be writable. Where it is not (a non-admin user's `/Applications`, a translocated macOS app), the download
+  fails.
+- The update keeps or deletes only the Java runtime the config records as downloaded by TraQuity, i.e. with the download's signature. A
+  `java` folder found by its name alone is never touched, because its location depends on the working directory TraQuity was started in.
+- An unpackaged app has no `D` and cannot update.
+- Only a packaged run exercises the scripts; the specs cover the arguments they receive.

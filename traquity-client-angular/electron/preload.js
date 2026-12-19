@@ -161,27 +161,31 @@ contextBridge.exposeInMainWorld('traquityAi', {
 });
 
 /** @import {UpdateDownloadProgress} from './update/update-download.js' */
-/** @import {AvailableUpdate, UpdateDownloadOutcome, UpdateFolderOutcome} from './ipc/update-bridge.js' */
+/** @import {AvailableUpdate, UpdateDownloadOutcome} from './ipc/update-bridge.js' */
+/** @import {UpdateInstallation} from './update/installation.js' */
 
-// The four request/response channels below plus `update:downloadProgress` are duplicated against `ipc/update-bridge.js`:
+// The channels below plus `update:downloadProgress` are duplicated against `ipc/update-bridge.js`:
 //   - `update:getAvailable`
-//   - `update:pickFolder`
+//   - `update:getInstallation`
 //   - `update:download`
-//   - `update:showInFolder`
+//   - `update:restart` (one-way)
 //   - `update:downloadProgress` (push, main -> renderer)
 // The manual checklist (`electron/LLM.md`) is what keeps the two copies in step.
 contextBridge.exposeInMainWorld('traquityUpdate', {
   /** @returns {Promise<AvailableUpdate | null>} */
   getAvailableUpdate: () => ipcRenderer.invoke('update:getAvailable'),
 
-  /** @returns {Promise<UpdateFolderOutcome>} */
-  pickDownloadFolder: () => ipcRenderer.invoke('update:pickFolder'),
+  /** @returns {Promise<UpdateInstallation | null>} */
+  getUpdateInstallation: () => ipcRenderer.invoke('update:getInstallation'),
 
-  /** @returns {Promise<UpdateDownloadOutcome>} */
-  downloadUpdate: () => ipcRenderer.invoke('update:download'),
+  /**
+   * @param {boolean} keepJavaRuntime
+   * @returns {Promise<UpdateDownloadOutcome>}
+   */
+  downloadUpdate: (keepJavaRuntime) => ipcRenderer.invoke('update:download', keepJavaRuntime),
 
-  /** @returns {Promise<void>} */
-  showDownloadInFolder: () => ipcRenderer.invoke('update:showInFolder'),
+  /** @returns {void} */
+  restartToUpdate: () => ipcRenderer.send('update:restart'),
 
   /**
    * @param {(progress: UpdateDownloadProgress) => void} listener

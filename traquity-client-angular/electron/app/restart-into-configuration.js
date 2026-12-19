@@ -1,12 +1,10 @@
-/** @import {BackendProcess} from '../backend/backend-process.js' */
 /** @import {ConfigureOnNextStart} from '../config/configure-on-next-start.js' */
+/** @import {ShutDown} from './shut-down.js' */
 
 /**
  * @typedef {Object} RestartIntoConfigurationOptions
  * @property {Pick<ConfigureOnNextStart, 'request'>} configureOnNextStart
- * @property {() => Promise<void>} stopUpdateDownload aborts a running update download and waits for it to end
- * @property {Pick<BackendProcess, 'stop'>} backendProcess
- * @property {Pick<import('electron').App, 'relaunch' | 'exit'>} app
+ * @property {ShutDown} shutDown
  */
 
 /** @typedef {{restart: () => Promise<void>}} RestartIntoConfiguration */
@@ -16,22 +14,16 @@
  * @returns {RestartIntoConfiguration}
  */
 function createRestartIntoConfiguration(options) {
-  const {configureOnNextStart, stopUpdateDownload, backendProcess, app} = options;
+  const {configureOnNextStart, shutDown} = options;
 
   /**
-   * `app.exit(0)` does not fire `window-all-closed`, so a running update download and the backend are stopped here,
-   * before it. An update download left running would leave its staging file behind. A backend left running holds the
-   * port and the H2 file the relaunched instance needs. The relaunch waits for that shutdown: a backend killed
-   * mid-write loses what MVStore had not flushed.
+   * Requests the configure screen for the next start, then shuts down with a relaunch.
    *
    * @returns {Promise<void>}
    */
-  async function restart() {
+  function restart() {
     configureOnNextStart.request();
-    await stopUpdateDownload();
-    await backendProcess.stop();
-    app.relaunch();
-    app.exit(0);
+    return shutDown.shutDown(true);
   }
 
   return {restart};

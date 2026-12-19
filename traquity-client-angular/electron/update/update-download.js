@@ -7,7 +7,7 @@ const {messageOf} = require('../download/error-message.js');
 const {createProgressReporter} = require('../download/progress-reporter.js');
 
 /**
- * Downloads a release archive into a picked folder. The archive streams into `<name>.download` there and is renamed to `<name>` only
+ * Downloads a release archive into a target directory. The archive streams into `<name>.download` there and is renamed to `<name>` only
  * once it passed the integrity check and no abort came first, so an archive that did not pass never appears under its own name.
  */
 
@@ -17,7 +17,7 @@ const {createProgressReporter} = require('../download/progress-reporter.js');
 
 /**
  * @typedef {Object} UpdateDownloadProgress
- * @property {'downloading' | 'verifying'} phase
+ * @property {'downloading' | 'verifying' | 'unpacking'} phase
  * @property {number} receivedBytes
  * @property {number | null} totalBytes null outside the downloading phase
  * @property {number} bytesPerSecond a rolling average over the last few seconds; 0 outside the downloading phase
@@ -44,7 +44,7 @@ const {createProgressReporter} = require('../download/progress-reporter.js');
 /**
  * @typedef {Object} DownloadUpdateOptions
  * @property {ReleaseArchive} archive
- * @property {string} targetDirectory the folder the archive lands in
+ * @property {string} targetDirectory the directory the archive lands in
  * @property {(url: string, request: {signal: AbortSignal}) => Promise<ArchiveResponse>} fetch
  * @property {UpdateDownloadFileSystem} fileSystem
  * @property {() => number} now epoch milliseconds
@@ -158,4 +158,4 @@ async function downloadUpdate(options) {
   }
 }
 
-module.exports = {downloadUpdate};
+module.exports = {downloadUpdate, REMOVAL_OPTIONS};
