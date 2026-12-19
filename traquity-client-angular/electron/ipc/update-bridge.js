@@ -1,16 +1,16 @@
 const {createTrustedChannels} = require('./trusted-channels.js');
+const {keepJavaRuntimeSchema} = require('./ipc-schema.js');
 
 /** @import {IpcMainLike} from './trusted-channels.js' */
 /** @import {Release, ReleaseArchive, ReleaseLookup} from '../update/release-lookup.js' */
-/** @import {UpdateDownloadProgress, UpdateDownloadResult} from '../update/update-download.js' */
-/** @import {UpdateDialogs} from '../window/update-dialogs.js' */
+/** @import {UpdateDownloadProgress} from '../update/update-download.js' */
+/** @import {UpdateDirectories, UpdateInstallation} from '../update/installation.js' */
+/** @import {InstallRequest} from '../update/update-installer.js' */
+/** @import {PreparedUpdate} from '../update/prepare-update.js' */
 
 /**
- * Registers the `update:*` IPC channels. No channel takes an argument: the release, the folder and the downloaded archive are kept in the
- * bridge's state, so nothing the download reads or writes comes from the renderer. `update:downloadProgress` is the one push this module
- * makes into the renderer.
- *
- * A TLS-overridden environment registers none of these channels. Every channel is registered behind `isTrustedSender`.
+ * Registers the `update:*` IPC channels. In a TLS-overridden environment none of these channels are registered. Every channel is registered
+ * behind `isTrustedSender`.
  */
 
 /**
@@ -24,9 +24,7 @@ const {createTrustedChannels} = require('./trusted-channels.js');
  * @property {string} arch `process.arch`
  */
 
-/** @typedef {{status: 'picked' | 'cancelled'} | {status: 'insufficientSpace', folder: string}} UpdateFolderOutcome */
-
-/** @typedef {{status: 'completed' | 'failed' | 'unverified'}} UpdateDownloadOutcome */
+/** @typedef {{status: PreparedUpdate['status']}} UpdateDownloadOutcome */
 
 /**
  * The one member `update:download` needs off the main window.
@@ -40,9 +38,9 @@ const {createTrustedChannels} = require('./trusted-channels.js');
  *
  * @typedef {Object} UpdateBridgeState
  * @property {Release | null} release the newer release the last lookup found
- * @property {string | null} folder the folder picked for the next download
- * @property {string | null} downloadedPath the archive the last completed download placed
- * @property {Promise<UpdateDownloadResult> | null} runningDownload
+ * @property {Promise<PreparedUpdate> | null} runningDownload the download, check and unpacking of the update
+ * @property {{appDirectory: string, keepJavaRuntime: boolean} | null} readyUpdate the unpacked update: its app directory, and whether a
+ *   Java runtime managed by TraQuity is kept
  */
 
 /**
@@ -51,10 +49,15 @@ const {createTrustedChannels} = require('./trusted-channels.js');
  * @property {AbortController} abortController its signal goes to every request and download; `stop` aborts it
  * @property {IpcMainLike} ipcMain
  * @property {(signal: AbortSignal) => Promise<ReleaseLookup>} lookUpRelease
- * @property {(tag: string, archive: ReleaseArchive, targetDirectory: string, onProgress: (progress: UpdateDownloadProgress) => void,
- *   signal: AbortSignal) => Promise<UpdateDownloadResult>} downloadUpdate
- * @property {UpdateDialogs} updateDialogs
- * @property {(directory: string, requiredBytes: number) => boolean} hasEnoughFreeSpace
+ * @property {string | null} appDirectory the directory an update replaces, `null` where there is none
+ * @property {() => string | null} downloadedJavaDirectory the directory of the Java runtime TraQuity downloaded, `null` without one; asked
+ *   anew on every use
+ * @property {(appDirectory: string) => UpdateDirectories} updateDirectoriesOf
+ * @property {(appDirectory: string, javaDirectory: string | null, archiveSizeBytes: number) => UpdateInstallation} inspectInstallation
+ * @property {(tag: string, archive: ReleaseArchive, directories: UpdateDirectories, onProgress: (progress: UpdateDownloadProgress) => void,
+ *   signal: AbortSignal) => Promise<PreparedUpdate>} prepareUpdate
+ * @property {(request: InstallRequest) => Promise<void>} startInstaller
+ * @property {() => Promise<void>} restart shuts the app down and starts it again
  * @property {(milliseconds: number) => Promise<void>} delay
  * @property {string} platform
  * @property {string} arch
@@ -67,7 +70,8 @@ const {createTrustedChannels} = require('./trusted-channels.js');
 /**
  * @typedef {Object} UpdateBridge
  * @property {() => void} register
- * @property {() => boolean} isDownloading whether a download runs that `stop` has not aborted
+ * @property {(relaunch: boolean) => Promise<boolean>} installUpdate starts the installation of an unpacked update, which starts the new
+ *   version if `relaunch` is set. Resolves to whether an installation started.
  * @property {() => Promise<void>} stop aborts every request and a running download, and waits for the download to end, at most
  *   `STOP_TIMEOUT_MILLIS`
  */
@@ -88,9 +92,13 @@ function createUpdateBridge(options) {
     abortController,
     ipcMain,
     lookUpRelease,
-    downloadUpdate,
-    updateDialogs,
-    hasEnoughFreeSpace,
+    appDirectory,
+    downloadedJavaDirectory,
+    updateDirectoriesOf,
+    inspectInstallation,
+    prepareUpdate,
+    startInstaller,
+    restart,
     delay,
     platform,
     arch,
@@ -100,7 +108,7 @@ function createUpdateBridge(options) {
     log
   } = options;
 
-  const {handle} = createTrustedChannels({ipcMain, isTrustedSender});
+  const {handle, on} = createTrustedChannels({ipcMain, isTrustedSender});
 
   /**
    * @returns {void}
@@ -132,57 +140,59 @@ function createUpdateBridge(options) {
       };
     });
 
-    handle('update:pickFolder', /** @returns {Promise<UpdateFolderOutcome>} */ async () => {
+    handle('update:getInstallation', /** @returns {UpdateInstallation | null} */ () => {
+      const archive = state.release?.archive;
+      if (archive == null || appDirectory == null) {
+        return null;
+      }
+
+      try {
+        return inspectInstallation(appDirectory, downloadedJavaDirectory(), archive.sizeBytes);
+      } catch (error) {
+        log(`${LOG_PREFIX} the installation could not be inspected: ${error instanceof Error ? error.message : String(error)}`);
+        return null;
+      }
+    });
+
+    handle('update:download', /** @returns {Promise<UpdateDownloadOutcome>} */ async (_event, keepJavaRuntime) => {
+      const parsedKeep = keepJavaRuntimeSchema.safeParse(keepJavaRuntime);
+      if (!parsedKeep.success) {
+        throw new Error('Invalid keepJavaRuntime argument for update:download');
+      }
+
       const release = state.release;
       const archive = release?.archive;
 
-      if (release == null || archive == null) {
-        throw new Error('There is no update archive to download');
-      }
-
       if (state.runningDownload != null) {
         throw new Error('An update download is already running');
       }
 
-      state.folder = null;
-      const picked = await updateDialogs.pickDownloadDirectory(release.tag);
-
-      if (picked == null) {
-        return {status: 'cancelled'};
+      if (state.readyUpdate != null) {
+        throw new Error('An update is already ready to install');
       }
 
-      if (!hasEnoughFreeSpace(picked, archive.sizeBytes)) {
-        return {status: 'insufficientSpace', folder: picked};
+      if (release == null || archive == null || appDirectory == null) {
+        throw new Error('There is no update to download or no app directory to install it into');
       }
 
-      state.folder = picked;
-      return {status: 'picked'};
-    });
-
-    handle('update:download', /** @returns {Promise<UpdateDownloadOutcome>} */ async () => {
-      const {release, folder} = state;
-      const archive = release?.archive;
-
-      if (state.runningDownload != null) {
-        throw new Error('An update download is already running');
+      if (!inspectInstallation(appDirectory, downloadedJavaDirectory(), archive.sizeBytes).enoughSpace) {
+        throw new Error('There is not enough free space for the update');
       }
 
-      if (release == null || archive == null || folder == null) {
-        throw new Error('There is no folder picked for the update download');
-      }
-
-      const download = downloadUpdate(release.tag, archive, folder, progress => {
+      const update = prepareUpdate(release.tag, archive, updateDirectoriesOf(appDirectory), progress => {
         getMainWindow()?.webContents.send('update:downloadProgress', progress);
       }, abortController.signal);
-      state.runningDownload = download;
-      state.folder = null;
+      state.runningDownload = update;
 
       try {
-        const result = await download;
-        if (result.status === 'completed') {
-          state.downloadedPath = result.path;
+        const result = await update;
+        if (result.status === 'ready') {
+          state.readyUpdate = {
+            appDirectory: result.appDirectory,
+            keepJavaRuntime: parsedKeep.data
+          };
         } else {
-          log(`${LOG_PREFIX} the download of ${archive.name} ended ${result.status}: ${result.message}`);
+          log(`${LOG_PREFIX} the update to ${release.tag} ended ${result.status}: ${result.message}`);
         }
         return {status: result.status};
       } finally {
@@ -190,18 +200,12 @@ function createUpdateBridge(options) {
       }
     });
 
-    handle('update:showInFolder', () => {
-      if (state.downloadedPath != null) {
-        updateDialogs.showInFolder(state.downloadedPath);
+    on('update:restart', () => {
+      if (state.readyUpdate == null) {
+        return;
       }
+      void restart();
     });
-  }
-
-  /**
-   * @returns {boolean}
-   */
-  function isDownloading() {
-    return state.runningDownload != null && !abortController.signal.aborted;
   }
 
   /**
@@ -214,7 +218,38 @@ function createUpdateBridge(options) {
     }
   }
 
-  return {register, isDownloading, stop};
+  /**
+   * @param {boolean} relaunch
+   * @returns {Promise<boolean>}
+   */
+  async function installUpdate(relaunch) {
+    const {readyUpdate} = state;
+    if (readyUpdate == null || appDirectory == null) {
+      return false;
+    }
+
+    const {staging, previous} = updateDirectoriesOf(appDirectory);
+    try {
+      await startInstaller({
+        appDirectory,
+        newAppDirectory: readyUpdate.appDirectory,
+        stagingDirectory: staging,
+        previousDirectory: previous,
+        javaDirectory: downloadedJavaDirectory(),
+        keepJavaRuntime: readyUpdate.keepJavaRuntime,
+        relaunch
+      });
+    } catch (error) {
+      const reason = error instanceof Error ? error.message : String(error);
+      log(`${LOG_PREFIX} the installation of ${state.release?.tag ?? 'the update'} did not start: ${reason}`);
+      return false;
+    }
+
+    state.readyUpdate = null;
+    return true;
+  }
+
+  return {register, installUpdate, stop};
 }
 
 module.exports = {createUpdateBridge};

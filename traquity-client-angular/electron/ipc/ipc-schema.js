@@ -35,6 +35,8 @@ const configurationChangesSchema = z.strictObject({
   javaSignature: z.base64().max(MAXIMUM_SIGNATURE_LENGTH).nullable()
 });
 
+const keepJavaRuntimeSchema = z.boolean();
+
 const javaSettingSchema = z.string().min(1).max(MAXIMUM_PATH_LENGTH).nullable();
 
 /** @type {number} far above any real catalogue key, far below anything a lookup miss could turn into real work */
@@ -88,6 +90,7 @@ module.exports = {
   databaseSelectionSchema,
   configurationChangesSchema,
   javaSettingSchema,
+  keepJavaRuntimeSchema,
   aiModelKeySchema,
   aiExtractionRequestSchema,
   aiDocumentTokenSchema,

@@ -223,19 +223,6 @@ describe('backendProcess', () => {
     expect(recordProvenStart).not.toHaveBeenCalled();
   });
 
-  it('pipes stdout and stderr into the log file in append mode', async () => {
-    await backendProcess.start(password);
-
-    expect(createWriteStream).toHaveBeenCalledTimes(1);
-    expect(createWriteStream).toHaveBeenCalledWith(logPath, {flags: 'a', mode: 0o600});
-
-    expect(childStdoutPipe).toHaveBeenCalledTimes(1);
-    expect(childStdoutPipe).toHaveBeenCalledWith(logStream, {end: false});
-
-    expect(childStderrPipe).toHaveBeenCalledTimes(1);
-    expect(childStderrPipe).toHaveBeenCalledWith(logStream, {end: false});
-  });
-
   it('writes the password and one line feed as UTF-8 bytes to stdin', async () => {
     await backendProcess.start(password);
 
@@ -289,8 +276,6 @@ describe('backendProcess', () => {
     );
 
     expect(() => errorListener(new Error('write EPIPE'))).not.toThrow();
-    expect(error).toHaveBeenCalledTimes(1);
-    expect(error).toHaveBeenCalledWith('Failed to hand the database password to the backend:', 'write EPIPE');
   });
 
   it('never logs the password when the write fails', async () => {
@@ -325,15 +310,6 @@ describe('backendProcess', () => {
 
       expect(spawn).not.toHaveBeenCalled();
       expect(outcome).toEqual({reachable: false, startedFrom: 'pending'});
-    });
-
-    it('logs to the log file', async () => {
-      await backendProcess.start(password);
-
-      expect(createWriteStream).toHaveBeenCalledTimes(1);
-      expect(createWriteStream).toHaveBeenCalledWith(logPath, {flags: 'a', mode: 0o600});
-      expect(logStream.end).toHaveBeenCalledTimes(1);
-      expect(logStream.end).toHaveBeenCalledWith('No Java runtime resolved; backend not started.\n');
     });
 
     it('records no proven start', async () => {

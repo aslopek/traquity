@@ -14,6 +14,34 @@
                 <span>TraQuity {{ update.version }} is not offered for {{ update.platform | platformLabel }} {{ update.arch }}.</span>
             </div>
         }
+
+        @if (store.installation(); as installation) {
+            <div class="tq-notice tq-notice--info">
+                <mat-icon class="tq-notice__icon"
+                          fontIcon="info">
+                </mat-icon>
+                <span>
+                    Updating deletes everything in {{ installation.appDirectory }} and installs TraQuity {{ update.version }} there.
+                </span>
+            </div>
+
+            @if (installation.javaRuntimeExists) {
+                <mat-checkbox #keepJavaRuntime
+                              (change)="store.setKeepJavaRuntime(keepJavaRuntime.checked)"
+                              [checked]="store.keepJavaRuntime()">
+                    Keep the Java runtime managed by TraQuity
+                </mat-checkbox>
+            }
+
+            @if (!installation.enoughSpace) {
+                <div class="tq-notice tq-notice--warn">
+                    <mat-icon class="tq-notice__icon"
+                              fontIcon="warning">
+                    </mat-icon>
+                    <span>Not enough free space to update TraQuity.</span>
+                </div>
+            }
+        }
     </div>
 
     <div class="tq-dialog__actions">
@@ -30,10 +58,10 @@
                 matButton>
             Cancel
         </button>
-        <button (click)="store.download()"
+        <button (click)="store.update()"
                 matButton="filled"
-                [disabled]="update.archiveSizeBytes == null || downloadActive()">
-            Download
+                [disabled]="update.archiveSizeBytes == null || downloadActive() || !store.installation()?.enoughSpace">
+            Update
         </button>
     </div>
 }

@@ -1,30 +1,48 @@
 import {inject} from '@angular/core';
 import {MatDialogRef} from '@angular/material/dialog';
-import {signalStore, withMethods} from '@ngrx/signals';
+import {signalStore, withHooks, withMethods, withState} from '@ngrx/signals';
 import {RxMethod} from '@ngrx/signals/rxjs-interop';
 import {Store} from '@ngrx/store';
 import {UpdateBridgeService} from '../../../../../bridge/update-bridge.service';
-import {ReadableSignalStore} from '../../../../../common/types/signal-store.type';
+import {UpdateInstallation} from '../../../../../bridge/update-bridge.type';
+import {ReadableSignalStore, WritableSignalStore} from '../../../../../common/types/signal-store.type';
 import {AppState} from '../../../../../store/app.state';
-import {downloadUpdate} from './effects/download-update';
+import {loadInstallation} from './effects/load-installation';
+import {setKeepJavaRuntime} from './methods/set-keep-java-runtime';
+import {update} from './methods/update';
 
-export type UpdateDialogMethods = {
-  download: () => void
+export type UpdateDialogState = {
+  installation: UpdateInstallation | null
+  keepJavaRuntime: boolean
 };
 
-export type ReadableUpdateDialogStore = ReadableSignalStore<{}, {}, UpdateDialogMethods>;
+export type UpdateDialogMethods = {
+  setKeepJavaRuntime: (keep: boolean) => void
+  update: () => void
+};
+
+export type ReadableUpdateDialogStore = ReadableSignalStore<UpdateDialogState, {}, UpdateDialogMethods>;
+
+export const initialState: UpdateDialogState = {
+  installation: null,
+  keepJavaRuntime: false
+} as const;
 
 export const updateDialogStore = signalStore(
-  withMethods((): UpdateDialogMethods => {
-    const bridge: UpdateBridgeService = inject(UpdateBridgeService);
+  withState(initialState),
+  withMethods((signalStore: WritableSignalStore<UpdateDialogState>): UpdateDialogMethods => {
     const globalStore: Store<AppState> = inject(Store);
     const dialogRef: MatDialogRef<unknown> = inject(MatDialogRef);
-
-    const downloadMethod: RxMethod<void> = downloadUpdate(bridge, globalStore, dialogRef);
     return {
-      download: (): void => {
-        downloadMethod();
-      }
+      setKeepJavaRuntime: (keep: boolean): void => setKeepJavaRuntime(signalStore, keep),
+      update: (): void => update(signalStore, globalStore, dialogRef)
     };
+  }),
+  withHooks({
+    onInit: (signalStore: WritableSignalStore<UpdateDialogState>): void => {
+      const bridge: UpdateBridgeService = inject(UpdateBridgeService);
+      const loadInstallationMethod: RxMethod<void> = loadInstallation(signalStore, bridge);
+      loadInstallationMethod();
+    }
   })
 );
