@@ -8,26 +8,30 @@ const {createUpdateBridge} = require('./update-bridge.js');
 /** @import {IpcMainLike, TrustedChannels} from './trusted-channels.js' */
 /** @import {UpdateBridge, UpdateBridgeOptions, UpdateBridgeState, UpdateProgressWindowLike} from './update-bridge.js' */
 /** @import {Release} from '../update/release-lookup.js' */
-/** @import {UpdateDownloadResult} from '../update/update-download.js' */
-/** @import {UpdateDialogs} from '../window/update-dialogs.js' */
+/** @import {UpdateDirectories} from '../update/installation.js' */
+/** @import {PreparedUpdate} from '../update/prepare-update.js' */
 
 const createTrustedChannelsMock = /** @type {jest.Mock<typeof createTrustedChannels>} */ (/** @type {unknown} */ (createTrustedChannels));
 
 describe('updateBridge', () => {
-  const folder = 'D:\\downloads';
-  const previousFolder = 'E:\\updates';
-  const archivePath = 'D:\\downloads\\traquity-1.6.0-windows-x64.zip';
+  const appDirectory = 'D:\\Apps\\TraQuity';
+  const javaDirectory = 'D:\\Apps\\TraQuity\\java';
+  const newAppDirectory = 'D:\\Apps\\.TraQuity.update\\unpacked\\TraQuity';
 
   const handle = jest.fn(/** @type {TrustedChannels['handle']} */ (() => undefined));
   const on = jest.fn(/** @type {TrustedChannels['on']} */ (() => undefined));
   /** @type {jest.Mock<UpdateBridgeOptions['lookUpRelease']>} */
   const lookUpRelease = jest.fn();
-  /** @type {jest.Mock<UpdateBridgeOptions['downloadUpdate']>} */
-  const downloadUpdate = jest.fn();
-  /** @type {jest.Mock<UpdateDialogs['pickDownloadDirectory']>} */
-  const pickDownloadDirectory = jest.fn();
-  const showInFolder = jest.fn(/** @type {UpdateDialogs['showInFolder']} */ (() => undefined));
-  const hasEnoughFreeSpace = jest.fn(/** @type {UpdateBridgeOptions['hasEnoughFreeSpace']} */ (() => true));
+  /** @type {jest.Mock<UpdateBridgeOptions['downloadedJavaDirectory']>} */
+  const downloadedJavaDirectory = jest.fn();
+  /** @type {jest.Mock<UpdateBridgeOptions['updateDirectoriesOf']>} */
+  const updateDirectoriesOf = jest.fn();
+  /** @type {jest.Mock<UpdateBridgeOptions['inspectInstallation']>} */
+  const inspectInstallation = jest.fn();
+  /** @type {jest.Mock<UpdateBridgeOptions['prepareUpdate']>} */
+  const prepareUpdate = jest.fn();
+  const startInstaller = jest.fn(/** @type {UpdateBridgeOptions['startInstaller']} */ (async () => undefined));
+  const restart = jest.fn(/** @type {UpdateBridgeOptions['restart']} */ (async () => undefined));
   /** @type {jest.Mock<UpdateBridgeOptions['delay']>} */
   const delay = jest.fn();
   const send = jest.fn(/** @type {UpdateProgressWindowLike['webContents']['send']} */ (() => undefined));
@@ -39,12 +43,16 @@ describe('updateBridge', () => {
   let ipcMain;
   /** @type {Release} */
   let release;
+  /** @type {UpdateDirectories} */
+  let directories;
   /** @type {UpdateBridgeState} */
   let state;
   /** @type {AbortController} */
   let abortController;
   /** @type {boolean} */
   let tlsOverridden;
+  /** @type {string | null} */
+  let configuredAppDirectory;
   /** @type {UpdateBridge} */
   let bridge;
 
@@ -53,12 +61,12 @@ describe('updateBridge', () => {
    */
   function newRelease() {
     return {
-      tag: '1.6.0',
+      tag: '1.8.0',
       notes: '## Added',
       archive: {
-        name: 'traquity-1.6.0-windows-x64.zip',
+        name: 'traquity-1.8.0-windows-x64.zip',
         sizeBytes: 160_000_000,
-        url: 'https://github.com/aslopek/traquity/releases/download/1.6.0/traquity-1.6.0-windows-x64.zip'
+        url: 'https://github.com/aslopek/traquity/releases/download/1.8.0/traquity-1.8.0-windows-x64.zip'
       }
     };
   }
@@ -76,6 +84,18 @@ describe('updateBridge', () => {
   }
 
   /**
+   * @param {string} channel
+   * @returns {(event: unknown, ...args: unknown[]) => void}
+   */
+  function onListenerFor(channel) {
+    const call = on.mock.calls.find(([registeredChannel]) => registeredChannel === channel);
+    if (call == null) {
+      throw new Error(`No listener registered for ${channel}`);
+    }
+    return call[1];
+  }
+
+  /**
    * @returns {void}
    */
   function createBridge() {
@@ -84,9 +104,13 @@ describe('updateBridge', () => {
       abortController,
       ipcMain,
       lookUpRelease,
-      downloadUpdate,
-      updateDialogs: {pickDownloadDirectory, showInFolder},
-      hasEnoughFreeSpace,
+      appDirectory: configuredAppDirectory,
+      downloadedJavaDirectory,
+      updateDirectoriesOf,
+      inspectInstallation,
+      prepareUpdate,
+      startInstaller,
+      restart,
       delay,
       platform: 'win32',
       arch: 'x64',
@@ -102,19 +126,34 @@ describe('updateBridge', () => {
     jest.clearAllMocks();
     ipcMain = {handle: () => undefined, on: () => undefined};
     release = newRelease();
+    directories = {
+      staging: 'D:\\Apps\\.TraQuity.update',
+      previous: 'D:\\Apps\\.TraQuity.previous'
+    };
     state = {
       release: null,
-      folder: null,
-      downloadedPath: null,
-      runningDownload: null
+      runningDownload: null,
+      readyUpdate: null
     };
     abortController = new AbortController();
     tlsOverridden = false;
+    configuredAppDirectory = appDirectory;
 
     lookUpRelease.mockImplementation(() => Promise.resolve({status: 'newer', release}));
-    downloadUpdate.mockResolvedValue({status: 'completed', path: archivePath});
-    pickDownloadDirectory.mockResolvedValue(folder);
-    hasEnoughFreeSpace.mockReturnValue(true);
+    downloadedJavaDirectory.mockReturnValue(javaDirectory);
+    updateDirectoriesOf.mockReturnValue(directories);
+
+    inspectInstallation.mockReturnValue({
+      appDirectory,
+      javaRuntimeExists: true,
+      enoughSpace: true
+    });
+
+    prepareUpdate.mockResolvedValue({
+      status: 'ready',
+      appDirectory: newAppDirectory
+    });
+
     delay.mockImplementation(() => new Promise(() => undefined));
     getMainWindow.mockReturnValue({webContents: {send}});
     createTrustedChannelsMock.mockReturnValue({handle, on});
@@ -122,17 +161,21 @@ describe('updateBridge', () => {
     createBridge();
   });
 
-  it('registers exactly the four request/response channels as trusted channels behind isTrustedSender', () => {
+  it('registers the three request/response channels and the one one-way channel as trusted channels', () => {
     expect(createTrustedChannelsMock.mock.calls).toEqual([[{ipcMain, isTrustedSender}]]);
-    expect(handle.mock.calls.map(([channel]) => channel))
-      .toEqual(['update:getAvailable', 'update:pickFolder', 'update:download', 'update:showInFolder']);
-    expect(on).not.toHaveBeenCalled();
+    expect(handle.mock.calls.map(([channel]) => channel)).toEqual([
+      'update:getAvailable',
+      'update:getInstallation',
+      'update:download'
+    ]);
+
+    expect(on.mock.calls.map(([channel]) => channel)).toEqual(['update:restart']);
   });
 
   describe('update:getAvailable', () => {
-    it('answers a newer release with the running platform, keeping the release', async () => {
+    it('returns a newer release with the running platform, keeping the release', async () => {
       await expect(handleListenerFor('update:getAvailable')(undefined)).resolves.toEqual({
-        version: '1.6.0',
+        version: '1.8.0',
         notes: '## Added',
         archiveSizeBytes: 160_000_000,
         platform: 'win32',
@@ -140,17 +183,16 @@ describe('updateBridge', () => {
       });
       expect(state).toEqual({
         release: newRelease(),
-        folder: null,
-        downloadedPath: null,
-        runningDownload: null
+        runningDownload: null,
+        readyUpdate: null
       });
     });
 
-    it('answers no archive size for a release without an archive for the running platform', async () => {
+    it('returns no archive size for a release without an archive for the running platform', async () => {
       release.archive = null;
 
       await expect(handleListenerFor('update:getAvailable')(undefined)).resolves.toEqual({
-        version: '1.6.0',
+        version: '1.8.0',
         notes: '## Added',
         archiveSizeBytes: null,
         platform: 'win32',
@@ -165,131 +207,133 @@ describe('updateBridge', () => {
       expect(lookUpRelease.mock.calls[0]?.[0]).toBe(abortController.signal);
     });
 
-    it('answers null for the running version', async () => {
+    it('returns null for the running version', async () => {
       lookUpRelease.mockResolvedValue({status: 'current'});
 
       await expect(handleListenerFor('update:getAvailable')(undefined)).resolves.toBeNull();
-      expect(log).not.toHaveBeenCalled();
     });
 
-    it('answers null for a failed lookup, logging its message', async () => {
+    it('returns null for a failed lookup', async () => {
       lookUpRelease.mockResolvedValue({
         status: 'failed',
         message: 'GitHub answered HTTP 403 for the latest release'
       });
 
       await expect(handleListenerFor('update:getAvailable')(undefined)).resolves.toBeNull();
-      expect(log.mock.calls).toEqual([['[update] GitHub answered HTTP 403 for the latest release']]);
     });
   });
 
-  describe('update:pickFolder', () => {
+  describe('update:getInstallation', () => {
     beforeEach(() => {
       state.release = release;
-      state.folder = previousFolder;
     });
 
-    it('answers picked for a folder with enough free space, keeping the folder', async () => {
-      await expect(handleListenerFor('update:pickFolder')(undefined)).resolves.toEqual({status: 'picked'});
-      expect(pickDownloadDirectory.mock.calls).toEqual([['1.6.0']]);
-      expect(hasEnoughFreeSpace.mock.calls).toEqual([[folder, 160_000_000]]);
-      expect(state).toEqual({
-        release: newRelease(),
-        folder,
-        downloadedPath: null,
-        runningDownload: null
+    it('returns what the inspection found for the release\'s archive', () => {
+      expect(handleListenerFor('update:getInstallation')(undefined)).toEqual({
+        appDirectory,
+        javaRuntimeExists: true,
+        enoughSpace: true
       });
+      expect(inspectInstallation.mock.calls).toEqual([[appDirectory, javaDirectory, 160_000_000]]);
     });
 
-    it('answers cancelled when no folder was picked, forgetting the folder picked before', async () => {
-      pickDownloadDirectory.mockResolvedValue(null);
+    it('inspects without a Java directory when TraQuity downloaded no runtime', () => {
+      downloadedJavaDirectory.mockReturnValue(null);
 
-      await expect(handleListenerFor('update:pickFolder')(undefined)).resolves.toEqual({status: 'cancelled'});
-      expect(hasEnoughFreeSpace).not.toHaveBeenCalled();
-      expect(state).toEqual({
-        release: newRelease(),
-        folder: null,
-        downloadedPath: null,
-        runningDownload: null
-      });
+      handleListenerFor('update:getInstallation')(undefined);
+
+      expect(inspectInstallation.mock.calls).toEqual([[appDirectory, null, 160_000_000]]);
     });
 
-    it('answers insufficientSpace for a folder without enough free space, forgetting the folder picked before', async () => {
-      hasEnoughFreeSpace.mockReturnValue(false);
-
-      await expect(handleListenerFor('update:pickFolder')(undefined)).resolves.toEqual({
-        status: 'insufficientSpace',
-        folder
-      });
-      expect(state).toEqual({
-        release: newRelease(),
-        folder: null,
-        downloadedPath: null,
-        runningDownload: null
-      });
-    });
-
-    it('throws without a newer release, opening no picker', async () => {
+    it('returns null without a release', () => {
       state.release = null;
 
-      await expect(handleListenerFor('update:pickFolder')(undefined)).rejects.toThrow('There is no update archive to download');
-      expect(pickDownloadDirectory).not.toHaveBeenCalled();
+      expect(handleListenerFor('update:getInstallation')(undefined)).toBeNull();
+      expect(inspectInstallation).not.toHaveBeenCalled();
     });
 
-    it('throws for a release without an archive, opening no picker', async () => {
+    it('returns null for a release without an archive', () => {
       release.archive = null;
 
-      await expect(handleListenerFor('update:pickFolder')(undefined)).rejects.toThrow('There is no update archive to download');
-      expect(pickDownloadDirectory).not.toHaveBeenCalled();
+      expect(handleListenerFor('update:getInstallation')(undefined)).toBeNull();
+      expect(inspectInstallation).not.toHaveBeenCalled();
     });
 
-    it('throws while a download runs, opening no picker', async () => {
-      state.runningDownload = new Promise(() => undefined);
+    it('returns null without an app directory', () => {
+      configuredAppDirectory = null;
+      jest.clearAllMocks();
+      createBridge();
 
-      await expect(handleListenerFor('update:pickFolder')(undefined)).rejects.toThrow('An update download is already running');
-      expect(pickDownloadDirectory).not.toHaveBeenCalled();
+      expect(handleListenerFor('update:getInstallation')(undefined)).toBeNull();
+      expect(inspectInstallation).not.toHaveBeenCalled();
+    });
+
+    it('returns null for an inspection that throws', () => {
+      inspectInstallation.mockImplementation(() => {
+        throw new Error('EACCES');
+      });
+
+      expect(handleListenerFor('update:getInstallation')(undefined)).toBeNull();
     });
   });
 
   describe('update:download', () => {
     beforeEach(() => {
       state.release = release;
-      state.folder = folder;
     });
 
-    it('downloads the release\'s archive into the picked folder, consuming the folder and keeping the archive\'s path', async () => {
-      await expect(handleListenerFor('update:download')(undefined)).resolves.toEqual({status: 'completed'});
+    it('prepares the update in the directories beside the app directory and keeps it as ready', async () => {
+      await expect(handleListenerFor('update:download')(undefined, true)).resolves.toEqual({status: 'ready'});
 
-      expect(downloadUpdate.mock.calls).toEqual([['1.6.0', newRelease().archive, folder, expect.any(Function), abortController.signal]]);
-      expect(downloadUpdate.mock.calls[0]?.[4]).toBe(abortController.signal);
-      expect(log).not.toHaveBeenCalled();
+      expect(updateDirectoriesOf.mock.calls).toEqual([[appDirectory]]);
+      expect(prepareUpdate.mock.calls)
+        .toEqual([['1.8.0', newRelease().archive, directories, expect.any(Function), abortController.signal]]);
+      expect(prepareUpdate.mock.calls[0]?.[4]).toBe(abortController.signal);
       expect(state).toEqual({
         release: newRelease(),
-        folder: null,
-        downloadedPath: archivePath,
-        runningDownload: null
+        runningDownload: null,
+        readyUpdate: {
+          appDirectory: newAppDirectory,
+          keepJavaRuntime: true
+        }
       });
     });
 
-    it.each(/** @type {const} */ (['failed', 'unverified']))('answers %s, logging the message and keeping no path', async (status) => {
-      downloadUpdate.mockResolvedValue({
-        status,
-        message: 'the reason'
-      });
+    it('processes the choice not to keep the Java runtime', async () => {
+      await handleListenerFor('update:download')(undefined, false);
 
-      await expect(handleListenerFor('update:download')(undefined)).resolves.toEqual({status});
-      expect(log.mock.calls).toEqual([[`[update] the download of traquity-1.6.0-windows-x64.zip ended ${status}: the reason`]]);
       expect(state).toEqual({
         release: newRelease(),
-        folder: null,
-        downloadedPath: null,
-        runningDownload: null
+        runningDownload: null,
+        readyUpdate: {
+          appDirectory: newAppDirectory,
+          keepJavaRuntime: false
+        }
       });
     });
 
-    describe('with a download reporting progress', () => {
+    it.each(([
+      'failed',
+      'unverified',
+      'unpackFailed'
+    ]))('returns %s, keeping no update',
+      async (status) => {
+        prepareUpdate.mockResolvedValue(/** @type {PreparedUpdate} */ ({
+          status,
+          message: 'the reason'
+        }));
+
+        await expect(handleListenerFor('update:download')(undefined, false)).resolves.toEqual({status});
+        expect(state).toEqual({
+          release: newRelease(),
+          runningDownload: null,
+          readyUpdate: null
+        });
+      });
+
+    describe('with an update reporting progress', () => {
       beforeEach(() => {
-        downloadUpdate.mockImplementation((_tag, _archive, _folder, onProgress) => {
+        prepareUpdate.mockImplementation((_tag, _archive, _directories, onProgress) => {
           onProgress({
             phase: 'downloading',
             receivedBytes: 1,
@@ -297,16 +341,15 @@ describe('updateBridge', () => {
             bytesPerSecond: 1,
             secondsRemaining: 1
           });
-
           return Promise.resolve({
-            status: 'completed',
-            path: archivePath
+            status: 'ready',
+            appDirectory: newAppDirectory
           });
         });
       });
 
       it('pushes the progress to the main window', async () => {
-        await handleListenerFor('update:download')(undefined);
+        await handleListenerFor('update:download')(undefined, false);
 
         expect(send.mock.calls).toEqual([['update:downloadProgress', {
           phase: 'downloading',
@@ -320,60 +363,212 @@ describe('updateBridge', () => {
       it('pushes no progress without a main window', async () => {
         getMainWindow.mockReturnValue(null);
 
-        await handleListenerFor('update:download')(undefined);
+        await handleListenerFor('update:download')(undefined, false);
 
         expect(send).not.toHaveBeenCalled();
       });
     });
 
-    it('keeps the running download while it runs', () => {
-      /** @type {Promise<UpdateDownloadResult>} */
-      const download = new Promise(() => undefined);
-      downloadUpdate.mockReturnValue(download);
+    it('keeps the running update while it runs', () => {
+      /** @type {Promise<PreparedUpdate>} */
+      const update = new Promise(() => undefined);
+      prepareUpdate.mockReturnValue(update);
 
-      void handleListenerFor('update:download')(undefined);
+      void handleListenerFor('update:download')(undefined, false);
 
-      expect(state).toEqual({
-        release: newRelease(),
-        folder: null,
-        downloadedPath: null,
-        runningDownload: download
-      });
-      expect(state.runningDownload).toBe(download);
+      expect(state.runningDownload).toBe(update);
     });
 
-    it('throws while a download runs, starting none', async () => {
+    it.each([
+      ['a string', 'true'],
+      ['a number', 1],
+      ['nothing', undefined]
+    ])('rejects %s as the keepJavaRuntime argument', async (_name, argument) => {
+      await expect(handleListenerFor('update:download')(undefined, argument))
+        .rejects.toThrow('Invalid keepJavaRuntime argument for update:download');
+      expect(prepareUpdate).not.toHaveBeenCalled();
+    });
+
+    it('rejects a download request while a download is running', async () => {
       state.runningDownload = new Promise(() => undefined);
 
-      await expect(handleListenerFor('update:download')(undefined)).rejects.toThrow('An update download is already running');
-      expect(downloadUpdate).not.toHaveBeenCalled();
+      await expect(handleListenerFor('update:download')(undefined, false)).rejects.toThrow('An update download is already running');
+      expect(prepareUpdate).not.toHaveBeenCalled();
     });
 
-    it('throws without a picked folder, starting none', async () => {
-      state.folder = null;
+    it('rejects a download request once an update is ready to install', async () => {
+      state.readyUpdate = {
+        appDirectory: newAppDirectory,
+        keepJavaRuntime: false
+      };
 
-      await expect(handleListenerFor('update:download')(undefined)).rejects.toThrow('There is no folder picked for the update download');
-      expect(downloadUpdate).not.toHaveBeenCalled();
+      await expect(handleListenerFor('update:download')(undefined, false)).rejects.toThrow('An update is already ready to install');
+      expect(prepareUpdate).not.toHaveBeenCalled();
+    });
+
+    it('rejects a download request without a release', async () => {
+      state.release = null;
+
+      await expect(handleListenerFor('update:download')(undefined, false))
+        .rejects.toThrow('There is no update to download or no app directory to install it into');
+      expect(prepareUpdate).not.toHaveBeenCalled();
+    });
+
+    it('rejects a download request for a release without an archive', async () => {
+      release.archive = null;
+
+      await expect(handleListenerFor('update:download')(undefined, false))
+        .rejects.toThrow('There is no update to download or no app directory to install it into');
+      expect(prepareUpdate).not.toHaveBeenCalled();
+    });
+
+    it('rejects a download request without an app directory', async () => {
+      configuredAppDirectory = null;
+      jest.clearAllMocks();
+      createBridge();
+
+      await expect(handleListenerFor('update:download')(undefined, false))
+        .rejects.toThrow('There is no update to download or no app directory to install it into');
+      expect(prepareUpdate).not.toHaveBeenCalled();
+    });
+
+    it('rejects a download request without enough free space', async () => {
+      inspectInstallation.mockReturnValue({
+        appDirectory,
+        javaRuntimeExists: true,
+        enoughSpace: false
+      });
+
+      await expect(handleListenerFor('update:download')(undefined, false)).rejects
+        .toThrow('There is not enough free space for the update');
+      expect(inspectInstallation.mock.calls).toEqual([[appDirectory, javaDirectory, 160_000_000]]);
+      expect(prepareUpdate).not.toHaveBeenCalled();
     });
   });
 
-  describe('update:showInFolder', () => {
+  describe('update:restart', () => {
+    it('does nothing without a ready update', () => {
+      onListenerFor('update:restart')(undefined);
+
+      expect(state).toEqual({
+        release: null,
+        runningDownload: null,
+        readyUpdate: null
+      });
+      expect(restart).not.toHaveBeenCalled();
+    });
+
+    it('restarts once an update is ready, keeping the update', () => {
+      state.readyUpdate = {
+        appDirectory: newAppDirectory,
+        keepJavaRuntime: false
+      };
+
+      onListenerFor('update:restart')(undefined);
+
+      expect(state).toEqual({
+        release: null,
+        runningDownload: null,
+        readyUpdate: {
+          appDirectory: newAppDirectory,
+          keepJavaRuntime: false
+        }
+      });
+      expect(restart).toHaveBeenCalledTimes(1);
+      expect(restart).toHaveBeenCalledWith();
+    });
+  });
+
+  describe('installUpdate', () => {
     beforeEach(() => {
-      state.downloadedPath = archivePath;
+      state.release = release;
+      state.readyUpdate = {
+        appDirectory: newAppDirectory,
+        keepJavaRuntime: true
+      };
     });
 
-    it('shows the archive the last download placed', async () => {
-      await handleListenerFor('update:showInFolder')(undefined);
+    it('starts the installer without a relaunch, forgetting the ready update', async () => {
+      expect(await bridge.installUpdate(false)).toBe(true);
 
-      expect(showInFolder.mock.calls).toEqual([[archivePath]]);
+      expect(updateDirectoriesOf.mock.calls).toEqual([[appDirectory]]);
+
+      expect(startInstaller.mock.calls).toEqual([[{
+        appDirectory,
+        newAppDirectory,
+        stagingDirectory: 'D:\\Apps\\.TraQuity.update',
+        previousDirectory: 'D:\\Apps\\.TraQuity.previous',
+        javaDirectory,
+        keepJavaRuntime: true,
+        relaunch: false
+      }]]);
+
+      expect(state).toEqual({
+        release: newRelease(),
+        runningDownload: null,
+        readyUpdate: null
+      });
     });
 
-    it('shows nothing without a completed download', async () => {
-      state.downloadedPath = null;
+    it('starts the installer with a relaunch when asked for', async () => {
+      expect(await bridge.installUpdate(true)).toBe(true);
 
-      await handleListenerFor('update:showInFolder')(undefined);
+      expect(startInstaller.mock.calls).toEqual([[{
+        appDirectory,
+        newAppDirectory,
+        stagingDirectory: 'D:\\Apps\\.TraQuity.update',
+        previousDirectory: 'D:\\Apps\\.TraQuity.previous',
+        javaDirectory,
+        keepJavaRuntime: true,
+        relaunch: true
+      }]]);
+    });
 
-      expect(showInFolder).not.toHaveBeenCalled();
+    it('starts the installer without a Java directory when TraQuity downloaded no runtime', async () => {
+      downloadedJavaDirectory.mockReturnValue(null);
+
+      expect(await bridge.installUpdate(false)).toBe(true);
+
+      expect(startInstaller.mock.calls).toEqual([[{
+        appDirectory,
+        newAppDirectory,
+        stagingDirectory: 'D:\\Apps\\.TraQuity.update',
+        previousDirectory: 'D:\\Apps\\.TraQuity.previous',
+        javaDirectory: null,
+        keepJavaRuntime: true,
+        relaunch: false
+      }]]);
+    });
+
+    it('returns false without a ready update', async () => {
+      state.readyUpdate = null;
+
+      expect(await bridge.installUpdate(false)).toBe(false);
+      expect(startInstaller).not.toHaveBeenCalled();
+    });
+
+    it('returns false without an app directory', async () => {
+      configuredAppDirectory = null;
+      createBridge();
+
+      expect(await bridge.installUpdate(false)).toBe(false);
+      expect(startInstaller).not.toHaveBeenCalled();
+    });
+
+    it('returns false for an installer that does not start, keeping the ready update', async () => {
+      startInstaller.mockImplementationOnce(async () => {
+        throw new Error('powershell.exe ended with 1');
+      });
+
+      expect(await bridge.installUpdate(false)).toBe(false);
+      expect(state).toEqual({
+        release: newRelease(),
+        runningDownload: null,
+        readyUpdate: {
+          appDirectory: newAppDirectory,
+          keepJavaRuntime: true
+        }
+      });
     });
   });
 
@@ -417,28 +612,6 @@ describe('updateBridge', () => {
         await bridge.stop();
 
         expect(delay.mock.calls).toEqual([[10_000]]);
-      });
-    });
-  });
-
-  describe('isDownloading', () => {
-    it('answers false without a running download', () => {
-      expect(bridge.isDownloading()).toBe(false);
-    });
-
-    describe('with a running download', () => {
-      beforeEach(() => {
-        state.runningDownload = new Promise(() => undefined);
-      });
-
-      it('answers true', () => {
-        expect(bridge.isDownloading()).toBe(true);
-      });
-
-      it('answers false once the abort controller was called', () => {
-        abortController.abort();
-
-        expect(bridge.isDownloading()).toBe(false);
       });
     });
   });

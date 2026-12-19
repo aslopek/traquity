@@ -6,6 +6,7 @@ const {cancelBody} = require('../download/cancel-body.js');
 const {messageOf} = require('../download/error-message.js');
 const {createProgressReporter} = require('../download/progress-reporter.js');
 const {readCappedBody} = require('../download/read-capped-body.js');
+const {REMOVAL_OPTIONS} = require('../fs/removal-options.js');
 
 /**
  * Downloads and verifies the Amazon Corretto JDK for the running platform, replacing whatever is at
@@ -50,20 +51,10 @@ const {readCappedBody} = require('../download/read-capped-body.js');
  */
 
 /**
- * The options every removal here is issued with.
- *
- * @typedef {Object} RemovalOptions
- * @property {boolean} recursive
- * @property {boolean} force
- * @property {number} maxRetries
- * @property {number} retryDelay milliseconds before the next attempt, lengthened by that same amount on each further one
- */
-
-/**
  * @typedef {Object} JavaDownloadFileSystem
  * @property {(path: string) => boolean} existsSync
  * @property {(path: string, options: {recursive: boolean}) => void} mkdirSync
- * @property {(path: string, options: RemovalOptions) => void} rmSync
+ * @property {(path: string, options: import('node:fs').RmOptions) => void} rmSync
  * @property {(oldPath: string, newPath: string) => void} renameSync
  * @property {(path: string) => import('node:fs').WriteStream} createWriteStream
  * @property {(path: string, options: {withFileTypes: true}) => DirectoryEntry[]} readdirSync
@@ -114,27 +105,6 @@ const MAX_ARCHIVE_BYTES = 1024 * 1024 * 1024;
  * @type {number}
  */
 const MAX_SIGNATURE_BYTES = 4096;
-
-/**
- * How often a refused directory operation is attempted again, and how long the wait before the next attempt grows by
- * each time - the same budget for a removal and for the rename, because the refusal they wait out is the same one.
- *
- * @type {number}
- */
-const RETRY_ATTEMPTS = 10;
-/** @type {number} */
-const RETRY_DELAY_MILLIS = 200;
-
-/**
- * Every removal here is issued with these. A removal is refused for as long as another process holds a handle
- * anywhere in the tree - a scanner or an indexer working through the few hundred megabytes that just appeared - and
- * is reported as `EPERM` or `ENOTEMPTY` rather than as anything resembling 'try again', so the retries are what turn
- * the short-lived case of that into a wait instead of a failed download. One held for longer than the retries last
- * still fails, and then says so in the message.
- *
- * @satisfies {RemovalOptions}
- */
-const REMOVAL_OPTIONS = {recursive: true, force: true, maxRetries: RETRY_ATTEMPTS, retryDelay: RETRY_DELAY_MILLIS};
 
 /** @typedef {{file: string}} CorrettoArchive */
 
@@ -222,10 +192,10 @@ async function renameOnto(fileSystem, delay, home, target) {
       fileSystem.renameSync(home, target);
       return;
     } catch (error) {
-      if (attempt >= RETRY_ATTEMPTS) {
+      if (attempt >= REMOVAL_OPTIONS.maxRetries) {
         throw error;
       }
-      await delay(RETRY_DELAY_MILLIS * (attempt + 1));
+      await delay(REMOVAL_OPTIONS.retryDelay * (attempt + 1));
     }
   }
 }

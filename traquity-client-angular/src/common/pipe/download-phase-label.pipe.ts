@@ -12,6 +12,8 @@ export class DownloadPhaseLabelPipe implements PipeTransform {
     switch (phase) {
       case 'verifying':
         return 'Verifying…';
+      case 'unpacking':
+        return 'Unpacking…';
       case 'installing':
         return 'Installing…';
       default:

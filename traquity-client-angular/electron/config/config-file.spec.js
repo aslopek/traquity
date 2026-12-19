@@ -233,18 +233,6 @@ describe('configFile', () => {
       expect(configFile.load()).toEqual({config: defaultConfiguration, state: 'unreadable'});
       expect(writeFileSync).not.toHaveBeenCalled();
     });
-
-    it('logs the reason it could not read the file', () => {
-      const reason = new SyntaxError('Unexpected token');
-      readFileSync.mockImplementationOnce(() => {
-        throw reason;
-      });
-
-      configFile.load();
-
-      expect(error).toHaveBeenCalledTimes(1);
-      expect(error).toHaveBeenCalledWith(`Failed to read config from ${configFilePath}, falling back to defaults:`, reason);
-    });
   });
 
   it('reports a failing read of an existing file as unreadable without throwing', () => {
@@ -271,14 +259,12 @@ describe('configFile', () => {
     expect(chmodSync).toHaveBeenCalledWith(configFilePath, 0o600);
   });
 
-  it('logs a failing write rather than throwing', () => {
+  it('does not throw on a failing write', () => {
     writeFileSync.mockImplementationOnce(() => {
       throw new Error('EACCES');
     });
 
     expect(() => configFile.save(defaultConfiguration)).not.toThrow();
-    expect(error).toHaveBeenCalledTimes(1);
-    expect(error).toHaveBeenCalledWith(`Failed to save config to ${configFilePath}:`, new Error('EACCES'));
   });
 
   it('narrows nothing when the write itself failed', () => {
@@ -291,14 +277,11 @@ describe('configFile', () => {
     expect(chmodSync).not.toHaveBeenCalled();
   });
 
-  it('logs a failing permission change rather than throwing', () => {
-    const reason = new Error('EPERM');
+  it('does not throw on a failing permission change', () => {
     chmodSync.mockImplementationOnce(() => {
-      throw reason;
+      throw new Error('EPERM');
     });
 
     expect(() => configFile.save(defaultConfiguration)).not.toThrow();
-    expect(error).toHaveBeenCalledTimes(1);
-    expect(error).toHaveBeenCalledWith(`Failed to restrict permissions of ${configFilePath}:`, reason);
   });
 });

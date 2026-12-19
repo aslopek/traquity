@@ -33,7 +33,7 @@ describe('failUpdateDownload', (): void => {
     state = {
       ...state,
       download: {
-        status: 'completed'
+        status: 'ready'
       }
     };
 
@@ -42,7 +42,7 @@ describe('failUpdateDownload', (): void => {
     expect(result).toEqual({
       availableUpdate: null,
       download: {
-        status: 'completed'
+        status: 'ready'
       }
     } satisfies UpdateState);
 

@@ -69,7 +69,7 @@ describe('applyUpdateDownloadProgress', (): void => {
     state = {
       ...state,
       download: {
-        status: 'completed'
+        status: 'ready'
       }
     };
 
@@ -84,7 +84,7 @@ describe('applyUpdateDownloadProgress', (): void => {
     expect(result).toEqual({
       availableUpdate: null,
       download: {
-        status: 'completed'
+        status: 'ready'
       }
     } satisfies UpdateState);
 

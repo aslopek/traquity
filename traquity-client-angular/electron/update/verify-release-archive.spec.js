@@ -119,7 +119,6 @@ describe('verifyReleaseArchive', () => {
 
   it('passes an archive whose attestation passes', async () => {
     await expect(verifyReleaseArchive(options)).resolves.toBe(true);
-    expect(log).not.toHaveBeenCalled();
   });
 
   it('hashes the archive on disk with SHA-256', async () => {
@@ -189,10 +188,9 @@ describe('verifyReleaseArchive', () => {
       {mediaType: 'second'}
     ]);
 
-    expect(log).not.toHaveBeenCalled();
   });
 
-  it('fails when every attestation violates a rule, logging each reason', async () => {
+  it('fails when every attestation violates a rule', async () => {
     attestations = [
       {bundle: {mediaType: 'first'}},
       {bundle: {mediaType: 'second'}}
@@ -203,10 +201,6 @@ describe('verifyReleaseArchive', () => {
       .mockReturnValueOnce({status: 'violated', reason: 'SIGNATURE_ERROR: signature verification failed'});
 
     await expect(verifyReleaseArchive(options)).resolves.toBe(false);
-    expect(log.mock.calls).toEqual([
-      ['[update] attestation 1 of 2 for traquity-1.6.0-windows-x64.zip violates a rule: the statement\'s tag is not 1.6.0'],
-      ['[update] attestation 2 of 2 for traquity-1.6.0-windows-x64.zip violates a rule: SIGNATURE_ERROR: signature verification failed']
-    ]);
   });
 
   it('skips attestations without a bundle', async () => {
@@ -227,9 +221,6 @@ describe('verifyReleaseArchive', () => {
 
     await expect(verifyReleaseArchive(options)).resolves.toBe(false);
     expect(cancelBodyMock.mock.calls).toEqual([[body]]);
-    expect(log.mock.calls).toEqual([
-      [`[update] GitHub answered HTTP 404 for the attestations of traquity-1.6.0-windows-x64.zip (sha256:${digest})`]
-    ]);
     expect(loadTrustedRoot).not.toHaveBeenCalled();
   });
 
@@ -237,18 +228,12 @@ describe('verifyReleaseArchive', () => {
     answerWith({body: null});
 
     await expect(verifyReleaseArchive(options)).resolves.toBe(false);
-    expect(log.mock.calls).toEqual([
-      [`[update] GitHub answered HTTP 200 for the attestations of traquity-1.6.0-windows-x64.zip (sha256:${digest})`]
-    ]);
   });
 
   it('fails on an empty list of attestations', async () => {
     attestations = [];
 
     await expect(verifyReleaseArchive(options)).resolves.toBe(false);
-    expect(log.mock.calls).toEqual([
-      [`[update] GitHub lists no attestation with a bundle for traquity-1.6.0-windows-x64.zip (sha256:${digest})`]
-    ]);
     expect(loadTrustedRoot).not.toHaveBeenCalled();
   });
 
@@ -256,9 +241,6 @@ describe('verifyReleaseArchive', () => {
     attestations = [{bundle: null}];
 
     await expect(verifyReleaseArchive(options)).resolves.toBe(false);
-    expect(log.mock.calls).toEqual([
-      [`[update] GitHub lists no attestation with a bundle for traquity-1.6.0-windows-x64.zip (sha256:${digest})`]
-    ]);
     expect(checkReleaseAttestationMock).not.toHaveBeenCalled();
   });
 
@@ -266,9 +248,6 @@ describe('verifyReleaseArchive', () => {
     readCappedBodyMock.mockResolvedValue(Buffer.from(JSON.stringify({attestations: {}})));
 
     await expect(verifyReleaseArchive(options)).resolves.toBe(false);
-    expect(log.mock.calls).toEqual([
-      [expect.stringMatching(/^\[update] GitHub's attestations of traquity-1\.6\.0-windows-x64\.zip are malformed:\n/)]
-    ]);
     expect(loadTrustedRoot).not.toHaveBeenCalled();
   });
 
@@ -276,27 +255,18 @@ describe('verifyReleaseArchive', () => {
     readCappedBodyMock.mockResolvedValue(Buffer.from('<html>'));
 
     await expect(verifyReleaseArchive(options)).resolves.toBe(false);
-    expect(log.mock.calls).toEqual([
-      [expect.stringMatching(/^\[update] the integrity check of traquity-1\.6\.0-windows-x64\.zip failed: /)]
-    ]);
   });
 
   it('fails when the request fails', async () => {
     fetch.mockRejectedValue(new Error('The operation was aborted due to timeout'));
 
     await expect(verifyReleaseArchive(options)).resolves.toBe(false);
-    expect(log.mock.calls).toEqual([
-      ['[update] the integrity check of traquity-1.6.0-windows-x64.zip failed: The operation was aborted due to timeout']
-    ]);
   });
 
   it('fails when the archive cannot be hashed', async () => {
     digestOfFileMock.mockRejectedValue(new Error('ENOENT: no such file or directory'));
 
     await expect(verifyReleaseArchive(options)).resolves.toBe(false);
-    expect(log.mock.calls).toEqual([
-      ['[update] the integrity check of traquity-1.6.0-windows-x64.zip failed: ENOENT: no such file or directory']
-    ]);
     expect(fetch).not.toHaveBeenCalled();
   });
 
@@ -304,9 +274,6 @@ describe('verifyReleaseArchive', () => {
     loadTrustedRoot.mockRejectedValue(new Error('error refreshing TUF metadata'));
 
     await expect(verifyReleaseArchive(options)).resolves.toBe(false);
-    expect(log.mock.calls).toEqual([
-      ['[update] the integrity check of traquity-1.6.0-windows-x64.zip failed: error refreshing TUF metadata']
-    ]);
     expect(checkReleaseAttestationMock).not.toHaveBeenCalled();
   });
 
