@@ -5,6 +5,7 @@ import static integration.SecurityIds.AMZN;
 import static integration.SecurityIds.GOOGL;
 import static java.math.BigDecimal.ZERO;
 import static java.time.Month.DECEMBER;
+import static java.time.Month.JANUARY;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.context.jdbc.SqlMergeMode.MergeMode.MERGE;
@@ -62,7 +63,8 @@ class GetCagrTest {
   void getCagr_onlyStartDate_ok() throws Exception {
     MvcResult mvcResult = getCagr(AMZN, firstAmznPrice).andExpect(status().isOk()).andReturn();
     BigDecimal cagr = new BigDecimal(mvcResult.getResponse().getContentAsString());
-    assertThat(cagr).isCloseTo(new BigDecimal("0.44277"), ACCURACY_ONE_THOUSANDTH);
+    // the price of 2023-12-29 is in effect today, 2024-01-01: (138.58 / 134.74)^(365.25 / 31) - 1
+    assertThat(cagr).isCloseTo(new BigDecimal("0.39249"), ACCURACY_ONE_THOUSANDTH);
   }
 
   @Test
@@ -111,7 +113,15 @@ class GetCagrTest {
 
   @Test
   void getCagr_insufficientPriceData_unprocessableEntity() throws Exception {
-    MvcResult mvcResult = getCagr(AMZN, firstAmznPrice.minusYears(1), lastAmznPrice.minusYears(1))
+    // the oldest Amazon price is of 2020-07-13
+    MvcResult mvcResult = getCagr(AMZN, firstAmznPrice.minusYears(4), lastAmznPrice.minusYears(4))
+        .andExpect(status().isUnprocessableEntity()).andReturn();
+    assertThat(mvcResult.getResponse().getContentLength()).isZero();
+  }
+
+  @Test
+  void getCagr_endDateAfterToday_unprocessableEntity() throws Exception {
+    MvcResult mvcResult = getCagr(AMZN, firstAmznPrice, LocalDate.of(2024, JANUARY, 2))
         .andExpect(status().isUnprocessableEntity()).andReturn();
     assertThat(mvcResult.getResponse().getContentLength()).isZero();
   }

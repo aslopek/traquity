@@ -33,6 +33,8 @@ Each domain has its own `openapi-generator-maven-plugin` execution in `pom.xml`.
   3. Persistence through a Spring Data JPA `*Repository` over a `*Entity`. Both package-private.
   4. A MapStruct `*Mapper` converts between entity, domain object and DTO — new field mappings go here, never into the
      controller or service. Package-private. Interfaces for simple mappers, never a `default` method — use an abstract class instead.
+     Every DTO, entity and domain object is mapped by a generated mapping method, never by hand, so a property left unmapped fails the
+     build. Without a single source object, the method maps one DTO from several parameters.
 - **Persistence**: one H2 database. Schema changes go through Liquibase changelogs, consecutive IDs/filenames.
   `ddl-auto: validate` — the entity model must always match an applied changelog; never let Hibernate create/alter the schema.
 - **Config profiles**: `application.yaml` is shared/prod defaults; dev profiles are local-only variants and never ship.
@@ -57,10 +59,10 @@ Each domain has its own `openapi-generator-maven-plugin` execution in `pom.xml`.
 - **Domain object vs. entity**: the common shape is a package-private entity paired with a public plain domain object with
   near-identical fields. Not universal — a purely computed concept can be domain-only; don't assume every concept needs an
   entity.
-- **Lombok**: `@Data` for domain objects. `@Entity` classes use `@Getter`/`@Setter`, never `@Data` — generated
-  `equals`/`hashCode` is broken for JPA entities. `@Embeddable` classes deliberately keep `@Data` — they need value-based
-  equality for collection membership; don't "clean them up". Constructor injection via Lombok on final fields; a static-only
-  helper class uses the Lombok utility-class annotation.
+- **Domain objects** are records where possible, otherwise classes with Lombok `@Data`.
+- **Lombok**: `@Entity` classes use `@Getter`/`@Setter`, never `@Data` — generated `equals`/`hashCode` is broken for JPA entities.
+  `@Embeddable` classes deliberately keep `@Data` — they need value-based equality for collection membership; don't "clean them up".
+  Constructor injection via Lombok on final fields; a static-only helper class uses the Lombok utility-class annotation.
 - **`Optional<T>`** appears only at the repository boundary — services unwrap it immediately and never return or propagate it.
 - **Pagination**: reuse the shared pagination helpers and page-container type. Never wire Spring Data's `Pageable`/`Page<T>`
   into a controller directly.

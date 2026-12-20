@@ -139,8 +139,7 @@ paths:
           name: currency
           required: false
           description: >
-            Currency in which the prices are requested; without it, all prices are in the currency of the latest price from a
-            data source, or of the latest price if none comes from a data source
+            Currency in which the prices are requested; without it, all prices are in the currency of the latest price
           schema:
             $ref: '#/components/schemas/Currency'
       tags:

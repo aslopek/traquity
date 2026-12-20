@@ -18,7 +18,6 @@ import de.as.traquity.depot.transaction.CashFlowTransactionComparator;
 import de.as.traquity.depot.transaction.Transaction;
 import de.as.traquity.depot.transaction.TransactionService;
 import de.as.traquity.depot.transaction.api.model.TransactionTypeDto;
-import de.as.traquity.price.security.historical.HistoricalSecurityPrice;
 import de.as.traquity.price.security.historical.HistoricalSecurityPriceService;
 import java.math.BigDecimal;
 import java.math.MathContext;
@@ -222,12 +221,9 @@ public class DepotPerformanceServiceImpl implements DepotPerformanceService {
       return;
     }
 
-    Map<Long, List<HistoricalSecurityPrice>> pricesBySecurity = new HashMap<>();
-    Map<Long, Integer> priceIndices = new HashMap<>();
+    Map<Long, Map<LocalDate, BigDecimal>> pricesBySecurity = new HashMap<>();
     BigDecimal sharePrice;
     BigDecimal positionSize;
-    List<HistoricalSecurityPrice> prices;
-    int priceIndex;
     LocalDate date;
     long securityId;
 
@@ -240,23 +236,16 @@ public class DepotPerformanceServiceImpl implements DepotPerformanceService {
         securityId = position.getKey();
 
         if (!pricesBySecurity.containsKey(securityId)) {
-          List<HistoricalSecurityPrice> historicalPrices;
+          Map<LocalDate, BigDecimal> dailyPrices;
           try {
-            historicalPrices = historicalSecurityPriceService.getPricesInEffectFrom(securityId, date, currency);
+            dailyPrices = historicalSecurityPriceService.getDailyPrices(securityId, date, currency).prices();
           } catch (RuntimeException e) {
-            historicalPrices = List.of();
+            dailyPrices = Map.of();
           }
-          pricesBySecurity.put(securityId, historicalPrices);
+          pricesBySecurity.put(securityId, dailyPrices);
         }
 
-        // advance to the latest price on or before 'date', continuing where the previous day left off
-        prices = pricesBySecurity.get(securityId);
-        priceIndex = priceIndices.getOrDefault(securityId, -1);
-        while (priceIndex + 1 < prices.size() && !prices.get(priceIndex + 1).getDate().isAfter(date)) {
-          priceIndex++;
-        }
-        priceIndices.put(securityId, priceIndex);
-        sharePrice = priceIndex >= 0 ? prices.get(priceIndex).getPrice() : ZERO;
+        sharePrice = pricesBySecurity.get(securityId).getOrDefault(date, ZERO);
 
         positionSize = sharePrice.multiply(position.getValue(), mathContext);
         current.setAbsoluteValue(current.getAbsoluteValue().add(positionSize, mathContext));
