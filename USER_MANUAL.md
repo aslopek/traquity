@@ -1235,6 +1235,13 @@ Dividends, Taxes and Fees add up to Net cash flow, which together with Current v
 basis carries an info tooltip breaking it into buys, taxes and fees. With **Hide Absolute Values** on, every figure is hidden except the
 relative total.
 
+**XIRR** is the annualized money-weighted return of the same history. Every buy counts as money you put in, every sell and dividend as money
+paid out to you, each at its net value. What you still hold counts as paid out at its current value today. Once everything is sold, the XIRR
+ends with the last transaction. A dividend raises the XIRR, while a tax or a fee lowers it. Where no rate can be determined, for example
+when everything was bought and sold on the same day, it shows `–`.
+
+A security you still hold that has no price counts as worth nothing in Current value, and so in Total return and XIRR.
+
 ![Performance breakdown of a position](doc-assets/depot-position-details-performance-breakdown.png)
 
 The same breakdown exists for more than a single position: clicking a group's label in the list or its arc in the allocation chart opens it
@@ -1269,7 +1276,8 @@ different angles. Their figures mostly differ, which is not a malfunction of the
   paid for them?". They cover the shares still held and their buy-in. They ignore shares already sold and reinvesting cash.
 - **A Performance Breakdown** — of a position, of a group, or of the whole depot selection — answers "what did this cost me, and what came
   back out of it?". It covers every buy, sell, dividend, tax and fee ever booked for those securities, plus the current value of what is
-  still held. It ignores reinvested cash and how long your money was invested.
+  still held. It ignores reinvested cash. Its total return also ignores how long your money was invested, while its XIRR takes that into
+  account.
 - **The Performance tab** answers "how did the depot's total value develop over the period I selected?". It covers stocks and cash
   together, counts money deposited during the period as growth, and expresses return as an annual rate via XIRR. Most importantly, it
   is aware of reinvesting cash: When you sell shares or receive dividends or tax refunds, that money goes into your cash position. The next
@@ -1289,8 +1297,11 @@ What follows from that:
   breakdown's **Total** measures against what you put in, so a deposit alone does not move it.
 - The breakdown's percentage divides by everything ever paid in for that selection — buys plus the taxes and fees of every transaction,
   taxes on sales and dividends included. The list's percentage divides by the buy-in of the shares you still hold.
-- Total return in the breakdown is not comparable to XIRR either: 40% total over eight years is not 40% a year. XIRR annualizes and weighs
-  every contribution by how long it was invested.
+- Total return in the breakdown is not comparable to any XIRR either: 40% total over eight years is not 40% a year. XIRR annualizes and
+  weighs every contribution by how long it was invested.
+- The breakdown's XIRR and the Performance tab's XIRR differ as well. The breakdown pays every sale and dividend out to you and counts every
+  buy as fresh money. The Performance tab keeps that money as cash in the depot and spends it on the next buy. Sell one position and buy
+  another from the proceeds: the depot's breakdown counts both in full, the Performance tab only the part of the buy the cash did not cover.
 
 ## Dev mode and direct database access
 
