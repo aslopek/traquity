@@ -35,13 +35,14 @@ describe('loadTrustedRoot', () => {
     expect(loaded).toBe(trustedRoot);
   });
 
-  it('loads from GitHub\'s TUF repository with the given root and cache, never re-seeding the cache', async () => {
+  it('loads from GitHub\'s TUF repository with the given root and cache, re-seeding the cache from the given root', async () => {
     await loadTrustedRoot({getTrustedRoot, rootPath, cachePath});
 
     expect(getTrustedRoot.mock.calls).toEqual([[{
       mirrorURL: 'https://tuf-repo.github.com',
       rootPath: '/app/electron/update/github-tuf-root.json',
-      cachePath: '/home/user/traquity/tuf'
+      cachePath: '/home/user/traquity/tuf',
+      forceInit: true
     }]]);
   });
 
