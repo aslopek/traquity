@@ -27,13 +27,10 @@ import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.stream.Collectors;
-import java.util.stream.Stream;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.math3.analysis.solvers.BrentSolver;
@@ -92,7 +89,7 @@ public class DepotPerformanceServiceImpl implements DepotPerformanceService {
       transactionIndex = calculateDay(result.get(i - 1), result.get(i), transactions, transactionIndex);
     }
 
-    calculatePerformances(result, currency, transactions);
+    calculatePerformances(result, currency);
     removeDuplicateLastDay(result);
     return result;
   }
@@ -220,17 +217,10 @@ public class DepotPerformanceServiceImpl implements DepotPerformanceService {
     return index;
   }
 
-  private void calculatePerformances(List<DepotValue> depotValues, String currency, List<Transaction> transactions) {
+  private void calculatePerformances(List<DepotValue> depotValues, String currency) {
     if (depotValues.isEmpty()) {
       return;
     }
-
-    // every BUY/SELL is itself a known price point (grossValue / count on that date) - used to fill gaps in and extend
-    // beyond the historical price feed, and to let a fresher trade take precedence over a stale historical quote
-    Map<Long, List<HistoricalSecurityPrice>> transactionPricesBySecurity = transactions.stream()
-        .filter(transaction -> transaction.getTransactionType() == BUY || transaction.getTransactionType() == SELL)
-        .filter(transaction -> transaction.getCountForArithmeticOperations().compareTo(ZERO) != 0)
-        .collect(Collectors.groupingBy(Transaction::getSecurityId, Collectors.mapping(this::toPricePoint, Collectors.toList())));
 
     Map<Long, List<HistoricalSecurityPrice>> pricesBySecurity = new HashMap<>();
     Map<Long, Integer> priceIndices = new HashMap<>();
@@ -252,19 +242,11 @@ public class DepotPerformanceServiceImpl implements DepotPerformanceService {
         if (!pricesBySecurity.containsKey(securityId)) {
           List<HistoricalSecurityPrice> historicalPrices;
           try {
-            historicalPrices = historicalSecurityPriceService.getPrices(securityId, date, currency);
+            historicalPrices = historicalSecurityPriceService.getPricesInEffectFrom(securityId, date, currency);
           } catch (RuntimeException e) {
             historicalPrices = List.of();
           }
-
-          // transaction prices only fill gaps - a date with a real historical quote is never replaced by one
-          Set<LocalDate> historicalDates = historicalPrices.stream().map(HistoricalSecurityPrice::getDate).collect(Collectors.toSet());
-          List<HistoricalSecurityPrice> merged = Stream.concat(historicalPrices.stream(),
-                  transactionPricesBySecurity.getOrDefault(securityId, List.of()).stream()
-                      .filter(pricePoint -> !historicalDates.contains(pricePoint.getDate())))
-              .sorted(Comparator.comparing(HistoricalSecurityPrice::getDate))
-              .toList();
-          pricesBySecurity.put(securityId, merged);
+          pricesBySecurity.put(securityId, historicalPrices);
         }
 
         // advance to the latest price on or before 'date', continuing where the previous day left off
@@ -287,17 +269,6 @@ public class DepotPerformanceServiceImpl implements DepotPerformanceService {
         current.setPerformanceRelative(ratioOf(current.getPerformanceAbsolute(), current.getInvestedCapital(), mathContext));
       }
     }
-  }
-
-  private HistoricalSecurityPrice toPricePoint(Transaction transaction) {
-    if (transaction.getTransactionType() != BUY && transaction.getTransactionType() != SELL) {
-      throw new IllegalArgumentException("Cannot infer security price from transaction type " + transaction.getTransactionType());
-    }
-    HistoricalSecurityPrice pricePoint = new HistoricalSecurityPrice();
-    pricePoint.setSecurityId(transaction.getSecurityId());
-    pricePoint.setDate(transaction.getDate());
-    pricePoint.setPrice(transaction.getGrossValue().divide(transaction.getCountForArithmeticOperations(), mathContext));
-    return pricePoint;
   }
 
   private void removeDuplicateLastDay(List<DepotValue> depotValues) {

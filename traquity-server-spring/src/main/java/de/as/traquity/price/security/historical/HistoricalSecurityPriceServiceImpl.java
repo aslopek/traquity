@@ -94,6 +94,25 @@ class HistoricalSecurityPriceServiceImpl implements HistoricalSecurityPriceServi
     return convert(findPrices(securityId, startDate), currency);
   }
 
+  @Override
+  @Transactional(readOnly = true)
+  public List<HistoricalSecurityPrice> getPricesInEffectFrom(long securityId, LocalDate date, String currency) {
+    List<HistoricalSecurityPrice> pricesFromDate = getPrices(securityId, date, currency);
+    if (!pricesFromDate.isEmpty() && pricesFromDate.getFirst().getDate().equals(date)) {
+      return pricesFromDate;
+    }
+
+    List<HistoricalSecurityPrice> prices = new ArrayList<>(pricesFromDate.size() + 1);
+    try (Stream<HistoricalSecurityPriceEntity> earlierPrices =
+        priceRepository.streamAllBySecurityIdAndDateLessThanOrderByDateDesc(securityId, date)) {
+      prices.add(findFirstConvertible(earlierPrices, currency));
+    } catch (NotFoundException e) {
+      // no earlier price can be converted
+    }
+    prices.addAll(pricesFromDate);
+    return prices;
+  }
+
   /** Returns the prices from {@code startDate} on as stored, ordered by date, each in its own currency. */
   private List<HistoricalSecurityPrice> findPrices(long securityId, LocalDate startDate) {
     LocalDate date = startDate != null ? startDate : EPOCH;

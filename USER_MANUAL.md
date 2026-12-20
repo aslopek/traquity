@@ -1240,7 +1240,14 @@ paid out to you, each at its net value. What you still hold counts as paid out a
 ends with the last transaction. A dividend raises the XIRR, while a tax or a fee lowers it. Where no rate can be determined, for example
 when everything was bought and sold on the same day, it shows `–`.
 
-A security you still hold that has no price counts as worth nothing in Current value, and so in Total return and XIRR.
+**TTWROR** (True Time-Weighted Rate of Return) leaves out how much money was invested. It chains the returns of the stretches between your
+transactions, so it tells how well the securities did, dividends, taxes and fees included. Use it to compare against a benchmark or another
+selection. Money you put in counts at the start of its day and meets what you already held at its value of the day before. Money paid out
+to you counts at the end of its day, a tax refund included. A tax or dividend booked after everything was sold counts for the holding before
+it. Its yearly rate covers the same period as the XIRR, days on which nothing was held counting at a return of 0. Where a holding grew out
+of nothing, for example free shares while nothing else of the selection was held, both show `–`.
+
+A security you still hold that has no price counts as worth nothing in Current value, and so in Total return, XIRR and TTWROR.
 
 ![Performance breakdown of a position](doc-assets/depot-position-details-performance-breakdown.png)
 
@@ -1302,6 +1309,8 @@ What follows from that:
 - The breakdown's XIRR and the Performance tab's XIRR differ as well. The breakdown pays every sale and dividend out to you and counts every
   buy as fresh money. The Performance tab keeps that money as cash in the depot and spends it on the next buy. Sell one position and buy
   another from the proceeds: the depot's breakdown counts both in full, the Performance tab only the part of the buy the cash did not cover.
+- The breakdown's XIRR and TTWROR differ too. XIRR weighs every stretch of time by how much of your money was in it, TTWROR weighs them all
+  the same. XIRR above TTWROR means more of your money was in while the securities did well.
 
 ## Dev mode and direct database access
 

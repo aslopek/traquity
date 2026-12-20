@@ -26,6 +26,18 @@ public interface HistoricalSecurityPriceService {
    */
   List<HistoricalSecurityPrice> getPrices(long securityId, LocalDate startDate, String currency);
 
+  /**
+   * Returns the prices of a security in effect from {@code date} on: the latest price on or before {@code date}, followed by every later
+   * one. A price that cannot be converted to {@code currency} is left out.
+   *
+   * @param securityId the security whose prices to return
+   * @param date       the first date to cover
+   * @param currency   the currency to return the prices in
+   * @return the prices ordered by date, all in {@code currency}; the first one is dated after {@code date} if no price on or before it can
+   *     be converted
+   */
+  List<HistoricalSecurityPrice> getPricesInEffectFrom(long securityId, LocalDate date, String currency);
+
   HistoricalSecurityPrice getLatestPrice(long securityId, String currency) throws NotFoundException;
 
   /**

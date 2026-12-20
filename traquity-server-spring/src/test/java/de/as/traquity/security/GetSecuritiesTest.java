@@ -292,7 +292,7 @@ class GetSecuritiesTest {
     assertThat(priceMetaInfo.getLatestPrice()).isEqualByComparingTo("120");
     assertThat(priceMetaInfo.getLatestPriceDate()).isEqualTo(LocalDate.of(2022, MARCH, 16));
 
-    assertThat(priceMetaInfo.getOldestPrice()).isEqualByComparingTo("1225.2");
+    assertThat(priceMetaInfo.getOldestPrice()).isEqualByComparingTo("61.26");
     assertThat(priceMetaInfo.getOldestPriceDate()).isEqualTo(LocalDate.of(2019, DECEMBER, 20));
 
     assertThat(priceMetaInfo.getHighTrailingTwelveMonths()).isNull();

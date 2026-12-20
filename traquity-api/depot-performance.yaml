@@ -329,14 +329,14 @@ components:
         trueTimeWeightedRateOfReturn:
           description: >
             True Time-Weighted Rate of Return (TTWROR) from firstTransactionDate to valuationDate, as a ratio (e.g. 0.1 meaning 10%). Absent
-            if the selection has no transactions.
+            if the selection has no transactions, or if no rate can be determined.
           type: number
           nullable: false
           example: 0.1
         trueTimeWeightedRateOfReturnAnnualized:
           description: >
             trueTimeWeightedRateOfReturn as a yearly rate, as a ratio (e.g. 0.1 meaning 10%). Absent if trueTimeWeightedRateOfReturn is
-            absent or below -1, or if valuationDate equals firstTransactionDate.
+            absent or below -1, if valuationDate equals firstTransactionDate, or if the yearly rate is too large to represent.
           type: number
           nullable: false
           example: 0.1
