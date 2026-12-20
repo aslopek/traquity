@@ -10,8 +10,10 @@ import static integration.SecurityIds.GOOGL;
 import static integration.SecurityIds.QCOM;
 import static integration.SecurityIds.TMO;
 import static java.math.BigDecimal.ZERO;
+import static java.time.Month.DECEMBER;
 import static java.time.Month.FEBRUARY;
 import static java.time.Month.JANUARY;
+import static java.time.Month.JULY;
 import static java.time.Month.JUNE;
 import static java.time.Month.MARCH;
 import static java.time.Month.OCTOBER;
@@ -80,6 +82,26 @@ class GetPositionPerformanceTest {
 
     assertThat(body.getFirstTransactionDate()).isEqualTo(LocalDate.of(2021, FEBRUARY, 15)); // transaction 401
     assertThat(body.getValuationDate()).isEqualTo(TODAY); // shares still held
+
+    // chains every transaction date's growth factor and the current size absolute on today; the refund of transaction 407 is paid out
+    // at the end of its date, the tax of transaction 406 put in at its start
+    assertThat(body.getTrueTimeWeightedRateOfReturn()).isCloseTo(new BigDecimal("0.1156486"), ACCURACY_ONE_MILLIONTH);
+    // spread over the 1417 days from transaction 401 to today
+    assertThat(body.getTrueTimeWeightedRateOfReturnAnnualized()).isCloseTo(new BigDecimal("0.0286102"), ACCURACY_ONE_MILLIONTH);
+  }
+
+  @Test
+  @SqlMergeMode(MERGE)
+  @Sql(statements = """
+      INSERT INTO TRANSACTION(ID, DATE, TIME, DEPOT_ID, SECURITY_ID, TRANSACTION_TYPE, SECURITY_COUNT_ORIGINAL, SECURITY_COUNT_SPLIT_ADJUSTED, GROSS_VALUE, TAX, FEE, CREATED_AT, UPDATED_AT, VERSION)
+      VALUES (2001, '2023-03-13', null, (SELECT ID FROM DEPOT WHERE NAME = 'Position Performance'), (SELECT ID FROM SECURITY WHERE NAME = 'Alphabet A'), 'BUY', '1', null, '0', null, null, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 0);
+      """)
+  void getPositionPerformance_positionPerformanceDepot_googl_freeShareWhileHolding_countsAsGain() throws Exception {
+    PositionPerformanceDto body = getPositionPerformance(POSITION_PERFORMANCE_DEPOT, GOOGL);
+
+    // the free share is worth 116.98 at the end of its date, against nothing put in; the 35 shares held keep the date's divisor above 0
+    assertThat(body.getTrueTimeWeightedRateOfReturn()).isCloseTo(new BigDecimal("0.1474558"), ACCURACY_ONE_MILLIONTH);
+    assertThat(body.getTrueTimeWeightedRateOfReturnAnnualized()).isCloseTo(new BigDecimal("0.0360905"), ACCURACY_ONE_MILLIONTH);
   }
 
   @Test
@@ -101,6 +123,10 @@ class GetPositionPerformanceTest {
     assertThat(body.getExtendedInternalRateOfReturn()).isNull(); // a zero flow and a positive current size have no root
     assertThat(body.getFirstTransactionDate()).isEqualTo(LocalDate.of(2020, MARCH, 13)); // transaction 301
     assertThat(body.getValuationDate()).isEqualTo(TODAY); // shares still held
+
+    // free shares only: their value grows from nothing to 40 x 51.47 on transaction 301's date
+    assertThat(body.getTrueTimeWeightedRateOfReturn()).isNull();
+    assertThat(body.getTrueTimeWeightedRateOfReturnAnnualized()).isNull();
   }
 
   @Test
@@ -116,6 +142,10 @@ class GetPositionPerformanceTest {
     assertThat(body.getExtendedInternalRateOfReturn()).isNull(); // a zero flow and a zero current size are solved by every rate
     assertThat(body.getFirstTransactionDate()).isEqualTo(LocalDate.of(2020, MARCH, 13)); // transaction 301
     assertThat(body.getValuationDate()).isEqualTo(TODAY); // shares still held
+
+    // nothing put in, paid out or worth anything at any time
+    assertThat(body.getTrueTimeWeightedRateOfReturn()).isEqualByComparingTo(ZERO);
+    assertThat(body.getTrueTimeWeightedRateOfReturnAnnualized()).isEqualByComparingTo(ZERO);
   }
 
   @Test
@@ -143,6 +173,10 @@ class GetPositionPerformanceTest {
     assertThat(body.getExtendedInternalRateOfReturn()).isCloseTo(new BigDecimal("0.1163106"), ACCURACY_ONE_MILLIONTH);
     assertThat(body.getFirstTransactionDate()).isEqualTo(LocalDate.of(2021, FEBRUARY, 15)); // transaction 401
     assertThat(body.getValuationDate()).isEqualTo(TODAY); // shares still held
+
+    // the BUY 408 meets the GOOGL shares held at their price of the day before, 126.68 from 2023-09-20, not at 120 on the date of TAX 407
+    assertThat(body.getTrueTimeWeightedRateOfReturn()).isCloseTo(new BigDecimal("0.2753958"), ACCURACY_ONE_MILLIONTH);
+    assertThat(body.getTrueTimeWeightedRateOfReturnAnnualized()).isCloseTo(new BigDecimal("0.0647101"), ACCURACY_ONE_MILLIONTH);
   }
 
   @Test
@@ -162,6 +196,8 @@ class GetPositionPerformanceTest {
     assertThat(body.getPerformanceRelative()).isEqualByComparingTo(ZERO);
 
     assertThat(body.getExtendedInternalRateOfReturn()).isNull();
+    assertThat(body.getTrueTimeWeightedRateOfReturn()).isNull();
+    assertThat(body.getTrueTimeWeightedRateOfReturnAnnualized()).isNull();
     assertThat(body.getFirstTransactionDate()).isNull();
     assertThat(body.getValuationDate()).isNull();
   }
@@ -173,6 +209,8 @@ class GetPositionPerformanceTest {
     PositionPerformanceDto body = getPositionPerformance(POSITION_PERFORMANCE_DEPOT, QCOM);
 
     assertThat(body.getExtendedInternalRateOfReturn()).isNull();
+    assertThat(body.getTrueTimeWeightedRateOfReturn()).isEqualByComparingTo(ZERO); // 10 x 125.0 / 1250.0 - 1
+    assertThat(body.getTrueTimeWeightedRateOfReturnAnnualized()).isNull(); // a window of a single day
     assertThat(body.getFirstTransactionDate()).isEqualTo(LocalDate.of(2023, OCTOBER, 23));
     assertThat(body.getValuationDate()).isEqualTo(LocalDate.of(2023, OCTOBER, 23));
   }
@@ -198,6 +236,8 @@ class GetPositionPerformanceTest {
     assertThat(body.getPerformanceRelative()).isEqualByComparingTo(BigDecimal.valueOf(-1.0)); // performance absolute / cost basis
 
     assertThat(body.getExtendedInternalRateOfReturn()).isNull(); // a single outflow and nothing back have no root
+    assertThat(body.getTrueTimeWeightedRateOfReturn()).isEqualByComparingTo("-1"); // 1250.0 put in, worth nothing at the end of its date
+    assertThat(body.getTrueTimeWeightedRateOfReturnAnnualized()).isEqualByComparingTo("-1");
     assertThat(body.getFirstTransactionDate()).isEqualTo(LocalDate.of(2023, OCTOBER, 23)); // transaction 409
     assertThat(body.getValuationDate()).isEqualTo(TODAY); // shares still held
   }
@@ -223,6 +263,9 @@ class GetPositionPerformanceTest {
     assertThat(body.getPerformanceAbsolute()).isEqualByComparingTo(BigDecimal.valueOf(524.32)); // net cash flow + current size absolute
     assertThat(body.getPerformanceRelative()).isEqualByComparingTo(BigDecimal.valueOf(0.0419456)); // performance absolute / cost basis
     assertThat(body.getExtendedInternalRateOfReturn()).isCloseTo(new BigDecimal("0.0373664"), ACCURACY_ONE_MILLIONTH);
+    // the BUY 409 loses its 1250.0 on its date
+    assertThat(body.getTrueTimeWeightedRateOfReturn()).isCloseTo(new BigDecimal("-0.0364761"), ACCURACY_ONE_MILLIONTH);
+    assertThat(body.getTrueTimeWeightedRateOfReturnAnnualized()).isCloseTo(new BigDecimal("-0.0095322"), ACCURACY_ONE_MILLIONTH);
   }
 
   @Test
@@ -244,6 +287,130 @@ class GetPositionPerformanceTest {
     assertThat(body.getExtendedInternalRateOfReturn()).isCloseTo(new BigDecimal("0.8463410"), ACCURACY_ONE_MILLIONTH);
     assertThat(body.getFirstTransactionDate()).isEqualTo(LocalDate.of(2024, JANUARY, 15)); // transaction 412
     assertThat(body.getValuationDate()).isEqualTo(LocalDate.of(2024, JUNE, 18)); // the final SELL 417
+
+    // 2500/2525 * 7000/(2500 + 3525) * 7040/7000 * 7030/7000 * (1850 + 5420)/7000 * 1810/1850 - 1
+    assertThat(body.getTrueTimeWeightedRateOfReturn()).isCloseTo(new BigDecimal("0.1805781"), ACCURACY_ONE_MILLIONTH);
+    // spread over the 155 days from transaction 412 to 417
+    assertThat(body.getTrueTimeWeightedRateOfReturnAnnualized()).isCloseTo(new BigDecimal("0.4787262"), ACCURACY_ONE_MILLIONTH);
+  }
+
+  @Test
+  void getPositionPerformance_thermoFisher_completeSellIsWayInThePast_sameRates() throws Exception {
+    setToday(LocalDate.of(2030, DECEMBER, 31));
+
+    PositionPerformanceDto body = getPositionPerformance(POSITION_PERFORMANCE_DEPOT, TMO);
+
+    assertThat(body.getValuationDate()).isEqualTo(LocalDate.of(2024, JUNE, 18)); // the final SELL 417
+    assertThat(body.getTrueTimeWeightedRateOfReturn()).isCloseTo(new BigDecimal("0.1805781"), ACCURACY_ONE_MILLIONTH);
+    assertThat(body.getTrueTimeWeightedRateOfReturnAnnualized()).isCloseTo(new BigDecimal("0.4787262"), ACCURACY_ONE_MILLIONTH);
+  }
+
+  @Test
+  @SqlMergeMode(MERGE)
+  @Sql(statements = """
+      INSERT INTO HISTORICAL_SECURITY_PRICE (SECURITY_ID, DATA_SOURCE_ID, PRICE, CURRENCY, DATE, CREATED_AT, UPDATED_AT)
+      VALUES ((SELECT ID FROM SECURITY WHERE NAME = 'Thermo Fisher'), 101, 340, 'EUR', '2024-02-15', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP);
+      """)
+  void getPositionPerformance_thermoFisher_priceTheDayBeforeABuy_buyMeetsThatPrice() throws Exception {
+    PositionPerformanceDto body = getPositionPerformance(POSITION_PERFORMANCE_DEPOT, TMO);
+
+    // the 10 shares held grow from 2500 to 3400 before the BUY 413 puts in 3525: 2500/2525 * 3400/2500 * 7000/(3400 + 3525) * ...
+    assertThat(body.getTrueTimeWeightedRateOfReturn()).isCloseTo(new BigDecimal("0.3969180"), ACCURACY_ONE_MILLIONTH);
+    assertThat(body.getTrueTimeWeightedRateOfReturnAnnualized()).isCloseTo(new BigDecimal("1.1983065"), ACCURACY_ONE_MILLIONTH);
+  }
+
+  @Test
+  @SqlMergeMode(MERGE)
+  @Sql(statements = """
+      DELETE FROM HISTORICAL_SECURITY_PRICE
+      WHERE SECURITY_ID = (SELECT ID FROM SECURITY WHERE NAME = 'Thermo Fisher') AND DATE = '2024-01-15';
+      INSERT INTO HISTORICAL_SECURITY_PRICE (SECURITY_ID, DATA_SOURCE_ID, PRICE, CURRENCY, DATE, CREATED_AT, UPDATED_AT)
+      VALUES ((SELECT ID FROM SECURITY WHERE NAME = 'Thermo Fisher'), 101, 240, 'EUR', '2024-01-12', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP);
+      """)
+  void getPositionPerformance_thermoFisher_priceOnlyBeforeFirstBuy_firstBuyMeetsThatPrice() throws Exception {
+    PositionPerformanceDto body = getPositionPerformance(POSITION_PERFORMANCE_DEPOT, TMO);
+
+    // the 10 shares of BUY 412 are worth 2400 at the end of its date and the day before BUY 413: 2400/2525 * 7000/(2400 + 3525) * ...
+    assertThat(body.getTrueTimeWeightedRateOfReturn()).isCloseTo(new BigDecimal("0.1524834"), ACCURACY_ONE_MILLIONTH);
+    assertThat(body.getTrueTimeWeightedRateOfReturnAnnualized()).isCloseTo(new BigDecimal("0.3971374"), ACCURACY_ONE_MILLIONTH);
+  }
+
+  @Test
+  @SqlMergeMode(MERGE)
+  @Sql(statements = """
+      INSERT INTO TRANSACTION(ID, DATE, TIME, DEPOT_ID, SECURITY_ID, TRANSACTION_TYPE, SECURITY_COUNT_ORIGINAL, SECURITY_COUNT_SPLIT_ADJUSTED, GROSS_VALUE, TAX, FEE, CREATED_AT, UPDATED_AT, VERSION)
+      VALUES (2001, '2024-05-17', null, (SELECT ID FROM DEPOT WHERE NAME = 'Position Performance'), (SELECT ID FROM SECURITY WHERE NAME = 'Thermo Fisher'), 'DIVIDEND', '20', null, '10', '110', null, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 0);
+      """)
+  void getPositionPerformance_thermoFisher_dividendBelowItsTax_moneyPutIn() throws Exception {
+    PositionPerformanceDto body = getPositionPerformance(POSITION_PERFORMANCE_DEPOT, TMO);
+
+    // the DIVIDEND's -100 is put in at the start of its date, the SELL 416 paid out at its end: ... * (1850 + 5420)/(7000 + 100) * ...
+    assertThat(body.getTrueTimeWeightedRateOfReturn()).isCloseTo(new BigDecimal("0.1639503"), ACCURACY_ONE_MILLIONTH);
+    assertThat(body.getTrueTimeWeightedRateOfReturnAnnualized()).isCloseTo(new BigDecimal("0.4301161"), ACCURACY_ONE_MILLIONTH);
+  }
+
+  @Test
+  @SqlMergeMode(MERGE)
+  @Sql(statements = """
+      INSERT INTO TRANSACTION(ID, DATE, TIME, DEPOT_ID, SECURITY_ID, TRANSACTION_TYPE, SECURITY_COUNT_ORIGINAL, SECURITY_COUNT_SPLIT_ADJUSTED, GROSS_VALUE, TAX, FEE, CREATED_AT, UPDATED_AT, VERSION)
+      VALUES (2001, '2024-07-15', null, (SELECT ID FROM DEPOT WHERE NAME = 'Position Performance'), (SELECT ID FROM SECURITY WHERE NAME = 'Thermo Fisher'), 'TAX', '5', null, '50', null, null, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 0);
+      """)
+  void getPositionPerformance_thermoFisher_taxAfterFinalSale_countsForFinalSale() throws Exception {
+    PositionPerformanceDto body = getPositionPerformance(POSITION_PERFORMANCE_DEPOT, TMO);
+
+    assertThat(body.getValuationDate()).isEqualTo(LocalDate.of(2024, JULY, 15)); // the TAX
+    // ... * (1810 - 50)/1850 - 1, nothing held on the TAX's date
+    assertThat(body.getTrueTimeWeightedRateOfReturn()).isCloseTo(new BigDecimal("0.1479655"), ACCURACY_ONE_MILLIONTH);
+    // spread over the 182 days from transaction 412 to the TAX
+    assertThat(body.getTrueTimeWeightedRateOfReturnAnnualized()).isCloseTo(new BigDecimal("0.3190743"), ACCURACY_ONE_MILLIONTH);
+  }
+
+  @Test
+  @SqlMergeMode(MERGE)
+  @Sql(statements = """
+      INSERT INTO TRANSACTION(ID, DATE, TIME, DEPOT_ID, SECURITY_ID, TRANSACTION_TYPE, SECURITY_COUNT_ORIGINAL, SECURITY_COUNT_SPLIT_ADJUSTED, GROSS_VALUE, TAX, FEE, CREATED_AT, UPDATED_AT, VERSION)
+      VALUES (2001, '2024-07-15', null, (SELECT ID FROM DEPOT WHERE NAME = 'Position Performance'), (SELECT ID FROM SECURITY WHERE NAME = 'Thermo Fisher'), 'TAX', '5', null, '5000', null, null, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 0);
+      """)
+  void getPositionPerformance_thermoFisher_taxAfterFinalSaleBeyondProceeds_noYearlyRate() throws Exception {
+    PositionPerformanceDto body = getPositionPerformance(POSITION_PERFORMANCE_DEPOT, TMO);
+
+    // ... * (1810 - 5000)/1850 - 1
+    assertThat(body.getTrueTimeWeightedRateOfReturn()).isCloseTo(new BigDecimal("-3.0806874"), ACCURACY_ONE_MILLIONTH);
+    assertThat(body.getTrueTimeWeightedRateOfReturnAnnualized()).isNull();
+  }
+
+  @Test
+  @SqlMergeMode(MERGE)
+  @Sql(statements = """
+      INSERT INTO TRANSACTION(ID, DATE, TIME, DEPOT_ID, SECURITY_ID, TRANSACTION_TYPE, SECURITY_COUNT_ORIGINAL, SECURITY_COUNT_SPLIT_ADJUSTED, GROSS_VALUE, TAX, FEE, CREATED_AT, UPDATED_AT, VERSION)
+      VALUES (2001, '2024-06-17', null, (SELECT ID FROM DEPOT WHERE NAME = 'Position Performance'), (SELECT ID FROM SECURITY WHERE NAME = 'Qualcomm'), 'SELL', '10', null, '1000', null, null, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 0);
+      INSERT INTO HISTORICAL_SECURITY_PRICE (SECURITY_ID, DATA_SOURCE_ID, PRICE, CURRENCY, DATE, CREATED_AT, UPDATED_AT)
+      VALUES ((SELECT ID FROM SECURITY WHERE NAME = 'Qualcomm'), NULL, 100, 'EUR', '2024-06-17', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP);
+      """)
+  void getPositionPerformance_qualcomm_completelySoldAtLoss_negativeRates() throws Exception {
+    PositionPerformanceDto body = getPositionPerformance(POSITION_PERFORMANCE_DEPOT, QCOM);
+
+    assertThat(body.getValuationDate()).isEqualTo(LocalDate.of(2024, JUNE, 17)); // the SELL
+    // the 10 shares bought for 1250 are worth 10 x 125 until the SELL pays out 1000: 1250/1250 * 1000/1250 - 1
+    assertThat(body.getTrueTimeWeightedRateOfReturn()).isCloseTo(new BigDecimal("-0.2"), ACCURACY_ONE_MILLIONTH);
+    // spread over the 238 days from transaction 409 to the SELL
+    assertThat(body.getTrueTimeWeightedRateOfReturnAnnualized()).isCloseTo(new BigDecimal("-0.2899716"), ACCURACY_ONE_MILLIONTH);
+  }
+
+  @Test
+  @SqlMergeMode(MERGE)
+  @Sql(statements = """
+      INSERT INTO HISTORICAL_SECURITY_PRICE (SECURITY_ID, DATA_SOURCE_ID, PRICE, CURRENCY, DATE, CREATED_AT, UPDATED_AT)
+      VALUES ((SELECT ID FROM SECURITY WHERE NAME = 'Qualcomm'), 101, 100, 'EUR', '2024-06-17', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP);
+      """)
+  void getPositionPerformance_qualcomm_heldAtLoss_negativeRates() throws Exception {
+    PositionPerformanceDto body = getPositionPerformance(POSITION_PERFORMANCE_DEPOT, QCOM);
+
+    assertThat(body.getValuationDate()).isEqualTo(TODAY); // shares still held
+    // the 10 shares bought for 1250 are worth 10 x 100 today: 1250/1250 * 1000/1250 - 1
+    assertThat(body.getTrueTimeWeightedRateOfReturn()).isCloseTo(new BigDecimal("-0.2"), ACCURACY_ONE_MILLIONTH);
+    // spread over the 437 days from transaction 409 to today
+    assertThat(body.getTrueTimeWeightedRateOfReturnAnnualized()).isCloseTo(new BigDecimal("-0.1701465"), ACCURACY_ONE_MILLIONTH);
   }
 
   @Test

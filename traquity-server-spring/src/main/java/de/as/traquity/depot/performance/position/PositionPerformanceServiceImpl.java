@@ -8,6 +8,7 @@ import static de.as.traquity.depot.transaction.api.model.TransactionTypeDto.SPEC
 import static de.as.traquity.depot.transaction.api.model.TransactionTypeDto.TAX;
 import static java.math.BigDecimal.ZERO;
 
+import de.as.traquity.common.arithmetic.TtwrorFunction;
 import de.as.traquity.common.arithmetic.XirrFunction;
 import de.as.traquity.common.error.BadRequestException;
 import de.as.traquity.common.error.NotFoundException;
@@ -26,6 +27,7 @@ import java.util.ArrayList;
 import java.util.Deque;
 import java.util.HashMap;
 import java.util.LinkedList;
+import java.util.List;
 import java.util.Map;
 import java.util.NavigableMap;
 import java.util.Set;
@@ -68,12 +70,17 @@ class PositionPerformanceServiceImpl implements PositionPerformanceService {
     performance.setCurrency(currency);
 
     Map<LotKey, Deque<BigDecimal>> openLots = new HashMap<>();
-    NavigableMap<LocalDate, BigDecimal> cashFlows = new TreeMap<>();
+    NavigableMap<LocalDate, TransactionDay> transactionDays = new TreeMap<>();
+    Map<Long, LocalDate> firstHoldingDates = new HashMap<>();
 
     transactionService.forEachTransaction(depotIds, securityIds, ALL_TYPES, transaction -> {
       accumulate(performance, transaction);
-      updateOpenLots(openLots, transaction);
-      cashFlows.merge(transaction.getDate(), cashFlowOf(transaction), (a, b) -> a.add(b, mathContext));
+      BigDecimal shareChange = updateOpenLots(openLots, transaction);
+      transactionDays.computeIfAbsent(transaction.getDate(), date -> new TransactionDay())
+          .add(transaction, cashFlowOf(transaction), shareChange, mathContext);
+      if (shareChange.signum() != 0) {
+        firstHoldingDates.putIfAbsent(transaction.getSecurityId(), transaction.getDate());
+      }
     });
 
     Map<Long, BigDecimal> heldShares = new HashMap<>();
@@ -100,11 +107,21 @@ class PositionPerformanceServiceImpl implements PositionPerformanceService {
       performance.setPerformanceRelative(ratioOf(performance.getPerformanceAbsolute(), performance.getCostBasis(), mathContext));
     }
 
-    if (!cashFlows.isEmpty()) {
-      performance.setFirstTransactionDate(cashFlows.firstKey());
-      performance.setValuationDate(heldShares.isEmpty() ? cashFlows.lastKey() : LocalDate.now(clock));
+    if (!transactionDays.isEmpty()) {
+      LocalDate firstTransactionDate = transactionDays.firstKey();
+      LocalDate valuationDate = heldShares.isEmpty() ? transactionDays.lastKey() : LocalDate.now(clock);
+      performance.setFirstTransactionDate(firstTransactionDate);
+      performance.setValuationDate(valuationDate);
       performance.setExtendedInternalRateOfReturn(
-          extendedInternalRateOfReturn(cashFlows, performance.getCurrentSizeAbsolute(), performance.getValuationDate()));
+          extendedInternalRateOfReturn(transactionDays, performance.getCurrentSizeAbsolute(), valuationDate));
+
+      List<TtwrorFunction.Period> periods = ttwrorPeriods(transactionDays, pricesOf(firstHoldingDates, currency));
+      if (!heldShares.isEmpty()) {
+        periods.add(new TtwrorFunction.Period(periods.getLast().endValue(), ZERO, performance.getCurrentSizeAbsolute(), ZERO, true));
+      }
+      TtwrorFunction ttwrorFunction = new TtwrorFunction(periods, mathContext);
+      performance.setTrueTimeWeightedRateOfReturn(ttwrorFunction.value());
+      performance.setTrueTimeWeightedRateOfReturnAnnualized(ttwrorFunction.annualizedValue(firstTransactionDate, valuationDate));
     }
 
     return performance;
@@ -125,10 +142,18 @@ class PositionPerformanceServiceImpl implements PositionPerformanceService {
     performance.setFees(performance.getFees().subtract(fee, mathContext));
   }
 
-  private void updateOpenLots(Map<LotKey, Deque<BigDecimal>> openLots, Transaction transaction) {
+  /**
+   * Opens a lot for a BUY, or consumes the oldest lots of the transaction's depot and security for a SELL.
+   *
+   * @param openLots    the remaining shares of every open lot, oldest first, by depot and security
+   * @param transaction the transaction to apply
+   * @return the change in shares held: the shares bought, the negated shares a SELL consumed, which are never more than were held,
+   *     {@code 0} for any other transaction type
+   */
+  private BigDecimal updateOpenLots(Map<LotKey, Deque<BigDecimal>> openLots, Transaction transaction) {
     TransactionTypeDto type = transaction.getTransactionType();
     if (type != BUY && type != SELL) {
-      return;
+      return ZERO;
     }
 
     LotKey key = new LotKey(transaction.getDepotId(), transaction.getSecurityId());
@@ -138,18 +163,20 @@ class PositionPerformanceServiceImpl implements PositionPerformanceService {
       if (shares.compareTo(ZERO) != 0) {
         lots.addLast(shares);
       }
-      return;
+      return shares;
     }
 
-    while (shares.compareTo(ZERO) > 0 && !lots.isEmpty()) {
+    BigDecimal unsoldShares = shares;
+    while (unsoldShares.compareTo(ZERO) > 0 && !lots.isEmpty()) {
       BigDecimal remainingShares = lots.removeFirst();
-      if (remainingShares.compareTo(shares) <= 0) {
-        shares = shares.subtract(remainingShares, mathContext);
+      if (remainingShares.compareTo(unsoldShares) <= 0) {
+        unsoldShares = unsoldShares.subtract(remainingShares, mathContext);
       } else {
-        lots.addFirst(remainingShares.subtract(shares, mathContext));
-        shares = ZERO;
+        lots.addFirst(remainingShares.subtract(unsoldShares, mathContext));
+        unsoldShares = ZERO;
       }
     }
+    return unsoldShares.subtract(shares, mathContext);
   }
 
   private BigDecimal currentSizeAbsoluteOf(Map<Long, BigDecimal> heldShares, String currency) {
@@ -171,9 +198,10 @@ class PositionPerformanceServiceImpl implements PositionPerformanceService {
     return INFLOW_TYPES.contains(transaction.getTransactionType()) ? netValue : netValue.negate();
   }
 
-  private BigDecimal extendedInternalRateOfReturn(NavigableMap<LocalDate, BigDecimal> cashFlows, BigDecimal currentSize,
+  private BigDecimal extendedInternalRateOfReturn(NavigableMap<LocalDate, TransactionDay> transactionDays, BigDecimal currentSize,
                                                   LocalDate valuationDate) {
-    NavigableMap<LocalDate, BigDecimal> flows = new TreeMap<>(cashFlows);
+    NavigableMap<LocalDate, BigDecimal> flows = new TreeMap<>();
+    transactionDays.forEach((date, day) -> flows.put(date, day.moneyOut.subtract(day.moneyIn, mathContext)));
     flows.merge(valuationDate, currentSize, (a, b) -> a.add(b, mathContext));
     flows.values().removeIf(flow -> flow.signum() == 0);
     // with money moving on fewer than two dates, either no rate or every rate solves the equation
@@ -190,5 +218,98 @@ class PositionPerformanceServiceImpl implements PositionPerformanceService {
     }
   }
 
+  private Map<Long, NavigableMap<LocalDate, BigDecimal>> pricesOf(Map<Long, LocalDate> firstHoldingDates, String currency) {
+    Map<Long, NavigableMap<LocalDate, BigDecimal>> prices = new HashMap<>();
+
+    firstHoldingDates.forEach((securityId, firstHoldingDate) -> {
+      NavigableMap<LocalDate, BigDecimal> pricesByDate = new TreeMap<>();
+
+      for (HistoricalSecurityPrice price : historicalSecurityPriceService.getPricesInEffectFrom(securityId, firstHoldingDate, currency)) {
+        pricesByDate.put(price.getDate(), price.getPrice());
+
+      }
+
+      prices.put(securityId, pricesByDate);
+    });
+    return prices;
+  }
+
+  private List<TtwrorFunction.Period> ttwrorPeriods(NavigableMap<LocalDate, TransactionDay> transactionDays,
+                                                    Map<Long, NavigableMap<LocalDate, BigDecimal>> prices) {
+    List<TtwrorFunction.Period> periods = new ArrayList<>();
+    Map<Long, BigDecimal> heldShares = new HashMap<>();
+
+    for (Map.Entry<LocalDate, TransactionDay> entry : transactionDays.entrySet()) {
+      LocalDate date = entry.getKey();
+      TransactionDay day = entry.getValue();
+      boolean held = !heldShares.isEmpty();
+      BigDecimal startValue = marketValueOfShares(heldShares, prices, date.minusDays(1));
+
+      if (!periods.isEmpty()) {
+        periods.add(new TtwrorFunction.Period(periods.getLast().endValue(), ZERO, startValue, ZERO, held));
+      }
+
+      day.shareChanges.forEach((securityId, change) -> {
+        BigDecimal shares = heldShares.getOrDefault(securityId, ZERO).add(change, mathContext);
+
+        if (shares.signum() == 0) {
+          heldShares.remove(securityId);
+        } else {
+          heldShares.put(securityId, shares);
+        }
+      });
+
+      BigDecimal endValue = marketValueOfShares(heldShares, prices, date);
+      periods.add(new TtwrorFunction.Period(startValue, day.moneyIn, endValue, day.moneyOut, held || day.buy));
+    }
+    return periods;
+  }
+
+  private BigDecimal marketValueOfShares(Map<Long, BigDecimal> heldShares, Map<Long, NavigableMap<LocalDate, BigDecimal>> prices,
+                                         LocalDate date) {
+    BigDecimal value = ZERO;
+
+    for (Map.Entry<Long, BigDecimal> entry : heldShares.entrySet()) {
+      Map.Entry<LocalDate, BigDecimal> price = prices.get(entry.getKey()).floorEntry(date);
+      // shares without a price count do not contribute to the total value
+      if (price != null) {
+        value = value.add(entry.getValue().multiply(price.getValue(), mathContext), mathContext);
+      }
+    }
+
+    return value;
+  }
+
   private record LotKey(Long depotId, Long securityId) {}
+
+  /** The money moved and the shares changed on one transaction date. */
+  private static final class TransactionDay {
+
+    private final Map<Long, BigDecimal> shareChanges = new HashMap<>();
+    private BigDecimal moneyIn = ZERO;
+    private BigDecimal moneyOut = ZERO;
+    private boolean buy;
+
+    /**
+     * Adds a transaction of this date. Money paid to the investor counts as paid out, money paid by the investor as put in, whatever the
+     * transaction type.
+     *
+     * @param transaction the transaction to add
+     * @param cashFlow    the transaction's cash flow, positive for money paid to the investor
+     * @param shareChange the change in shares held the transaction causes
+     * @param mathContext the precision to add with
+     */
+    private void add(Transaction transaction, BigDecimal cashFlow, BigDecimal shareChange, MathContext mathContext) {
+      if (cashFlow.signum() > 0) {
+        moneyOut = moneyOut.add(cashFlow, mathContext);
+      } else {
+        moneyIn = moneyIn.subtract(cashFlow, mathContext);
+      }
+      if (shareChange.signum() != 0) {
+        shareChanges.merge(transaction.getSecurityId(), shareChange, (a, b) -> a.add(b, mathContext));
+      }
+
+      buy |= transaction.getTransactionType() == BUY;
+    }
+  }
 }

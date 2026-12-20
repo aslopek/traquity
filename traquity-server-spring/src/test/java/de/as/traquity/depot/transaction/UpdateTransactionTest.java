@@ -455,7 +455,7 @@ class UpdateTransactionTest {
     long priceCount = TestDataQuery.getHistoricalSecurityPriceCount();
     runPositiveTestCase(7, 101);
     assertNoPrice(GOOGL, LocalDate.of(2020, MARCH, 13));
-    assertPrice(GOOGL, "1029.4", "EUR"); // 926.46 / 0.9
+    assertPrice(GOOGL, "51.47", "EUR"); // 926.46 / (0.9 x 20), split on 2022-07-18
     assertThat(TestDataQuery.getHistoricalSecurityPriceCount()).isEqualTo(priceCount); // one removed, one added
   }
 
