@@ -319,3 +319,39 @@ components:
             infinite performance, or if costBasis is negative, meaning no meaningful ratio exists.
           type: number
           nullable: false
+        extendedInternalRateOfReturn:
+          description: >
+            Extended Internal Rate of Return (XIRR) from firstTransactionDate to valuationDate, as a ratio (e.g. 0.1 meaning 10%). Absent if
+            the selection has no transactions, or if no rate can be determined.
+          type: number
+          nullable: false
+          example: 0.1
+        trueTimeWeightedRateOfReturn:
+          description: >
+            True Time-Weighted Rate of Return (TTWROR) from firstTransactionDate to valuationDate, as a ratio (e.g. 0.1 meaning 10%). Absent
+            if the selection has no transactions.
+          type: number
+          nullable: false
+          example: 0.1
+        trueTimeWeightedRateOfReturnAnnualized:
+          description: >
+            trueTimeWeightedRateOfReturn as a yearly rate, as a ratio (e.g. 0.1 meaning 10%). Absent if trueTimeWeightedRateOfReturn is
+            absent or below -1, or if valuationDate equals firstTransactionDate.
+          type: number
+          nullable: false
+          example: 0.1
+        firstTransactionDate:
+          description: >
+            The date of the selection's first transaction, on which the rates of return start. Absent if the selection has no transactions.
+          type: string
+          format: date
+          nullable: false
+          example: 2023-12-22
+        valuationDate:
+          description: >
+            The date the rates of return end on: today while shares are held, the date of the last transaction once none are. Absent if the
+            selection has no transactions.
+          type: string
+          format: date
+          nullable: false
+          example: 2023-12-22
