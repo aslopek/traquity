@@ -175,7 +175,7 @@ class GetSecurityTest {
     assertThat(priceMetaInfo.getCurrency()).isEqualTo("EUR");
     assertThat(priceMetaInfo.getLatestPriceDate()).isEqualTo(LocalDate.of(2023, DECEMBER, 29));
     // the baseline price of 2019-12-20 is older than the 108.68 USD of 2023-12-04
-    assertThat(priceMetaInfo.getOldestPrice()).isEqualByComparingTo("1225.2");
+    assertThat(priceMetaInfo.getOldestPrice()).isEqualByComparingTo("61.26");
     assertThat(priceMetaInfo.getOldestPriceDate()).isEqualTo(LocalDate.of(2019, DECEMBER, 20));
   }
   @Test
@@ -287,7 +287,7 @@ class GetSecurityTest {
     assertThat(priceMetaInfo.getLatestPrice()).isEqualByComparingTo("116.98");
     assertThat(priceMetaInfo.getLatestPriceDate()).isEqualTo(LocalDate.of(2022, AUGUST, 19));
 
-    assertThat(priceMetaInfo.getOldestPrice()).isEqualByComparingTo("1225.2");
+    assertThat(priceMetaInfo.getOldestPrice()).isEqualByComparingTo("61.26");
     assertThat(priceMetaInfo.getOldestPriceDate()).isEqualTo(LocalDate.of(2019, DECEMBER, 20));
 
     assertThat(priceMetaInfo.getHighTrailingTwelveMonths()).isNull();
@@ -449,12 +449,12 @@ class GetSecurityTest {
 
     // no EUR/USD rate exists on or before the day of any remaining price (the earliest is of 2023-11-29), so only the prices stored in
     // EUR count. The latest stored price, 136.13 USD of 2022-03-18, is not in EUR, so the latest is 120 EUR of 2022-03-16
-    // (2400 EUR / 20 shares of the buy in transaction 402).
+    // (2400 EUR / 20 split-adjusted shares of the buy in transaction 402).
     assertThat(priceMetaInfo.getLatestPrice()).isEqualByComparingTo("120");
     assertThat(priceMetaInfo.getLatestPriceDate()).isEqualTo(LocalDate.of(2022, MARCH, 16));
 
-    // already stored in EUR: 1408.98 EUR / 1.15 shares of the buy in transaction 201
-    assertThat(priceMetaInfo.getOldestPrice()).isEqualByComparingTo("1225.2");
+    // already stored in EUR: 1408.98 EUR / 23 split-adjusted shares of the buy in transaction 201
+    assertThat(priceMetaInfo.getOldestPrice()).isEqualByComparingTo("61.26");
     assertThat(priceMetaInfo.getOldestPriceDate()).isEqualTo(LocalDate.of(2019, DECEMBER, 20));
 
     // the trailing twelve months start on 2023-01-01, but every price from 2022-08-01 on is deleted

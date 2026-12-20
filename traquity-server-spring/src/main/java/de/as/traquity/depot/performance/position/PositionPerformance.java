@@ -21,6 +21,8 @@ public class PositionPerformance {
   private BigDecimal performanceAbsolute = ZERO;
   private BigDecimal performanceRelative;
   private BigDecimal extendedInternalRateOfReturn;
+  private BigDecimal trueTimeWeightedRateOfReturn;
+  private BigDecimal trueTimeWeightedRateOfReturnAnnualized;
   private LocalDate firstTransactionDate;
   private LocalDate valuationDate;
 }

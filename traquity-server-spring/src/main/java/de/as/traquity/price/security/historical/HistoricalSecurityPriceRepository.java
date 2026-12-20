@@ -40,6 +40,8 @@ interface HistoricalSecurityPriceRepository extends JpaRepository<HistoricalSecu
 
   List<HistoricalSecurityPriceEntity> findAllBySecurityIdAndDateLessThanOrderByDateDesc(Long security, LocalDate date);
 
+  Stream<HistoricalSecurityPriceEntity> streamAllBySecurityIdAndDateLessThanOrderByDateDesc(Long securityId, LocalDate date);
+
   Optional<HistoricalSecurityPriceEntity> findFirstBySecurityIdOrderByDateAsc(Long securityId);
 
   Stream<HistoricalSecurityPriceEntity> findAllBySecurityIdOrderByDateAsc(Long securityId);

@@ -6,6 +6,7 @@ import static integration.DepotIds.EMPTY_DEPOT;
 import static integration.DepotIds.FIRST_DEPOT;
 import static integration.DepotIds.OTHER_DEPOT;
 import static integration.DepotIds.USD_DEPOT_1;
+import static integration.DepotIds.VALUE_ZERO_DEPOT;
 import static integration.DepotIds.WEEKEND_FIRST_TRANSACTION_DEPOT;
 import static integration.SecurityIds.AAPL;
 import static integration.SecurityIds.ASML;
@@ -223,13 +224,13 @@ class GetDepotPerformanceTest {
     DepotPerformanceDto responseBody = objectMapper.readValue(mvcResult.getResponse().getContentAsString(), DepotPerformanceDto.class);
     List<DepotValueDto> values = responseBody.getValues();
 
-    // first entry - the free buy of 40 Alphabet A shares sets their price to 0, so value and invested capital are both 0
+    // first entry - the free buy of 40 Alphabet A shares sets no price, so they are worth 40 * 51.47 from the BUY 101 of the same date
     DepotValueDto depotValueDto = values.getFirst();
     assertThat(depotValueDto.getDate()).isEqualTo(LocalDate.of(2020, MARCH, 13));
     assertThat(depotValueDto.getInvestedCapital()).isEqualByComparingTo(ZERO);
-    assertThat(depotValueDto.getAbsoluteValue()).isEqualByComparingTo(ZERO);
-    assertThat(depotValueDto.getPerformanceAbsolute()).isEqualByComparingTo(ZERO);
-    assertThat(depotValueDto.getPerformanceRelative()).isEqualByComparingTo(ZERO);
+    assertThat(depotValueDto.getAbsoluteValue()).isEqualByComparingTo("2058.8");
+    assertThat(depotValueDto.getPerformanceAbsolute()).isEqualByComparingTo("2058.8");
+    assertThat(depotValueDto.getPerformanceRelative()).isNull();
 
     // last entry - 40 * 126.76 against an invested capital of 0
     depotValueDto = values.getLast();
@@ -238,6 +239,22 @@ class GetDepotPerformanceTest {
     assertThat(depotValueDto.getAbsoluteValue()).isEqualByComparingTo("5070.4");
     assertThat(depotValueDto.getPerformanceAbsolute()).isEqualByComparingTo("5070.4");
     assertThat(depotValueDto.getPerformanceRelative()).isNull();
+  }
+
+  @Test
+  void getDepotPerformance_valueAndInvestedCapitalZero_performanceRelativeZero() throws Exception {
+    when(clock.instant()).thenReturn(Instant.parse("2024-01-03T12:00:00Z")); // the day after the free BUY 304
+
+    MvcResult mvcResult = getDepotPerformance(Set.of(VALUE_ZERO_DEPOT)).andExpect(status().isOk()).andReturn();
+    DepotPerformanceDto responseBody = objectMapper.readValue(mvcResult.getResponse().getContentAsString(), DepotPerformanceDto.class);
+
+    // the free share of Realty Income has no price at all, so value and invested capital are both 0
+    DepotValueDto depotValueDto = responseBody.getValues().getFirst();
+    assertThat(depotValueDto.getDate()).isEqualTo(LocalDate.of(2024, JANUARY, 2));
+    assertThat(depotValueDto.getInvestedCapital()).isEqualByComparingTo(ZERO);
+    assertThat(depotValueDto.getAbsoluteValue()).isEqualByComparingTo(ZERO);
+    assertThat(depotValueDto.getPerformanceAbsolute()).isEqualByComparingTo(ZERO);
+    assertThat(depotValueDto.getPerformanceRelative()).isEqualByComparingTo(ZERO);
   }
 
   @Test
