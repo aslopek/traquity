@@ -21,11 +21,11 @@ import java.math.BigDecimal;
 import java.math.MathContext;
 import java.time.Clock;
 import java.time.LocalDate;
-import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.NavigableMap;
 import java.util.Optional;
 import java.util.Set;
 import lombok.RequiredArgsConstructor;
@@ -232,27 +232,22 @@ class SecurityServiceImpl implements SecurityService {
       throw new NotFoundException();
     }
 
-    final long toleranceInDays = 7;
-    LocalDate firstDay = startDate.minusDays(toleranceInDays); // tolerance: accept prices a little older than the requested minDate
-    LocalDate lastDay = endDate == null ? LocalDate.now(clock) : endDate;
-    List<HistoricalSecurityPrice> prices = historicalSecurityPriceService.getPrices(securityId, firstDay);
+    LocalDate today = LocalDate.now(clock);
+    LocalDate lastDay = endDate == null ? today : endDate;
+    if (lastDay.isAfter(today)) {
+      throw new UnprocessableEntityException();
+    }
 
-    HistoricalSecurityPrice priceAtStart = findPriceClosestTo(prices, startDate);
-    HistoricalSecurityPrice priceAtEnd = findPriceClosestTo(prices, lastDay);
+    NavigableMap<LocalDate, BigDecimal> prices = historicalSecurityPriceService.getDailyPrices(securityId, startDate).prices();
+    BigDecimal priceAtStart = prices.get(startDate);
+    // the last day can be a Saturday or Sunday without a stored price, which has no entry: take the latest price on or before it
+    Map.Entry<LocalDate, BigDecimal> priceAtEnd = prices.floorEntry(lastDay);
 
     if (priceAtStart == null || priceAtEnd == null) {
       throw new UnprocessableEntityException();
     }
 
-    long priceAtStartDateDifference = Math.abs(ChronoUnit.DAYS.between(priceAtStart.getDate(), startDate));
-    long priceAtEndDateDifference = Math.abs(ChronoUnit.DAYS.between(priceAtEnd.getDate(), lastDay));
-    if (priceAtStartDateDifference > toleranceInDays
-        || priceAtEndDateDifference > toleranceInDays
-        || priceAtStart.getDate().isEqual(priceAtEnd.getDate())) {
-      throw new UnprocessableEntityException();
-    }
-
-    return cagr(priceAtStart.getPrice(), priceAtStart.getDate(), priceAtEnd.getPrice(), priceAtEnd.getDate(), mathContext);
+    return cagr(priceAtStart, startDate, priceAtEnd.getValue(), lastDay, mathContext);
   }
 
   private SecurityEntity persist(SecurityEntity security) throws ConflictException, InternalServerErrorException {
@@ -332,28 +327,5 @@ class SecurityServiceImpl implements SecurityService {
       priceMetaInfo.setHighTrailingTwelveMonths(priceValues.getLast());
     }
     return priceMetaInfo;
-  }
-
-  private HistoricalSecurityPrice findPriceClosestTo(List<HistoricalSecurityPrice> prices, LocalDate date) {
-    if (prices.isEmpty()) {
-      return null;
-    }
-
-    long currentDelta;
-    long previousDelta = Long.MAX_VALUE;
-    HistoricalSecurityPrice closestPrice = prices.getFirst();
-
-    for (HistoricalSecurityPrice price : prices) {
-      currentDelta = Math.abs(ChronoUnit.DAYS.between(date, price.getDate()));
-
-      if (currentDelta < previousDelta) {
-        closestPrice = price;
-        previousDelta = currentDelta;
-      } else if (currentDelta > previousDelta) {
-        break;
-      }
-    }
-
-    return closestPrice;
   }
 }

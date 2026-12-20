@@ -14,7 +14,7 @@ import org.springframework.stereotype.Controller;
 @RequiredArgsConstructor
 class HistoricalPriceController implements HistoricalSecurityPriceApiDelegate {
 
-  private final HistoricalSecurityPriceServiceImpl historicalSecurityPriceService;
+  private final HistoricalSecurityPriceService historicalSecurityPriceService;
   private final HistoricalSecurityPriceMapper historicalSecurityPriceMapper;
   private final SecurityService securityService;
 
@@ -25,13 +25,12 @@ class HistoricalPriceController implements HistoricalSecurityPriceApiDelegate {
     if (!securityService.securityExists(securityId)) {
       throw new NotFoundException();
     }
-    List<HistoricalSecurityPrice> prices;
-    if (currency == null) {
-      prices = historicalSecurityPriceService.getPrices(securityId, startDate);
-    } else {
-      prices = historicalSecurityPriceService.getPrices(securityId, startDate, currency);
-    }
-    List<HistoricalSecurityPriceDto> responseBody = prices.stream().map(historicalSecurityPriceMapper::toDto).toList();
+    DailySecurityPrices dailyPrices = currency == null
+        ? historicalSecurityPriceService.getDailyPrices(securityId, startDate)
+        : historicalSecurityPriceService.getDailyPrices(securityId, startDate, currency);
+    List<HistoricalSecurityPriceDto> responseBody = dailyPrices.prices().entrySet().stream()
+        .map(price -> historicalSecurityPriceMapper.toDto(securityId, price.getKey(), price.getValue(), dailyPrices.currency()))
+        .toList();
     return ResponseEntity.ok(responseBody);
   }
 }
