@@ -8,10 +8,7 @@ import org.mapstruct.Mapping;
 @Mapper(config = MapStructConfig.class)
 interface PositionPerformanceMapper {
 
-  @Mapping(target = "extendedInternalRateOfReturn", ignore = true)
   @Mapping(target = "trueTimeWeightedRateOfReturn", ignore = true)
   @Mapping(target = "trueTimeWeightedRateOfReturnAnnualized", ignore = true)
-  @Mapping(target = "firstTransactionDate", ignore = true)
-  @Mapping(target = "valuationDate", ignore = true)
   PositionPerformanceDto toDto(PositionPerformance positionPerformance);
 }

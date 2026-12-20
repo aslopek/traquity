@@ -3,6 +3,7 @@ package de.as.traquity.depot.performance.position;
 import static java.math.BigDecimal.ZERO;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import lombok.Data;
 
 @Data
@@ -19,4 +20,7 @@ public class PositionPerformance {
   private BigDecimal costBasis = ZERO;
   private BigDecimal performanceAbsolute = ZERO;
   private BigDecimal performanceRelative;
+  private BigDecimal extendedInternalRateOfReturn;
+  private LocalDate firstTransactionDate;
+  private LocalDate valuationDate;
 }
