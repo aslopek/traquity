@@ -52,7 +52,7 @@
         }
     </div>
 
-    <div class="performance-breakdown__row performance-breakdown__row--sum">
+    <div class="performance-breakdown__row performance-breakdown__row--divided">
         <span class="tq-section-label">Net cash flow</span>
         @if (hideAbsoluteValues()) {
             <app-obfuscated-value class="tq-numeric"></app-obfuscated-value>
@@ -70,7 +70,7 @@
         }
     </div>
 
-    <div class="performance-breakdown__row performance-breakdown__row--sum">
+    <div class="performance-breakdown__row performance-breakdown__row--divided">
         <span class="performance-breakdown__label--with-info tq-section-label">
             Total
             <mat-icon class="performance-breakdown__info"
@@ -89,12 +89,15 @@
     <div class="performance-breakdown__row">
         <span class="performance-breakdown__label--with-info tq-section-label">
             Cost basis
-            <mat-icon class="performance-breakdown__info"
-                      fontIcon="info"
-                      aria-hidden="false"
-                      [attr.aria-label]="performance | costBasisBreakdown"
-                      [matTooltip]="performance | costBasisBreakdown">
-            </mat-icon>
+            @if (!hideAbsoluteValues()) {
+                @let costBasisBreakdown = performance | costBasisBreakdown;
+                <mat-icon class="performance-breakdown__info"
+                          fontIcon="info"
+                          aria-hidden="false"
+                          [attr.aria-label]="costBasisBreakdown"
+                          [matTooltip]="costBasisBreakdown">
+                </mat-icon>
+            }
         </span>
         @if (hideAbsoluteValues()) {
             <app-obfuscated-value class="tq-numeric"></app-obfuscated-value>
@@ -102,10 +105,73 @@
             <span class="tq-numeric">{{ performance.costBasis | tqCurrency:performance.currency }}</span>
         }
     </div>
+
+    @if (showsRates()) {
+        @let ttwrorInfo = 'Time-weighted: how well the securities did while held. When and how much was bought or sold does not matter. Includes dividends, taxes and fees.';
+
+        <div class="performance-breakdown__row performance-breakdown__row--divided">
+            <span class="performance-breakdown__label--with-info tq-section-label">
+                TTWROR
+                <mat-icon class="performance-breakdown__info"
+                          fontIcon="info"
+                          aria-hidden="false"
+                          [attr.aria-label]="ttwrorInfo"
+                          [matTooltip]="ttwrorInfo">
+                </mat-icon>
+            </span>
+
+            <app-rate-of-return [rate]="performance.trueTimeWeightedRateOfReturn"></app-rate-of-return>
+        </div>
+
+        <div class="performance-breakdown__row">
+            <span class="performance-breakdown__label--with-info tq-section-label">
+                TTWROR (annualized)
+                <mat-icon class="performance-breakdown__info"
+                          fontIcon="info"
+                          aria-hidden="false"
+                          aria-label="Annualized TTWROR"
+                          matTooltip="Annualized TTWROR">
+                </mat-icon>
+            </span>
+
+            <app-rate-of-return [rate]="performance.trueTimeWeightedRateOfReturnAnnualized"
+                                [perAnnum]="true">
+            </app-rate-of-return>
+        </div>
+
+        @let xirrInfo = 'Capital-weighted: what the invested capital earned per year. When and how much was bought or sold matters. Includes dividends, taxes and fees.';
+
+        <div class="performance-breakdown__row">
+            <span class="performance-breakdown__label--with-info tq-section-label">
+                XIRR
+                <mat-icon class="performance-breakdown__info"
+                          fontIcon="info"
+                          aria-hidden="false"
+                          [attr.aria-label]="xirrInfo"
+                          [matTooltip]="xirrInfo">
+                </mat-icon>
+            </span>
+
+            <app-rate-of-return [rate]="performance.extendedInternalRateOfReturn"
+                                [perAnnum]="true">
+            </app-rate-of-return>
+        </div>
+
+        <div class="performance-breakdown__row">
+            <span class="tq-section-label">Period</span>
+            @if (performance.firstTransactionDate && performance.valuationDate) {
+                <span class="tq-numeric">
+                    {{ performance.firstTransactionDate | tqDate }} &ndash; {{ performance.valuationDate | tqDate }}
+                </span>
+            } @else {
+                <span class="tq-muted">&ndash;</span>
+            }
+        </div>
+    }
 } @else {
-    @for (isSum of skeletonRows; track $index) {
+    @for (divided of skeletonRows(); track $index) {
         <div class="performance-breakdown__row"
-             [class.performance-breakdown__row--sum]="isSum">
+             [class.performance-breakdown__row--divided]="divided">
             <span class="performance-breakdown__skeleton-bar performance-breakdown__skeleton-bar--label"></span>
             <span class="performance-breakdown__skeleton-bar performance-breakdown__skeleton-bar--value"></span>
         </div>

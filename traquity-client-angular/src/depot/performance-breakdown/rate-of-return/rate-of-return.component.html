@@ -1,0 +1,14 @@
+@let value = rate();
+
+@if (value === undefined) {
+    <span class="tq-muted"
+          matTooltip="This rate could not be determined.">
+        &ndash;
+    </span>
+} @else {
+    <span class="tq-pill"
+          [class.tq-pill--positive]="value >= 0"
+          [class.tq-pill--negative]="value < 0">
+        {{ value >= 0 ? '+' : '' }}{{ value | tqPercent:'1.2-2':perAnnum() }}
+    </span>
+}

@@ -10,6 +10,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - **Update installer.** TraQuity installs a downloaded update itself when it closes, or right away with **Restart Now to update**.
+- **Rates of return in the performance breakdown.** The *Performance Breakdown* of a position or a group shows its XIRR, TTWROR and
+  annualized TTWROR, together with the period they cover.
+
+### Fixed
+
+- With *Hide Absolute Values* on, the *Performance Breakdown* no longer shows the amounts of the cost basis in its info tooltip.
 
 ## [1.7.1] - 2026-12-14
 
