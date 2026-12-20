@@ -4,9 +4,13 @@ import static de.as.traquity.common.util.SecurityIdKeying.ISIN;
 import static de.as.traquity.price.security.historical.api.model.DateFormatDto.TIMESTAMP_MILLISECONDS;
 import static de.as.traquity.price.security.historical.api.model.DateFormatDto.TIMESTAMP_SECONDS;
 import static java.lang.Double.parseDouble;
+import static java.time.DayOfWeek.SATURDAY;
+import static java.time.DayOfWeek.SUNDAY;
 import static java.time.LocalDate.EPOCH;
 import static java.time.ZoneOffset.UTC;
 import static java.time.temporal.ChronoUnit.DAYS;
+import static java.util.Collections.emptyNavigableMap;
+import static java.util.Collections.unmodifiableNavigableMap;
 import static java.util.function.Function.identity;
 import static org.springframework.http.HttpMethod.GET;
 
@@ -42,8 +46,10 @@ import java.util.Iterator;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
+import java.util.NavigableMap;
 import java.util.Optional;
 import java.util.Set;
+import java.util.TreeMap;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
@@ -78,39 +84,63 @@ class HistoricalSecurityPriceServiceImpl implements HistoricalSecurityPriceServi
   private final BigDecimalParser bigDecimalParser = new BigDecimalParser();
 
   @Override
-  public List<HistoricalSecurityPrice> getPrices(long securityId, LocalDate startDate) {
-    List<HistoricalSecurityPrice> prices = findPrices(securityId, startDate);
-    if (prices.isEmpty()) {
-      return prices;
+  public DailySecurityPrices getDailyPrices(long securityId, LocalDate from) {
+    Optional<HistoricalSecurityPriceEntity> latestPrice = priceRepository.findFirstBySecurityIdOrderByDateDesc(securityId);
+    if (latestPrice.isEmpty()) {
+      return new DailySecurityPrices(null, emptyNavigableMap());
     }
-    String currency = priceRepository.findFirstBySecurityIdAndDataSourceIdIsNotNullOrderByDateDesc(securityId)
-        .map(HistoricalSecurityPriceEntity::getCurrency)
-        .orElse(prices.getLast().getCurrency());
-    return convert(prices, currency);
+    return getDailyPrices(securityId, from, latestPrice.get().getCurrency());
   }
 
   @Override
-  public List<HistoricalSecurityPrice> getPrices(long securityId, LocalDate startDate, String currency) {
-    return convert(findPrices(securityId, startDate), currency);
+  public DailySecurityPrices getDailyPrices(long securityId, LocalDate from, String currency) {
+    List<HistoricalSecurityPrice> storedPrices = findPrices(securityId, from);
+    NavigableMap<LocalDate, BigDecimal> prices = new TreeMap<>();
+
+    if (from != null || !storedPrices.isEmpty()) {
+      LocalDate firstDay = from != null ? from : storedPrices.getFirst().getDate();
+      HistoricalSecurityPrice earlierPrice = priceRepository.findFirstBySecurityIdAndDateLessThanOrderByDateDesc(securityId, firstDay)
+          .map(priceMapper::fromEntity)
+          .orElse(null);
+      convert(coverDays(firstDay, earlierPrice, storedPrices), currency).forEach(price -> prices.put(price.getDate(), price.getPrice()));
+    }
+
+    return new DailySecurityPrices(currency, unmodifiableNavigableMap(prices));
   }
 
-  @Override
-  @Transactional(readOnly = true)
-  public List<HistoricalSecurityPrice> getPricesInEffectFrom(long securityId, LocalDate date, String currency) {
-    List<HistoricalSecurityPrice> pricesFromDate = getPrices(securityId, date, currency);
-    if (!pricesFromDate.isEmpty() && pricesFromDate.getFirst().getDate().equals(date)) {
-      return pricesFromDate;
+  /**
+   * Lays prices out over days: {@code firstDay} and each Monday to Friday after it, through today, take the price stored for them, or
+   * else the latest price stored before them. Every stored price stays on its own day.
+   *
+   * @param firstDay     the first day to cover
+   * @param earlierPrice the latest price stored before {@code firstDay}, {@code null} if there is none
+   * @param storedPrices the prices stored from {@code firstDay} on, ordered by date
+   * @return one price per covered day that has one, ordered by date and dated to the day it covers
+   */
+  private List<HistoricalSecurityPrice> coverDays(LocalDate firstDay, HistoricalSecurityPrice earlierPrice,
+                                                  List<HistoricalSecurityPrice> storedPrices) {
+    LocalDate today = LocalDate.now(clock);
+    List<HistoricalSecurityPrice> days = new ArrayList<>();
+    HistoricalSecurityPrice inEffect = earlierPrice;
+    int next = 0;
+
+    for (LocalDate day = firstDay; !day.isAfter(today); day = day.plusDays(1)) {
+      if (next < storedPrices.size() && storedPrices.get(next).getDate().equals(day)) {
+        // a price is stored for the day: take it, on any day of the week, and keep it in effect for the days after
+        inEffect = storedPrices.get(next++);
+        days.add(inEffect);
+      } else if (inEffect != null && (day.equals(firstDay) || !isWeekend(day))) {
+        // no price stored for the day: the first day or a Monday to Friday takes the price in effect, if any; a weekend day stays empty
+        days.add(priceMapper.copyFor(inEffect, day));
+      }
     }
 
-    List<HistoricalSecurityPrice> prices = new ArrayList<>(pricesFromDate.size() + 1);
-    try (Stream<HistoricalSecurityPriceEntity> earlierPrices =
-        priceRepository.streamAllBySecurityIdAndDateLessThanOrderByDateDesc(securityId, date)) {
-      prices.add(findFirstConvertible(earlierPrices, currency));
-    } catch (NotFoundException e) {
-      // no earlier price can be converted
-    }
-    prices.addAll(pricesFromDate);
-    return prices;
+    days.addAll(storedPrices.subList(next, storedPrices.size()));
+    return days;
+  }
+
+  private static boolean isWeekend(LocalDate day) {
+    return day.getDayOfWeek() == SATURDAY || day.getDayOfWeek() == SUNDAY;
   }
 
   /** Returns the prices from {@code startDate} on as stored, ordered by date, each in its own currency. */

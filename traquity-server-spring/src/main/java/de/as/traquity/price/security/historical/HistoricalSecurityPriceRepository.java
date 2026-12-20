@@ -18,8 +18,6 @@ interface HistoricalSecurityPriceRepository extends JpaRepository<HistoricalSecu
 
   Optional<HistoricalSecurityPriceEntity> findFirstBySecurityIdAndDataSourceIdOrderByDateDesc(Long securityId, Long dataSourceId);
 
-  Optional<HistoricalSecurityPriceEntity> findFirstBySecurityIdAndDataSourceIdIsNotNullOrderByDateDesc(Long securityId);
-
   Optional<HistoricalSecurityPriceEntity> findBySecurityIdAndDate(Long securityId, LocalDate date);
 
   List<HistoricalSecurityPriceEntity> findAllBySecurityIdAndDateIn(Long securityId, Collection<LocalDate> dates);
@@ -40,7 +38,7 @@ interface HistoricalSecurityPriceRepository extends JpaRepository<HistoricalSecu
 
   List<HistoricalSecurityPriceEntity> findAllBySecurityIdAndDateLessThanOrderByDateDesc(Long security, LocalDate date);
 
-  Stream<HistoricalSecurityPriceEntity> streamAllBySecurityIdAndDateLessThanOrderByDateDesc(Long securityId, LocalDate date);
+  Optional<HistoricalSecurityPriceEntity> findFirstBySecurityIdAndDateLessThanOrderByDateDesc(Long securityId, LocalDate date);
 
   Optional<HistoricalSecurityPriceEntity> findFirstBySecurityIdOrderByDateAsc(Long securityId);
 

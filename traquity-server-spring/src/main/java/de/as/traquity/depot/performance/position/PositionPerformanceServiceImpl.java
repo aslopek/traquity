@@ -221,16 +221,8 @@ class PositionPerformanceServiceImpl implements PositionPerformanceService {
   private Map<Long, NavigableMap<LocalDate, BigDecimal>> pricesOf(Map<Long, LocalDate> firstHoldingDates, String currency) {
     Map<Long, NavigableMap<LocalDate, BigDecimal>> prices = new HashMap<>();
 
-    firstHoldingDates.forEach((securityId, firstHoldingDate) -> {
-      NavigableMap<LocalDate, BigDecimal> pricesByDate = new TreeMap<>();
-
-      for (HistoricalSecurityPrice price : historicalSecurityPriceService.getPricesInEffectFrom(securityId, firstHoldingDate, currency)) {
-        pricesByDate.put(price.getDate(), price.getPrice());
-
-      }
-
-      prices.put(securityId, pricesByDate);
-    });
+    firstHoldingDates.forEach((securityId, firstHoldingDate) ->
+        prices.put(securityId, historicalSecurityPriceService.getDailyPrices(securityId, firstHoldingDate, currency).prices()));
     return prices;
   }
 
