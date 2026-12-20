@@ -38,22 +38,25 @@ potentially introduces bugs.
 
 **Status:** accepted
 
-**Decision.** Every check loads GitHub's trusted root from `https://tuf-repo.github.com` through TUF. The TUF client keeps the newest root
-and the last timestamp, snapshot and targets metadata in `~/traquity/tuf/`, so a rollback to older metadata is detected across checks too.
-An empty cache is seeded from GitHub's root metadata version 10, shipped with the app as `electron/update/github-tuf-root.json`.
+**Decision.** Every check loads GitHub's trusted root from `https://tuf-repo.github.com` through TUF, starting from GitHub's root metadata
+version 10, shipped with the app as `electron/update/github-tuf-root.json`. The TUF client keeps the last timestamp, snapshot and targets
+metadata in `~/traquity/tuf/`, so a rollback of those is detected across checks too.
 
 **Why not ship the trusted root.** The timestamp does not contain the certificate of the authority that signed it, and GitHub replaces
 that certificate about every six months. Only a current trusted root can supply it.
 
-**The pinned root may expire.** It only seeds an empty cache. Every check walks from the newest root known so far to the newest one
-published; only the newest root reached must not be expired.
+**The pinned root may expire.** Every check walks from it to the newest root published; only the newest root reached must not be expired.
 
-**The cache is never re-seeded while it holds a root.** `forceInit` would discard the newest root reached, and with it the rollback
-detection.
+**The cache is re-seeded on every check (`forceInit`).** Any process running as the user can write `~/traquity/tuf/`, and the TUF client
+trusts the root it finds there as it is. Re-seeding makes the pinned root inside `app.asar` the root of trust on every check. Cached
+timestamp, snapshot and targets metadata are used only if they verify against the root reached.
 
 **Consequences.**
 
-- Deleting `~/traquity/tuf/` is safe: the next check starts from the pinned root again.
+- The newest root reached is not remembered across checks. A party able to serve `tuf-repo.github.com` could end the walk at an older,
+  unexpired root.
+- Every check fetches each root published after version 10, one request per version.
+- Deleting `~/traquity/tuf/` is safe: it only loses the rollback detection for timestamp, snapshot and targets metadata.
 - The TUF client copies the pinned root out of `app.asar` with `fs.copyFileSync`, which only a packaged run can confirm.
 - The TUF client takes no abort signal. A quit during a TUF request lets the check finish; the download refuses to place the archive
   once the quit signal aborted.

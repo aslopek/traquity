@@ -7,8 +7,9 @@ const path = require('node:path');
  *
  * @typedef {Object} TrustedRootRequest
  * @property {string} mirrorURL
- * @property {string} rootPath the TUF root metadata an empty cache is seeded from
+ * @property {string} rootPath the TUF root metadata copied over the cached root before every load
  * @property {string} cachePath
+ * @property {boolean} forceInit
  */
 
 /**
@@ -29,10 +30,10 @@ const GITHUB_TUF_MIRROR_URL = 'https://tuf-repo.github.com';
 const GITHUB_TUF_ROOT_PATH = path.join(__dirname, 'github-tuf-root.json');
 
 /**
- * Loads GitHub's current trusted root through TUF. The TUF client walks from the newest root in `cachePath` to the newest one
- * published, and rejects on a bad signature, a rollback or expired metadata. An empty cache is seeded from `rootPath` first. The cache
- * is never re-seeded from `rootPath` while it holds a root: that would discard the newest root reached and with it the rollback
- * detection.
+ * Loads GitHub's current trusted root through TUF. Every load starts from `rootPath`: the cached root is replaced with it first, so
+ * nothing written to `cachePath` can change the root of trust. The TUF client walks from there to the newest root published, and
+ * rejects on a bad signature, a rollback or expired metadata. Cached timestamp, snapshot and targets metadata are used only if they
+ * verify against the root reached.
  *
  * @param {LoadTrustedRootOptions} options
  * @returns {Promise<TrustedRoot>}
@@ -41,7 +42,8 @@ function loadTrustedRoot({getTrustedRoot, rootPath, cachePath}) {
   return getTrustedRoot({
     mirrorURL: GITHUB_TUF_MIRROR_URL,
     rootPath,
-    cachePath
+    cachePath,
+    forceInit: true
   });
 }
 
