@@ -1234,7 +1234,7 @@ current size, CAGR and performance. **Sell Simulation** on the right estimates w
 The **Performance Breakdown** tab sums up the position's whole transaction history, including shares already sold: Buys, Sells,
 Dividends, Taxes and Fees add up to Net cash flow, which together with Current value sums to the Total return and its percentage. Cost
 basis carries an info tooltip breaking it into buys, taxes and fees. With **Hide Absolute Values** on, every figure is hidden except the
-relative total.
+relative total, the rates of return and their period.
 
 **XIRR** is the annualized money-weighted return of the same history. Every buy counts as money you put in, every sell and dividend as money
 paid out to you, each at its net value. What you still hold counts as paid out at its current value today. Once everything is sold, the XIRR
@@ -1248,13 +1248,20 @@ to you counts at the end of its day, a tax refund included. A tax or dividend bo
 it. Its yearly rate covers the same period as the XIRR, days on which nothing was held counting at a return of 0. Where a holding grew out
 of nothing, for example free shares while nothing else of the selection was held, both show `–`.
 
+**Period** shows the dates XIRR and TTWROR are measured over.
+
+The XIRR is higher than the yearly TTWROR when more money was invested while the securities did well, and lower when more was invested while
+they did poorly. Both rates start with your first transaction and, once everything is sold, end with your last, so the gap between them says
+nothing about how well those two were timed.
+
 A security you still hold that has no price counts as worth nothing in Current value, and so in Total return, XIRR and TTWROR.
 
 ![Performance breakdown of a position](doc-assets/depot-position-details-performance-breakdown.png)
 
 The same breakdown exists for more than a single position: clicking a group's label in the list or its arc in the allocation chart opens it
-for that group, and clicking the total above the list or the center of the allocation chart opens it for the whole depot selection. Also see
-[Why these numbers differ from each other](#why-these-numbers-differ-from-each-other).
+for that group, and clicking the total above the list or the center of the allocation chart opens it for the whole depot selection. The
+whole depot selection's breakdown shows no rates of return: they would leave out cash, and the **Performance** tab shows the depot's XIRR
+with cash included. Also see [Why these numbers differ from each other](#why-these-numbers-differ-from-each-other).
 
 #### Sell Simulation
 
@@ -1284,8 +1291,8 @@ different angles. Their figures mostly differ, which is not a malfunction of the
   paid for them?". They cover the shares still held and their buy-in. They ignore shares already sold and reinvesting cash.
 - **A Performance Breakdown** — of a position, of a group, or of the whole depot selection — answers "what did this cost me, and what came
   back out of it?". It covers every buy, sell, dividend, tax and fee ever booked for those securities, plus the current value of what is
-  still held. It ignores reinvested cash. Its total return also ignores how long your money was invested, while its XIRR takes that into
-  account.
+  still held. It ignores reinvested cash. Its total return also ignores how long your money was invested, while its XIRR, shown for a
+  position or a group, takes that into account.
 - **The Performance tab** answers "how did the depot's total value develop over the period I selected?". It covers stocks and cash
   together, counts money deposited during the period as growth, and expresses return as an annual rate via XIRR. Most importantly, it
   is aware of reinvesting cash: When you sell shares or receive dividends or tax refunds, that money goes into your cash position. The next
@@ -1309,7 +1316,8 @@ What follows from that:
   weighs every contribution by how long it was invested.
 - The breakdown's XIRR and the Performance tab's XIRR differ as well. The breakdown pays every sale and dividend out to you and counts every
   buy as fresh money. The Performance tab keeps that money as cash in the depot and spends it on the next buy. Sell one position and buy
-  another from the proceeds: the depot's breakdown counts both in full, the Performance tab only the part of the buy the cash did not cover.
+  another of the same group from the proceeds: the group's breakdown counts both in full, the Performance tab only the part of the buy the
+  cash did not cover.
 - The breakdown's XIRR and TTWROR differ too. XIRR weighs every stretch of time by how much of your money was in it, TTWROR weighs them all
   the same. XIRR above TTWROR means more of your money was in while the securities did well.
 
