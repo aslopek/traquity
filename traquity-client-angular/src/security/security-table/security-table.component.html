@@ -76,7 +76,16 @@
                 <td mat-cell
                     *matCellDef="let row"
                     class="security-table__price-column">
-                    @if (row.priceMetaInfo != null) {
+                    @if (!historicalSecurityPriceConfigs()[row.id]?.isActive) {
+                        <button mat-icon-button
+                                aria-label="Resume price updates"
+                                matTooltip="Resume price updates"
+                                (click)="securityPageStore.resumePriceUpdates(row.id); $event.stopPropagation()">
+                            <mat-icon class="security-table__resume"
+                                      fontIcon="play_circle">
+                            </mat-icon>
+                        </button>
+                    } @else if (row.priceMetaInfo != null) {
                         @let icon = row.priceMetaInfo | priceIcon;
 
                         @if (icon) {

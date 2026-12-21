@@ -6,6 +6,7 @@ import {Store} from '@ngrx/store';
 import {DestroyRef, inject} from '@angular/core';
 import {loadPage} from './methods/load-page';
 import {hoverSecurity} from './methods/hover-security';
+import {resumePriceUpdates} from './methods/resume-price-updates';
 import {Actions, ofType} from '@ngrx/effects';
 import {SecurityActions} from '../../store/security/security.actions';
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
@@ -16,6 +17,7 @@ type Methods = {
   hoverSecurity: (securityId: number | null) => void
   initialize: () => void
   loadPage: (pageIndex: number) => void
+  resumePriceUpdates: (securityId: number) => void
   search: (search?: string) => void
 };
 
@@ -56,6 +58,7 @@ export const securityPageStore = signalStore(
         loadPage(signalStore, globalStore, securityApi, 0, emptySearchParams);
       },
       loadPage: (pageIndex: number) => loadPage(signalStore, globalStore, securityApi, pageIndex, signalStore.searchParams()),
+      resumePriceUpdates: (securityId: number) => resumePriceUpdates(globalStore, securityId),
       search: (searchString?: string) => loadPage(signalStore, globalStore, securityApi, 0, {search: searchString ?? null})
     };
   }), withHooks({

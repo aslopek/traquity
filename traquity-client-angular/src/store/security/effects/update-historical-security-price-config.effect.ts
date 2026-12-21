@@ -38,7 +38,9 @@ export function updateHistoricalSecurityPriceConfigEffect(actions$: Actions,
           securityId,
           historicalSecurityPriceConfig: savedConfig
         })),
-        catchError((): Observable<Action> => of(SecurityActions.updateHistoricalSecurityPriceConfigDone({securityId})))
+        catchError((): Observable<Action> => of(SecurityActions.updateHistoricalSecurityPriceConfigFailed({
+          message: 'The historical price configuration could not be saved.'
+        })))
       );
     })
   );
