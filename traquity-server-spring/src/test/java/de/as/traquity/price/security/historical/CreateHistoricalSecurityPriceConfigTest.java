@@ -2,6 +2,7 @@ package de.as.traquity.price.security.historical;
 
 
 import static integration.MockServerUtils.respondWithFixture;
+import static integration.MockServerUtils.respondWithUnknownHost;
 import static integration.SecurityIds.QCOM;
 import static java.time.LocalDate.EPOCH;
 import static java.time.Month.DECEMBER;
@@ -151,6 +152,33 @@ class CreateHistoricalSecurityPriceConfigTest {
     assertThat(configEntity.getExternalSecurityId()).isEqualTo("QCOM.XNAS");
     assertThat(configEntity.isActive()).isFalse();
 
+    assertOnlyQcomPricesDerivedFromTrades();
+  }
+
+  @Test
+  void createConfig_fetchFails_configStoredWithoutFetchedPrices() throws Exception {
+    respondWithUnknownHost(mockServer, "https://stock-price.api/v2?isin=QCOM.XNAS");
+    long configCount = configRepository.count();
+    long priceCount = priceRepository.count();
+
+    MvcResult mvcResult = postConfig(QCOM, qcomDataSource102).andExpect(status().isCreated()).andReturn();
+
+    HistoricalSecurityPriceConfigReadDto responseBody = objectMapper.readValue(
+        mvcResult.getResponse().getContentAsString(), HistoricalSecurityPriceConfigReadDto.class);
+    assertThat(responseBody).isEqualTo(expectedRead(qcomDataSource102, QCOM, 0L));
+    assertThat(mvcResult.getResponse().getHeader("location")).isEqualTo(String.format(ENDPOINT, QCOM));
+
+    // verify database: config
+    assertThat(configRepository.count()).isEqualTo(configCount + 1);
+    HistoricalSecurityPriceConfigEntity configEntity = configRepository.findBySecurityId(QCOM).orElseThrow();
+    assertThat(configEntity.getDataSourceId()).isEqualTo(102L);
+    assertThat(configEntity.getExternalSecurityId()).isEqualTo("QCOM.XNAS");
+    assertThat(configEntity.isActive()).isTrue();
+    assertThat(configEntity.getVersion()).isZero();
+
+    // verify database: the fetch was attempted and stored nothing
+    mockServer.verify();
+    assertThat(priceRepository.count()).isEqualTo(priceCount);
     assertOnlyQcomPricesDerivedFromTrades();
   }
 

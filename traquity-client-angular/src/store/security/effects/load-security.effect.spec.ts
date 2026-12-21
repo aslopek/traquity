@@ -1,5 +1,5 @@
 import {beforeEach, describe, expect, it, jest} from '@jest/globals';
-import {BehaviorSubject, Observable, of, tap} from 'rxjs';
+import {BehaviorSubject, Observable, of} from 'rxjs';
 import {RunHelpers, TestScheduler} from 'rxjs/testing';
 import {Actions} from '@ngrx/effects';
 import {Action, Store} from '@ngrx/store';
@@ -27,16 +27,14 @@ describe('loadSecurity', (): void => {
   let getSecurity: jest.Mock<GetSecurity>;
   let effectArgs: LoadSecurityEffectArgs;
 
-  function expectEffect(expectedMarbles: string, expectedValues?: Record<string, Action>): Action[] {
-    const emitted: Action[] = [];
+  function expectEffect(expectedMarbles: string, expectedValues?: Record<string, Action>): void {
     scheduler.run(({cold, hot, expectObservable}: RunHelpers): void => {
       getSecurity.mockReturnValue(cold(responseMarbles, {s: security}));
       hot(currencyChangeMarbles).subscribe((): void => requestCurrencyInStore.next(requestCurrencyLater));
       const actions$: Actions = new Actions(hot<Action>(actionMarbles, actionValues));
       const effect$: Observable<Action> = loadSecurity(actions$, effectArgs);
-      expectObservable(effect$.pipe(tap((action: Action): number => emitted.push(action)))).toBe(expectedMarbles, expectedValues);
+      expectObservable(effect$).toBe(expectedMarbles, expectedValues);
     });
-    return emitted;
   }
 
   beforeEach((): void => {
@@ -71,8 +69,7 @@ describe('loadSecurity', (): void => {
   });
 
   it('loads a security that is not in the store in the request currency', (): void => {
-    const emitted: Action[] = expectEffect('---s', {s: SecurityActions.loadSecuritySuccess({security: securityReadFactory({id: 1})})});
-    expect(emitted).toEqual([SecurityActions.loadSecuritySuccess({security: securityReadFactory({id: 1})})]);
+    expectEffect('---s', {s: SecurityActions.loadSecuritySuccess({security: securityReadFactory({id: 1})})});
     expect(getSecurity).toHaveBeenCalledTimes(1);
     expect(getSecurity).toHaveBeenCalledWith(1, 'USD');
   });
@@ -82,12 +79,9 @@ describe('loadSecurity', (): void => {
     currencyChangeMarbles = '---c';
     requestCurrencyLater = 'CHF';
 
-    const emitted: Action[] = expectEffect('-----s', {
+    expectEffect('-----s', {
       s: SecurityActions.loadSecuritySuccess({security: securityReadFactory({id: 1})})
     });
-    expect(emitted).toEqual([SecurityActions.loadSecuritySuccess({
-      security: securityReadFactory({id: 1})
-    })]);
     expect(getSecurity).toHaveBeenCalledTimes(1);
     expect(getSecurity).toHaveBeenCalledWith(1, 'CHF');
   });
@@ -95,19 +89,17 @@ describe('loadSecurity', (): void => {
   it('answers with an error without a request when the security is already in the store', (): void => {
     securityInStore = securityReadFactory({id: 1});
 
-    const emitted: Action[] = expectEffect('-e', {
+    expectEffect('-e', {
       e: SecurityActions.loadSecurityError({securityId: 1})
     });
-    expect(emitted).toEqual([SecurityActions.loadSecurityError({securityId: 1})]);
     expect(getSecurity).not.toHaveBeenCalled();
   });
 
   it('answers with an error when the request fails', (): void => {
     responseMarbles = '--#';
 
-    const emitted: Action[] = expectEffect('---e', {
+    expectEffect('---e', {
       e: SecurityActions.loadSecurityError({securityId: 1})
     });
-    expect(emitted).toEqual([SecurityActions.loadSecurityError({securityId: 1})]);
   });
 });

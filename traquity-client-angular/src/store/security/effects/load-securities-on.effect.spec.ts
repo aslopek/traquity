@@ -1,5 +1,5 @@
 import {beforeEach, describe, expect, it} from '@jest/globals';
-import {Observable, tap} from 'rxjs';
+import {Observable} from 'rxjs';
 import {RunHelpers, TestScheduler} from 'rxjs/testing';
 import {Actions} from '@ngrx/effects';
 import {Action} from '@ngrx/store';
@@ -13,14 +13,12 @@ describe('loadSecuritiesOn', (): void => {
   let actionValues: Record<string, Action>;
   let actionMarbles: string;
 
-  function expectEffect(expectedMarbles: string, expectedValues?: Record<string, Action>): Action[] {
-    const emitted: Action[] = [];
+  function expectEffect(expectedMarbles: string, expectedValues?: Record<string, Action>): void {
     scheduler.run(({hot, expectObservable}: RunHelpers): void => {
       const actions$: Actions = new Actions(hot<Action>(actionMarbles, actionValues));
       const effect$: Observable<Action> = loadSecuritiesOn({actions$});
-      expectObservable(effect$.pipe(tap((action: Action): number => emitted.push(action)))).toBe(expectedMarbles, expectedValues);
+      expectObservable(effect$).toBe(expectedMarbles, expectedValues);
     });
-    return emitted;
   }
 
   beforeEach((): void => {
@@ -49,29 +47,19 @@ describe('loadSecuritiesOn', (): void => {
   });
 
   it('loads every referenced security of a trigger once', (): void => {
-    const emitted: Action[] = expectEffect('-(lm)', {
+    expectEffect('-(lm)', {
       l: SecurityActions.loadSecurity({securityId: 1}),
       m: SecurityActions.loadSecurity({securityId: 2})
     });
-    expect(emitted).toEqual([
-      SecurityActions.loadSecurity({securityId: 1}),
-      SecurityActions.loadSecurity({securityId: 2})
-    ]);
   });
 
   it('loads the referenced securities of every further trigger', (): void => {
     actionMarbles = '-a----b';
 
-    const emitted: Action[] = expectEffect('-(lm)-(mn)', {
+    expectEffect('-(lm)-(mn)', {
       l: SecurityActions.loadSecurity({securityId: 1}),
       m: SecurityActions.loadSecurity({securityId: 2}),
       n: SecurityActions.loadSecurity({securityId: 3})
     });
-    expect(emitted).toEqual([
-      SecurityActions.loadSecurity({securityId: 1}),
-      SecurityActions.loadSecurity({securityId: 2}),
-      SecurityActions.loadSecurity({securityId: 2}),
-      SecurityActions.loadSecurity({securityId: 3})
-    ]);
   });
 });

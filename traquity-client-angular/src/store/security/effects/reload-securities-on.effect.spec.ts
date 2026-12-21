@@ -1,5 +1,5 @@
 import {beforeEach, describe, expect, it, jest} from '@jest/globals';
-import {Observable, of, tap} from 'rxjs';
+import {Observable, of} from 'rxjs';
 import {RunHelpers, TestScheduler} from 'rxjs/testing';
 import {Actions} from '@ngrx/effects';
 import {Action, Store} from '@ngrx/store';
@@ -20,14 +20,12 @@ describe('reloadSecuritiesOn', (): void => {
   let select: jest.Mock<(selector: unknown) => Observable<SecuritiesById>>;
   let effectArgs: Omit<ReloadSecuritiesOnEffectArgs, 'actions$'>;
 
-  function expectEffect(expectedMarbles: string, expectedValues?: Record<string, Action>): Action[] {
-    const emitted: Action[] = [];
+  function expectEffect(expectedMarbles: string, expectedValues?: Record<string, Action>): void {
     scheduler.run(({hot, expectObservable}: RunHelpers): void => {
       const actions$: Actions = new Actions(hot<Action>(actionMarbles, actionValues));
       const effect$: Observable<Action> = reloadSecuritiesOn({actions$, ...effectArgs});
-      expectObservable(effect$.pipe(tap((action: Action): number => emitted.push(action)))).toBe(expectedMarbles, expectedValues);
+      expectObservable(effect$).toBe(expectedMarbles, expectedValues);
     });
-    return emitted;
   }
 
   beforeEach((): void => {
@@ -51,9 +49,8 @@ describe('reloadSecuritiesOn', (): void => {
   });
 
   it('reloads every security when the request currency is set while a security is loaded', (): void => {
-    const emitted: Action[] = expectEffect('-l', {l: SecurityActions.loadAllSecurities()});
+    expectEffect('-l', {l: SecurityActions.loadAllSecurities()});
 
-    expect(emitted).toEqual([SecurityActions.loadAllSecurities()]);
     expect(select).toHaveBeenCalledTimes(1);
     expect(select).toHaveBeenCalledWith(securitiesById);
   });
@@ -61,27 +58,18 @@ describe('reloadSecuritiesOn', (): void => {
   it('reloads again for every changed request currency', (): void => {
     actionMarbles = '-c-d';
 
-    const emitted: Action[] = expectEffect('-l-l', {l: SecurityActions.loadAllSecurities()});
-
-    expect(emitted).toEqual([
-      SecurityActions.loadAllSecurities(),
-      SecurityActions.loadAllSecurities()
-    ]);
+    expectEffect('-l-l', {l: SecurityActions.loadAllSecurities()});
   });
 
   it('reloads nothing when the request currency is set to the one it already is', (): void => {
     actionMarbles = '-c-c';
 
-    const emitted: Action[] = expectEffect('-l', {l: SecurityActions.loadAllSecurities()});
-
-    expect(emitted).toEqual([SecurityActions.loadAllSecurities()]);
+    expectEffect('-l', {l: SecurityActions.loadAllSecurities()});
   });
 
   it('reloads nothing while no security is loaded', (): void => {
     securitiesInStore = {};
 
-    const emitted: Action[] = expectEffect('');
-
-    expect(emitted).toEqual([]);
+    expectEffect('');
   });
 });

@@ -1,5 +1,5 @@
 import {beforeEach, describe, expect, it, jest} from '@jest/globals';
-import {BehaviorSubject, Observable, tap} from 'rxjs';
+import {BehaviorSubject, Observable} from 'rxjs';
 import {RunHelpers, TestScheduler} from 'rxjs/testing';
 import {Actions} from '@ngrx/effects';
 import {Action, Store} from '@ngrx/store';
@@ -32,8 +32,7 @@ describe('loadAllSecurities', (): void => {
   let getSecurities: jest.Mock<GetSecurities>;
   let effectArgs: Omit<LoadAllSecuritiesEffectArgs, 'actions$'>;
 
-  function expectEffect(expectedMarbles: string, expectedValues?: Record<string, Action>): Action[] {
-    const emitted: Action[] = [];
+  function expectEffect(expectedMarbles: string, expectedValues?: Record<string, Action>): void {
     scheduler.run(({cold, hot, expectObservable}: RunHelpers): void => {
       getSecurities.mockImplementation((page?: number): Observable<PaginatedSecurityRead> => page === 0
         ? cold(firstPageMarbles, {p: firstPage})
@@ -41,9 +40,8 @@ describe('loadAllSecurities', (): void => {
       hot(currencyChangeMarbles).subscribe((): void => requestCurrencyInStore.next(requestCurrencyLater));
       const actions$: Actions = new Actions(hot<Action>(actionMarbles, actionValues));
       const effect$: Observable<Action> = loadAllSecurities({actions$, ...effectArgs});
-      expectObservable(effect$.pipe(tap((action: Action): number => emitted.push(action)))).toBe(expectedMarbles, expectedValues);
+      expectObservable(effect$).toBe(expectedMarbles, expectedValues);
     });
-    return emitted;
   }
 
   beforeEach((): void => {
@@ -93,15 +91,10 @@ describe('loadAllSecurities', (): void => {
   });
 
   it('requests every page in the request currency and sets the securities of each', (): void => {
-    const emitted: Action[] = expectEffect('---f-s', {
+    expectEffect('---f-s', {
       f: SecurityActions.setSecurities({securities: [firstSecurity]}),
       s: SecurityActions.setSecurities({securities: [secondSecurity]})
     });
-
-    expect(emitted).toEqual([
-      SecurityActions.setSecurities({securities: [firstSecurity]}),
-      SecurityActions.setSecurities({securities: [secondSecurity]})
-    ]);
 
     expect(getSecurities.mock.calls).toEqual([
       [0, 100, undefined, undefined, undefined, 'USD'],
@@ -117,15 +110,10 @@ describe('loadAllSecurities', (): void => {
     currencyChangeMarbles = '---c';
     requestCurrencyLater = 'CHF';
 
-    const emitted: Action[] = expectEffect('-----f-s', {
+    expectEffect('-----f-s', {
       f: SecurityActions.setSecurities({securities: [firstSecurity]}),
       s: SecurityActions.setSecurities({securities: [secondSecurity]})
     });
-
-    expect(emitted).toEqual([
-      SecurityActions.setSecurities({securities: [firstSecurity]}),
-      SecurityActions.setSecurities({securities: [secondSecurity]})
-    ]);
 
     expect(getSecurities.mock.calls).toEqual([
       [0, 100, undefined, undefined, undefined, 'CHF'],
@@ -138,16 +126,10 @@ describe('loadAllSecurities', (): void => {
     currencyChangeMarbles = '--c';
     requestCurrencyLater = 'CHF';
 
-    const emitted: Action[] = expectEffect('---f--f-s', {
+    expectEffect('---f--f-s', {
       f: SecurityActions.setSecurities({securities: [firstSecurity]}),
       s: SecurityActions.setSecurities({securities: [secondSecurity]})
     });
-
-    expect(emitted).toEqual([
-      SecurityActions.setSecurities({securities: [firstSecurity]}),
-      SecurityActions.setSecurities({securities: [firstSecurity]}),
-      SecurityActions.setSecurities({securities: [secondSecurity]})
-    ]);
 
     expect(getSecurities.mock.calls).toEqual([
       [0, 100, undefined, undefined, undefined, 'USD'],
@@ -160,9 +142,8 @@ describe('loadAllSecurities', (): void => {
   it('stops without an action when a page cannot be loaded', (): void => {
     secondPageMarbles = '--#';
 
-    const emitted: Action[] = expectEffect('---f', {
+    expectEffect('---f', {
       f: SecurityActions.setSecurities({securities: [firstSecurity]})
     });
-    expect(emitted).toEqual([SecurityActions.setSecurities({securities: [firstSecurity]})]);
   });
 });

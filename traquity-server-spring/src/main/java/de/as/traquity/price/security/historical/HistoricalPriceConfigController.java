@@ -1,5 +1,7 @@
 package de.as.traquity.price.security.historical;
 
+import static java.lang.Boolean.TRUE;
+
 import de.as.traquity.common.error.NotFoundException;
 import de.as.traquity.price.security.historical.api.controller.HistoricalSecurityPriceConfigApiDelegate;
 import de.as.traquity.price.security.historical.api.model.HistoricalSecurityPriceConfigCreateDto;
@@ -17,7 +19,7 @@ class HistoricalPriceConfigController implements HistoricalSecurityPriceConfigAp
 
   private static final String CONFIG_URI_PATTERN = "/securities/%d/historical-prices/config";
 
-  private final HistoricalSecurityPriceServiceImpl historicalSecurityPriceService;
+  private final HistoricalSecurityPriceService historicalSecurityPriceService;
   private final HistoricalSecurityPriceConfigMapper historicalSecurityPriceConfigMapper;
   private final SecurityService securityService;
 
@@ -51,15 +53,9 @@ class HistoricalPriceConfigController implements HistoricalSecurityPriceConfigAp
     HistoricalSecurityPriceConfig config =
         historicalSecurityPriceConfigMapper.fromUpdateDto(historicalSecurityPriceConfigUpdateDto);
     config.setSecurityId(securityId);
-    config = historicalSecurityPriceService.updateConfig(config);
+    config = historicalSecurityPriceService.updateConfig(config, TRUE.equals(removeExistingPrices));
 
     HistoricalSecurityPriceConfigReadDto responseBody = historicalSecurityPriceConfigMapper.toDto(config);
-
-    if (Boolean.TRUE.equals(removeExistingPrices)) {
-      historicalSecurityPriceService.deletePrices(securityId);
-      historicalSecurityPriceService.updatePrices(securityId);
-    }
-
     return ResponseEntity.ok(responseBody);
   }
 }
