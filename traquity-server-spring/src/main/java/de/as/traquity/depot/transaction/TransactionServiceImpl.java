@@ -162,11 +162,16 @@ class TransactionServiceImpl implements TransactionService {
   }
 
   @Override
-  public List<Transaction> getTransactions(long securityId, LocalDate date, Set<TransactionTypeDto> transactionTypes) {
-    return transactionRepository.findAllBySecurityIdAndDateAndTransactionTypeInOrderByTimeAscIdAsc(securityId, date, transactionTypes)
-        .stream()
-        .map(transactionMapper::fromEntity)
-        .toList();
+  @Transactional(readOnly = true)
+  public void forEachTradeExceptFreeBuys(Consumer<Trade> consumer) {
+    try (Stream<Trade> trades = transactionRepository.findAllTradesExceptFreeBuys()) {
+      trades.forEach(consumer);
+    }
+  }
+
+  @Override
+  public List<Trade> getTradesExceptFreeBuys(long securityId, LocalDate date) {
+    return transactionRepository.findTradesBySecurityIdAndDateExceptFreeBuys(securityId, date);
   }
 
   @Override

@@ -42,6 +42,14 @@ public class TestDataQuery {
     return getCount("SELECT COUNT(*) FROM TRANSACTION WHERE DEPOT_ID = ? AND DATE <= ?", depotId, date);
   }
 
+  public static long getTradeCountExceptFreeBuys(long securityId, LocalDate date) {
+    return getCount("""
+        SELECT COUNT(*) FROM TRANSACTION
+        WHERE SECURITY_ID = ? AND DATE = ? AND TRANSACTION_TYPE IN ('BUY', 'SELL') AND SECURITY_COUNT_ORIGINAL > 0
+        AND (TRANSACTION_TYPE = 'SELL' OR GROSS_VALUE <> 0)
+        """, securityId, date);
+  }
+
   public static long getDividendAnnouncementCountBySecurityId(long securityId) {
     return getCount("SELECT COUNT(*) FROM DIVIDEND_ANNOUNCEMENT WHERE SECURITY_ID = ?", securityId);
   }

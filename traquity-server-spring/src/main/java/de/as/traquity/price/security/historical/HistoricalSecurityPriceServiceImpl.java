@@ -380,6 +380,16 @@ class HistoricalSecurityPriceServiceImpl implements HistoricalSecurityPriceServi
     priceRepository.deleteBySecurityIdAndDateAndDataSourceIdIsNull(securityId, date);
   }
 
+  Set<LocalDate> getDatesWithoutPrice(long securityId, Set<LocalDate> dates) {
+    Set<LocalDate> pricedDates = priceRepository.findAllBySecurityIdAndDateIn(securityId, dates).stream()
+        .map(HistoricalSecurityPriceEntity::getDate)
+        .collect(Collectors.toSet());
+
+    return dates.stream()
+        .filter(date -> !pricedDates.contains(date))
+        .collect(Collectors.toSet());
+  }
+
   @Override
   public HistoricalSecurityPriceConfig getConfig(long securityId) throws NotFoundException {
     HistoricalSecurityPriceConfigEntity entity =

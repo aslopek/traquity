@@ -2,10 +2,11 @@ package de.as.traquity.price.security.historical;
 
 import static de.as.traquity.depot.transaction.api.model.TransactionTypeDto.BUY;
 import static de.as.traquity.depot.transaction.api.model.TransactionTypeDto.SELL;
+import static org.springframework.transaction.TransactionDefinition.PROPAGATION_REQUIRES_NEW;
 import static org.springframework.transaction.annotation.Propagation.REQUIRES_NEW;
 
 import de.as.traquity.depot.DepotService;
-import de.as.traquity.depot.transaction.Transaction;
+import de.as.traquity.depot.transaction.Trade;
 import de.as.traquity.depot.transaction.TransactionChangedEvent;
 import de.as.traquity.depot.transaction.TransactionService;
 import de.as.traquity.depot.transaction.api.model.TransactionTypeDto;
@@ -13,14 +14,20 @@ import de.as.traquity.security.stocksplit.StockSplitService;
 import java.math.BigDecimal;
 import java.math.MathContext;
 import java.time.LocalDate;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.stream.Stream;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.event.TransactionalEventListener;
+import org.springframework.transaction.support.TransactionTemplate;
 
+@Slf4j
 @Component
 @RequiredArgsConstructor
 class TradePriceDeriver {
@@ -32,6 +39,7 @@ class TradePriceDeriver {
   private final DepotService depotService;
   private final HistoricalSecurityPriceServiceImpl priceService;
   private final MathContext mathContext;
+  private final PlatformTransactionManager transactionManager;
 
   @TransactionalEventListener
   @Transactional(propagation = REQUIRES_NEW)
@@ -41,26 +49,56 @@ class TradePriceDeriver {
         .forEach(trade -> deriveTradePrice(trade.getSecurityId(), trade.getDate()));
   }
 
+  /**
+   * Derives the price of each date that has a trade but no stored price from the last trade of that date, free buys left out. A date with
+   * a stored price keeps it. Each security's prices are stored in a transaction of their own, all or none. Failing to derive the prices of
+   * one security does not stop the other securities from being priced.
+   */
+  public void deriveMissingTradePrices() {
+    Map<Long, Map<LocalDate, Trade>> lastTradesBySecurityId = new HashMap<>();
+    // the trades come oldest first, so the last trade of a date replaces the ones before it
+    transactionService.forEachTradeExceptFreeBuys(trade -> lastTradesBySecurityId
+        .computeIfAbsent(trade.securityId(), securityId -> new HashMap<>())
+        .put(trade.date(), trade));
+
+    TransactionTemplate perSecurityTransaction = new TransactionTemplate(transactionManager);
+    perSecurityTransaction.setPropagationBehavior(PROPAGATION_REQUIRES_NEW);
+    lastTradesBySecurityId.forEach((securityId, lastTradeByDate) ->
+        tryDeriveMissingTradePrices(perSecurityTransaction, securityId, lastTradeByDate));
+  }
+
+  private void tryDeriveMissingTradePrices(TransactionTemplate transaction, long securityId, Map<LocalDate, Trade> lastTradeByDate) {
+    try {
+      transaction.executeWithoutResult(status -> {
+        for (LocalDate date : priceService.getDatesWithoutPrice(securityId, lastTradeByDate.keySet())) {
+          storePriceOf(lastTradeByDate.get(date));
+        }
+      });
+    } catch (RuntimeException e) {
+      log.warn("Failed to derive prices from the trades of security {}", securityId, e);
+    }
+  }
+
   private void deriveTradePrice(long securityId, LocalDate date) {
-    List<Transaction> trades = transactionService.getTransactions(securityId, date, TRADE_TYPES).stream()
-        .filter(trade -> trade.getSecurityCountOriginal().signum() > 0)
-        .filter(trade -> trade.getTransactionType() != BUY || trade.getGrossValue().signum() != 0)
-        .toList();
+    List<Trade> trades = transactionService.getTradesExceptFreeBuys(securityId, date);
     if (trades.isEmpty()) {
       priceService.removeTradePrice(securityId, date);
       return;
     }
 
-    Transaction lastTrade = trades.getLast();
-    BigDecimal multiplier = stockSplitService.getSplitMultiplierAfter(securityId, date);
-    // calculate manually instead of using getCountForArithmeticOperations(): works safely for inserting transactions after the stock split
-    BigDecimal shareCount = lastTrade.getSecurityCountOriginal().multiply(multiplier, mathContext);
+    storePriceOf(trades.getLast());
+  }
+
+  private void storePriceOf(Trade trade) {
+    BigDecimal multiplier = stockSplitService.getSplitMultiplierAfter(trade.securityId(), trade.date());
+    // split-adjusted from the original count, which works for trades entered after the stock split, too
+    BigDecimal shareCount = trade.securityCountOriginal().multiply(multiplier, mathContext);
 
     HistoricalSecurityPrice price = new HistoricalSecurityPrice();
-    price.setSecurityId(securityId);
-    price.setDate(date);
-    price.setPrice(lastTrade.getGrossValue().divide(shareCount, mathContext));
-    price.setCurrency(depotService.getDepot(lastTrade.getDepotId()).getCurrency());
+    price.setSecurityId(trade.securityId());
+    price.setDate(trade.date());
+    price.setPrice(trade.grossValue().divide(shareCount, mathContext));
+    price.setCurrency(depotService.getDepot(trade.depotId()).getCurrency());
     priceService.storeTradePrice(price);
   }
 }
