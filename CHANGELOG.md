@@ -20,6 +20,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - With *Hide Absolute Values* on, the *Performance Breakdown* no longer shows the amounts of the cost basis in its info tooltip.
 - Saving a security's price configuration no longer fails when fetching its prices fails, e.g. without an internet connection. Before, the
   dialog no longer showed the saved configuration, and every further save failed without a message until TraQuity was restarted.
+- Days with a buy or sell no longer stay without a price once the price a data source delivered for them is deleted, e.g. by saving with
+  *Delete Stored Prices on Save* on. Every start prices such days by their trades again. This also prices the days of trades entered before
+  version 1.5.0.
 
 ## [1.7.1] - 2026-12-14
 

@@ -31,13 +31,27 @@ public interface TransactionService {
 
   List<Transaction> getTransactions(Long depotId, TransactionTypeDto transactionType, LocalDate date);
 
+  default void foo() {TransactionTypeDto.BUY.toString();}
+
   /**
-   * @param securityId       filters transaction on this {@code securityId}
-   * @param date             filters transactions on this {@code date}
-   * @param transactionTypes filters transactions on the specified {@code transactionTypes}
-   * @return the matching transactions, oldest first: by time (no time first), then by id
+   * Hands each trade of all depots to {@code consumer}, oldest first: by date, then by time (no time first), then by ID. A trade is a
+   * {@link TransactionTypeDto#BUY Buy} or {@link TransactionTypeDto#SELL Sell}  of more than zero shares.
+   * {@link TransactionTypeDto#BUY Buys} with a gross value of zero are left out.
+   *
+   * @param consumer receives each trade
    */
-  List<Transaction> getTransactions(long securityId, LocalDate date, Set<TransactionTypeDto> transactionTypes);
+  void forEachTradeExceptFreeBuys(Consumer<Trade> consumer);
+
+  /**
+   * Returns the trades of a security on a date, oldest first: by time (no time first), then by ID. A trade is a
+   * {@link TransactionTypeDto#BUY Buy} or {@link TransactionTypeDto#SELL Sell} of more than zero shares.
+   * {@link TransactionTypeDto#BUY Buys} with a gross value of zero are left out.
+   *
+   * @param securityId the security traded
+   * @param date       the date of the trades
+   * @return the trades
+   */
+  List<Trade> getTradesExceptFreeBuys(long securityId, LocalDate date);
 
   Transaction updateTransaction(Transaction transaction)
       throws BadRequestException, ConflictException, NotFoundException;

@@ -1,26 +1,37 @@
 package de.as.traquity.price.security.historical;
 
 import static integration.MockServerUtils.respondWithFixture;
+import static integration.MockServerUtils.respondWithUnknownHost;
 import static integration.SecurityIds.AMZN;
 import static integration.SecurityIds.CRM;
 import static integration.SecurityIds.EQIX;
+import static integration.SecurityIds.GOOGL;
+import static integration.SecurityIds.HAG;
 import static integration.SecurityIds.MAIN;
 import static integration.SecurityIds.PINS;
+import static integration.SecurityIds.VW_VZ;
+import static integration.sql.TestDataQuery.getTradeCountExceptFreeBuys;
 import static java.time.LocalDate.EPOCH;
+import static java.time.Month.APRIL;
 import static java.time.Month.DECEMBER;
 import static java.time.Month.JANUARY;
+import static java.time.Month.JULY;
 import static java.time.Month.JUNE;
+import static java.time.Month.MARCH;
 import static java.time.Month.NOVEMBER;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.entry;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyList;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.context.jdbc.SqlMergeMode.MergeMode.MERGE;
 import static org.springframework.test.web.client.match.MockRestRequestMatchers.header;
 
 import de.as.traquity.exchangerates.CurrencyConversionRequest;
 import de.as.traquity.exchangerates.ExchangeRateService;
+import de.as.traquity.security.stocksplit.StockSplitService;
 import integration.IntegrationTest;
 import java.math.BigDecimal;
 import java.time.Clock;
@@ -35,6 +46,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import org.springframework.test.context.jdbc.Sql;
 import org.springframework.test.context.jdbc.SqlMergeMode;
 import org.springframework.test.web.client.MockRestServiceServer;
@@ -54,6 +66,12 @@ class HistoricalSecurityPriceUpdaterTest {
   private HistoricalSecurityPriceServiceImpl historicalSecurityPriceService;
 
   @Autowired
+  private TradePriceDeriver tradePriceDeriver;
+
+  @MockitoSpyBean
+  private StockSplitService stockSplitService;
+
+  @Autowired
   private RestTemplate restTemplate;
 
   @MockitoBean
@@ -66,7 +84,7 @@ class HistoricalSecurityPriceUpdaterTest {
   @BeforeEach
   void beforeEach() {
     mockServer = MockRestServiceServer.createServer(restTemplate);
-    subject = new HistoricalSecurityPriceUpdater(historicalSecurityPriceService);
+    subject = new HistoricalSecurityPriceUpdater(historicalSecurityPriceService, tradePriceDeriver);
     when(clock.instant()).thenReturn(Instant.parse("2024-01-01T16:37:08Z"));
     when(clock.getZone()).thenReturn(ZoneId.of("Europe/Berlin"));
     when(exchangeRateServiceMock.convert(anyList(), any(), any())).thenAnswer(invocation -> {
@@ -82,7 +100,10 @@ class HistoricalSecurityPriceUpdaterTest {
 
   @Test
   @SqlMergeMode(MERGE)
-  @Sql(statements = "DELETE FROM HISTORICAL_SECURITY_PRICE WHERE DATE >= '2023-12-13'")
+  @Sql(statements = """
+      DELETE FROM HISTORICAL_SECURITY_PRICE WHERE DATE >= '2023-12-13';
+      DELETE FROM TRANSACTION WHERE DATE >= '2023-12-13'; -- no trades, so no trade-derived prices fill the gaps
+      """)
   void updateHistoricalPrices_somePricesExistAlready() {
     respondWithFixture(mockServer,
         "https://stock-price.api/v1/AMZN?range=30d",
@@ -118,7 +139,10 @@ class HistoricalSecurityPriceUpdaterTest {
 
   @Test
   @SqlMergeMode(MERGE)
-  @Sql(statements = "DELETE FROM HISTORICAL_SECURITY_PRICE")
+  @Sql(statements = """
+      DELETE FROM HISTORICAL_SECURITY_PRICE;
+      DELETE FROM TRANSACTION; -- no trades, so no trade-derived prices fill the gaps
+      """)
   void updateHistoricalPrices_noPricesExist() {
     respondWithFixture(mockServer,
         "https://stock-price.api/v1/AMZN?range=30d",
@@ -263,6 +287,7 @@ class HistoricalSecurityPriceUpdaterTest {
       SET IS_ACTIVE = FALSE
       WHERE SECURITY_ID != (SELECT ID FROM SECURITY WHERE NAME = 'Pinterest');
       DELETE FROM HISTORICAL_SECURITY_PRICE WHERE SECURITY_ID = (SELECT ID FROM SECURITY WHERE NAME = 'Pinterest');
+      DELETE FROM TRANSACTION WHERE SECURITY_ID = (SELECT ID FROM SECURITY WHERE NAME = 'Pinterest'); -- no trades, so no trade-derived prices fill the gaps
       """)
   void updateHistoricalPrices_timestampMillisecondsWestOfUtc_keepsReportedDate() {
     // now: Mon Jan 1, 11:37 in New York
@@ -463,6 +488,190 @@ class HistoricalSecurityPriceUpdaterTest {
     assertThat(priceRepository.count()).isEqualTo(priceCount);
   }
 
+  @Test
+  @SqlMergeMode(MERGE)
+  @Sql(statements = """
+      DELETE FROM HISTORICAL_SECURITY_PRICE
+      WHERE SECURITY_ID = (SELECT ID FROM SECURITY WHERE NAME = 'Volkswagen VZ') AND DATE = '2020-04-03';
+      """)
+  void updateHistoricalPrices_tradeDateWithoutPriceOrConfig_isPricedByLastTrade() {
+    respondWithAmznAndPinsFixtures(false);
+    long priceCount = priceRepository.count();
+
+    subject.updateHistoricalPrices();
+
+    // BUY 202, the last of the two trades on that date: 890.19 / 9 shares
+    assertEuroTradePrice(VW_VZ, LocalDate.of(2020, APRIL, 3), "98.91");
+    assertThat(priceRepository.count()).isEqualTo(priceCount + 1);
+  }
+
+  @Test
+  @SqlMergeMode(MERGE)
+  @Sql(statements = """
+      DELETE FROM HISTORICAL_SECURITY_PRICE
+      WHERE SECURITY_ID = (SELECT ID FROM SECURITY WHERE NAME = 'Alphabet A') AND DATE = '2020-03-13';
+      """)
+  void updateHistoricalPrices_freeBuyLastOnTradeDate_isPricedByLastOtherTrade() {
+    respondWithAmznAndPinsFixtures(false);
+    long priceCount = priceRepository.count();
+
+    subject.updateHistoricalPrices();
+
+    // BUY 101, since the free BUY 301 after it does not count: 926.46 / (0.9 shares * 20 for the split in 2022)
+    assertEuroTradePrice(GOOGL, LocalDate.of(2020, MARCH, 13), "51.47");
+    assertThat(priceRepository.count()).isEqualTo(priceCount + 1);
+  }
+
+  @Test
+  @SqlMergeMode(MERGE)
+  @Sql(statements = """
+      UPDATE HISTORICAL_SECURITY_PRICE_CONFIG SET IS_ACTIVE = FALSE;
+      DELETE FROM HISTORICAL_SECURITY_PRICE
+      WHERE SECURITY_ID = (SELECT ID FROM SECURITY WHERE NAME = 'Amazon') AND DATE = '2020-07-13';
+      """)
+  void updateHistoricalPrices_tradeDateWithoutPriceAndConfigDisabled_isPricedByTrade() {
+    long priceCount = priceRepository.count();
+
+    subject.updateHistoricalPrices();
+
+    // BUY 1: 3789.45 / (1.35 shares * 20 for the split in 2022)
+    assertEuroTradePrice(AMZN, LocalDate.of(2020, JULY, 13), "140.35");
+    assertThat(priceRepository.count()).isEqualTo(priceCount + 1);
+  }
+
+  @Test
+  @SqlMergeMode(MERGE)
+  @Sql(statements = """
+      DELETE FROM HISTORICAL_SECURITY_PRICE
+      WHERE SECURITY_ID = (SELECT ID FROM SECURITY WHERE NAME = 'Amazon') AND DATE = '2020-07-13';
+      """)
+  void updateHistoricalPrices_tradeDateWithoutPriceAndFetchFails_isPricedByTrade() {
+    respondWithUnknownHost(mockServer, "https://stock-price.api/v1/AMZN?range=30d");
+    respondWithFixture(mockServer, "https://stock-price.api/v2?isin=US72352L1061.XETR",
+        "fixtures/historical-security-prices/data-source-102/pins-30-days.json");
+    long priceCount = priceRepository.count();
+
+    subject.updateHistoricalPrices();
+
+    // BUY 1: 3789.45 / (1.35 shares * 20 for the split in 2022)
+    assertEuroTradePrice(AMZN, LocalDate.of(2020, JULY, 13), "140.35");
+    assertThat(priceRepository.count()).isEqualTo(priceCount + 1);
+  }
+
+  @Test
+  @SqlMergeMode(MERGE)
+  @Sql(statements = """
+      DELETE FROM HISTORICAL_SECURITY_PRICE
+      WHERE SECURITY_ID = (SELECT ID FROM SECURITY WHERE NAME = 'Amazon') AND DATE = '2020-07-13';
+      """)
+  void updateHistoricalPrices_tradeDateWithoutPriceAndUndelivered_isPricedByTrade() {
+    // the fixture delivers no price for Jul 13, 2020
+    respondWithAmznAndPinsFixtures(false);
+    long priceCount = priceRepository.count();
+
+    subject.updateHistoricalPrices();
+
+    // BUY 1: 3789.45 / (1.35 shares * 20 for the split in 2022)
+    assertEuroTradePrice(AMZN, LocalDate.of(2020, JULY, 13), "140.35");
+    assertThat(priceRepository.count()).isEqualTo(priceCount + 1);
+  }
+
+  @Test
+  void updateHistoricalPrices_onlyFreeBuysOnTradeDate_staysWithoutPrice() {
+    respondWithAmznAndPinsFixtures(false);
+    long priceCount = priceRepository.count();
+
+    subject.updateHistoricalPrices();
+
+    // the free BUY 302 is the only trade on that date
+    assertThat(priceRepository.findBySecurityIdAndDate(GOOGL, LocalDate.of(2023, MARCH, 13))).isEmpty();
+    assertThat(priceRepository.count()).isEqualTo(priceCount);
+  }
+
+  @Test
+  @SqlMergeMode(MERGE)
+  @Sql(statements = """
+      UPDATE HISTORICAL_SECURITY_PRICE SET PRICE = 1
+      WHERE SECURITY_ID = (SELECT ID FROM SECURITY WHERE NAME = 'Volkswagen VZ') AND DATE = '2020-04-03';
+      """)
+  void updateHistoricalPrices_otherTradePriceOnTradeDate_staysUnchanged() {
+    respondWithAmznAndPinsFixtures(false);
+    long priceCount = priceRepository.count();
+
+    subject.updateHistoricalPrices();
+
+    // as arranged, though the trades on that date price it at 98.91
+    assertEuroTradePrice(VW_VZ, LocalDate.of(2020, APRIL, 3), "1");
+    assertThat(priceRepository.count()).isEqualTo(priceCount);
+  }
+
+  @Test
+  @SqlMergeMode(MERGE)
+  @Sql(statements = """
+      UPDATE HISTORICAL_SECURITY_PRICE SET DATA_SOURCE_ID = 102, PRICE = 2
+      WHERE SECURITY_ID = (SELECT ID FROM SECURITY WHERE NAME = 'Volkswagen VZ') AND DATE = '2020-04-03';
+      """)
+  void updateHistoricalPrices_sourcePriceOnTradeDate_staysUnchanged() {
+    respondWithAmznAndPinsFixtures(false);
+    long priceCount = priceRepository.count();
+
+    subject.updateHistoricalPrices();
+
+    HistoricalSecurityPriceEntity price = priceRepository.findBySecurityIdAndDate(VW_VZ, LocalDate.of(2020, APRIL, 3)).orElseThrow();
+    // as arranged
+    assertThat(price.getPrice()).isEqualByComparingTo("2");
+    assertThat(price.getDataSourceId()).isEqualTo(102L);
+    assertThat(priceRepository.count()).isEqualTo(priceCount);
+  }
+
+  @Test
+  @SqlMergeMode(MERGE)
+  @Sql(statements = """
+      DELETE FROM HISTORICAL_SECURITY_PRICE
+      WHERE SECURITY_ID = (SELECT ID FROM SECURITY WHERE NAME = 'Amazon') AND DATE > '2023-12-13';
+      INSERT INTO TRANSACTION(ID, DATE, TIME, DEPOT_ID, SECURITY_ID, TRANSACTION_TYPE, SECURITY_COUNT_ORIGINAL,
+                              SECURITY_COUNT_SPLIT_ADJUSTED, GROSS_VALUE, TAX, FEE, CREATED_AT, UPDATED_AT, VERSION)
+      VALUES (1001, '2023-12-20', '10:00:00', (SELECT ID FROM DEPOT WHERE NAME = 'My first depot'),
+              (SELECT ID FROM SECURITY WHERE NAME = 'Amazon'), 'BUY', '1', null, '100', null, null,
+              CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 0);
+      """)
+  void updateHistoricalPrices_tradeDateWithoutPriceAndDelivered_isPricedBySource() {
+    respondWithAmznAndPinsFixtures(false);
+    long priceCount = priceRepository.count();
+
+    subject.updateHistoricalPrices();
+
+    HistoricalSecurityPriceEntity price = findAmznPrice(LocalDate.of(2023, DECEMBER, 20));
+    // the fixture's price for Dec 20, not the trade price of BUY 1001: 100 / 1 share
+    assertThat(price.getPrice()).isEqualByComparingTo("140.94");
+    assertThat(price.getDataSourceId()).isEqualTo(101L);
+    // the fixture's AMZN trading days Dec 14 to Dec 29; the PINS prices exist already
+    assertThat(priceRepository.count()).isEqualTo(priceCount + 10);
+  }
+
+  @Test
+  @SqlMergeMode(MERGE)
+  @Sql(statements = """
+      DELETE FROM HISTORICAL_SECURITY_PRICE
+      WHERE SECURITY_ID = (SELECT ID FROM SECURITY WHERE NAME = 'Hensoldt') AND DATE = '2020-12-14';
+      DELETE FROM HISTORICAL_SECURITY_PRICE
+      WHERE SECURITY_ID = (SELECT ID FROM SECURITY WHERE NAME = 'Volkswagen VZ') AND DATE = '2020-04-03';
+      """)
+  void updateHistoricalPrices_derivingFailsForOneSecurity_otherSecuritiesArePriced() {
+    // Precondition: December 14, 2020, has an eligible transaction for HAG
+    assertThat(getTradeCountExceptFreeBuys(HAG, LocalDate.of(2020, DECEMBER, 14))).isEqualTo(1);
+
+    doThrow(new IllegalStateException()).when(stockSplitService).getSplitMultiplierAfter(eq(HAG), any());
+    respondWithAmznAndPinsFixtures(false);
+    long priceCount = priceRepository.count();
+
+    subject.updateHistoricalPrices();
+
+    assertThat(priceRepository.findBySecurityIdAndDate(HAG, LocalDate.of(2020, DECEMBER, 14))).isEmpty();
+    assertEuroTradePrice(VW_VZ, LocalDate.of(2020, APRIL, 3), "98.91");
+    assertThat(priceRepository.count()).isEqualTo(priceCount + 1);
+  }
+
   private void respondWithAmznAndPinsFixtures(boolean includeYearRange) {
     respondWithFixture(mockServer,
         "https://stock-price.api/v1/AMZN?range=30d",
@@ -486,6 +695,13 @@ class HistoricalSecurityPriceUpdaterTest {
 
   private HistoricalSecurityPriceEntity findAmznPrice(LocalDate date) {
     return priceRepository.findBySecurityIdAndDate(AMZN, date).orElseThrow();
+  }
+
+  private void assertEuroTradePrice(long securityId, LocalDate date, String price) {
+    HistoricalSecurityPriceEntity stored = priceRepository.findBySecurityIdAndDate(securityId, date).orElseThrow();
+    assertThat(stored.getPrice()).isEqualByComparingTo(price);
+    assertThat(stored.getCurrency()).isEqualTo("EUR");
+    assertThat(stored.getDataSourceId()).isNull();
   }
 
   private void verifyAmznPricesDecember2023() {
