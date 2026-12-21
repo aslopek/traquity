@@ -73,7 +73,8 @@ export function createSecurity(effectArgs: CreateSecurityEffectArgs): Observable
       if (historicalSecurityPriceConfig) {
         actions.push(SecurityActions.updateHistoricalSecurityPriceConfig({
           securityId: security.id,
-          historicalSecurityPriceConfig
+          historicalSecurityPriceConfig,
+          removeExistingPrices: false
         }));
       }
 

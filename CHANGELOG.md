@@ -12,10 +12,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Update installer.** TraQuity installs a downloaded update itself when it closes, or right away with **Restart Now to update**.
 - **Rates of return in the performance breakdown.** The *Performance Breakdown* of a position or a group shows its XIRR, TTWROR and
   annualized TTWROR, together with the period they cover.
+- **Keep stored prices when changing a security's price configuration.** Saving a change on *Edit Security → Historical Prices* keeps the
+  prices fetched before. Turn on *Delete Stored Prices on Save* to replace them with the ones the changed configuration delivers.
 
 ### Fixed
 
 - With *Hide Absolute Values* on, the *Performance Breakdown* no longer shows the amounts of the cost basis in its info tooltip.
+- Saving a security's price configuration no longer fails when fetching its prices fails, e.g. without an internet connection. Before, the
+  dialog no longer showed the saved configuration, and every further save failed without a message until TraQuity was restarted.
 
 ## [1.7.1] - 2026-12-14
 

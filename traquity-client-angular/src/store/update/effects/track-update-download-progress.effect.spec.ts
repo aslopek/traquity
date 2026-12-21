@@ -1,7 +1,7 @@
 import {beforeEach, describe, expect, it} from '@jest/globals';
 import {Actions} from '@ngrx/effects';
 import {Action} from '@ngrx/store';
-import {EMPTY, Observable, tap} from 'rxjs';
+import {EMPTY, Observable} from 'rxjs';
 import {RunHelpers, TestScheduler} from 'rxjs/testing';
 import {UpdateDownloadProgress} from '../../../bridge/update-bridge.type';
 import {AppActions} from '../../app.actions';
@@ -22,15 +22,13 @@ describe('trackUpdateDownloadProgress', (): void => {
   let updateBridgeService: MockedUpdateBridgeService;
   let effectArgs: Omit<TrackUpdateDownloadProgressEffectArgs, 'actions$'>;
 
-  function expectEffect(expectedMarbles: string, expectedValues?: Record<string, Action>): Action[] {
-    const emitted: Action[] = [];
+  function expectEffect(expectedMarbles: string, expectedValues?: Record<string, Action>): void {
     scheduler.run(({cold, hot, expectObservable}: RunHelpers): void => {
       updateBridgeService.downloadProgress$ = cold(progressMarbles, progressValues);
       const actions$: Actions = new Actions(hot<Action>(actionMarbles, actionValues));
       const effect$: Observable<Action> = trackUpdateDownloadProgress({actions$, ...effectArgs});
-      expectObservable(effect$.pipe(tap((action: Action): number => emitted.push(action)))).toBe(expectedMarbles, expectedValues);
+      expectObservable(effect$).toBe(expectedMarbles, expectedValues);
     });
-    return emitted;
   }
 
   beforeEach((): void => {
@@ -70,7 +68,7 @@ describe('trackUpdateDownloadProgress', (): void => {
   });
 
   it('emits an action for every progress the bridge pushes', (): void => {
-    const emitted: Action[] = expectEffect('---d--e', {
+    expectEffect('---d--e', {
       d: UpdateActions.updateDownloadProgress({
         progress: {
           phase: 'downloading',
@@ -90,34 +88,11 @@ describe('trackUpdateDownloadProgress', (): void => {
         }
       })
     });
-
-    expect(emitted).toEqual([
-      UpdateActions.updateDownloadProgress({
-        progress: {
-          phase: 'downloading',
-          receivedBytes: 40,
-          totalBytes: 100,
-          bytesPerSecond: 10,
-          secondsRemaining: 6
-        }
-      }),
-      UpdateActions.updateDownloadProgress({
-        progress: {
-          phase: 'verifying',
-          receivedBytes: 0,
-          totalBytes: null,
-          bytesPerSecond: 0,
-          secondsRemaining: null
-        }
-      })
-    ]);
   });
 
   it('emits nothing when the bridge is not available', (): void => {
     updateBridgeService.available = false;
 
-    const emitted: Action[] = expectEffect('');
-
-    expect(emitted).toEqual([]);
+    expectEffect('');
   });
 });

@@ -681,6 +681,15 @@ HOver a security in the list and click the pen on the right to open **Edit Secur
 This is also where a prepared-but-disabled price configuration is switched on, for example for the Microsoft and Apple examples in a fresh
 database, once your API key is set.
 
+For a security that already has a price configuration, the **Historical Prices** tab shows **Delete Stored Prices on Save**. It decides what
+happens to the prices fetched from data sources when you save a change on that tab, and it is off whenever the dialog opens.
+
+- **Off** — the stored prices stay. New prices are fetched the next time TraQuity starts.
+- **On** — the stored prices fetched from data sources are deleted. An enabled configuration fetches its prices again right away.
+
+The prices of your buy and sell transactions stay either way, except on days a data source has delivered a price for. If fetching fails,
+e.g. without an internet connection, the changed configuration is saved anyway.
+
 ### Stock splits
 
 Open **Edit Security → Stock Splits**. The tab lists the recorded splits with ex-date, ratio and resulting multiplier, and a row to add one:

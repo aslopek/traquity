@@ -2,6 +2,7 @@ package de.as.traquity.price.security.historical;
 
 
 import static integration.MockServerUtils.respondWithFixture;
+import static integration.MockServerUtils.respondWithUnknownHost;
 import static integration.SecurityIds.AMZN;
 import static integration.SecurityIds.CRM;
 import static integration.SecurityIds.EQIX;
@@ -184,6 +185,50 @@ class UpdateHistoricalSecurityPriceConfigTest {
   }
 
   @Test
+  void changeDatasource_removeExistingPrices_fetchFails_ok() throws Exception {
+    respondWithUnknownHost(mockServer, "https://stock-price.api/v1/AMZ.DE?range=30d");
+    long otherSecuritiesPriceCount = priceRepository.count() - amznPrices().size();
+
+    MvcResult mvcResult = putConfig(AMZN, amznDataSource101, true).andExpect(status().isOk()).andReturn();
+    HistoricalSecurityPriceConfigReadDto responseBody = objectMapper.readValue(
+        mvcResult.getResponse().getContentAsString(), HistoricalSecurityPriceConfigReadDto.class);
+    assertThat(responseBody).isEqualTo(expectedRead(amznDataSource101, AMZN, 1L));
+
+    // verify database: config
+    HistoricalSecurityPriceConfigEntity configEntity = configRepository.findBySecurityId(AMZN).orElseThrow();
+    assertThat(configEntity.getVersion()).isOne();
+    assertThat(configEntity.getDataSourceId()).isEqualTo(101L);
+    assertThat(configEntity.getExternalSecurityId()).isEqualTo("AMZ.DE");
+    assertThat(configEntity.isActive()).isTrue();
+
+    // verify database: the fetch was attempted, the removed prices stay removed
+    mockServer.verify();
+    assertOnlyAmznPricesDerivedFromTrades();
+    assertThat(priceRepository.count() - amznPrices().size()).isEqualTo(otherSecuritiesPriceCount);
+  }
+
+  @Test
+  void deactivate_removeExistingPrices_noPricesFetched() throws Exception {
+    amznDataSource101.setIsActive(false);
+    long otherSecuritiesPriceCount = priceRepository.count() - amznPrices().size();
+
+    MvcResult mvcResult = putConfig(AMZN, amznDataSource101, true).andExpect(status().isOk()).andReturn();
+    HistoricalSecurityPriceConfigReadDto responseBody = objectMapper.readValue(
+        mvcResult.getResponse().getContentAsString(), HistoricalSecurityPriceConfigReadDto.class);
+    assertThat(responseBody).isEqualTo(expectedRead(amznDataSource101, AMZN, 1L));
+
+    // verify database: config
+    HistoricalSecurityPriceConfigEntity configEntity = configRepository.findBySecurityId(AMZN).orElseThrow();
+    assertThat(configEntity.getVersion()).isOne();
+    assertThat(configEntity.isActive()).isFalse();
+
+    // verify database: no fetch was attempted, the removed prices stay removed
+    mockServer.verify();
+    assertOnlyAmznPricesDerivedFromTrades();
+    assertThat(priceRepository.count() - amznPrices().size()).isEqualTo(otherSecuritiesPriceCount);
+  }
+
+  @Test
   void updateDatasource_conflict() throws Exception {
     HistoricalSecurityPriceConfigUpdateDto requestBody = new HistoricalSecurityPriceConfigUpdateDto();
     requestBody.setExternalSecurityId("CRM");
@@ -311,6 +356,21 @@ class UpdateHistoricalSecurityPriceConfigTest {
     assertThat(configRepository.count()).isEqualTo(configCount);
     assertThat(otherConfigs(EQIX)).usingRecursiveComparison().isEqualTo(othersBefore);
     assertThat(priceRepository.count()).isEqualTo(priceCount);
+  }
+
+  private List<HistoricalSecurityPriceEntity> amznPrices() {
+    return priceRepository.findAllBySecurityIdAndDateGreaterThanEqualOrderByDateAsc(AMZN, LocalDate.EPOCH);
+  }
+
+  private void assertOnlyAmznPricesDerivedFromTrades() {
+    List<HistoricalSecurityPriceEntity> prices = amznPrices();
+    // derived from transactions 1, 4, 5 and 12
+    assertThat(prices).extracting(HistoricalSecurityPriceEntity::getDate).containsExactly(
+        LocalDate.of(2020, JULY, 13),
+        LocalDate.of(2020, NOVEMBER, 9),
+        LocalDate.of(2020, NOVEMBER, 10),
+        LocalDate.of(2021, APRIL, 26));
+    assertThat(prices).extracting(HistoricalSecurityPriceEntity::getDataSourceId).containsOnlyNulls();
   }
 
   private List<HistoricalSecurityPriceConfigEntity> otherConfigs(long securityId) {

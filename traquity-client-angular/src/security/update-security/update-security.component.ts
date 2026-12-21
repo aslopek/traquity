@@ -1,7 +1,12 @@
-import {AfterViewInit, Component, inject, Inject,} from '@angular/core';
+import {AfterViewInit, Component, inject, Inject, Signal,} from '@angular/core';
 import {MatButtonModule} from '@angular/material/button';
 import {MatIconModule} from '@angular/material/icon';
+import {MatSlideToggleModule} from '@angular/material/slide-toggle';
 import {MatTabsModule} from '@angular/material/tabs';
+import {Store} from '@ngrx/store';
+import {AppState} from '../../store/app.state';
+import {getHistoricalSecurityPriceConfig} from '../../store/security/security.selector';
+import {HistoricalSecurityPriceConfigRead} from '../../gen/api/historical-security-price';
 import {TitleToolbarComponent} from '../../common/components/title-toolbar/title-toolbar.component';
 import {SecurityMasterDataComponent} from '../details/security-master-data/security-master-data.component';
 import {MAT_DIALOG_DATA, MatDialogRef} from '@angular/material/dialog';
@@ -20,6 +25,7 @@ export type UpdateSecurityDialogData = {
     MatButtonModule,
     MatTabsModule,
     MatIconModule,
+    MatSlideToggleModule,
     TitleToolbarComponent,
     SecurityMasterDataComponent,
     HistoricalPriceConfigComponent,
@@ -32,13 +38,16 @@ export type UpdateSecurityDialogData = {
 })
 export class UpdateSecurityComponent implements AfterViewInit {
   protected readonly securityId: number;
+  protected readonly storedHistoricalSecurityPriceConfig: Signal<HistoricalSecurityPriceConfigRead | null>;
   protected readonly updateSecurityStore: ReadableUpdateSecurityStore =
     inject(updateSecurityStore);
   private readonly dialogRef: MatDialogRef<UpdateSecurityComponent> =
     inject(MatDialogRef);
+  private readonly store: Store<AppState> = inject(Store);
 
   constructor(@Inject(MAT_DIALOG_DATA) dialogData: UpdateSecurityDialogData) {
     this.securityId = dialogData.securityId;
+    this.storedHistoricalSecurityPriceConfig = this.store.selectSignal(getHistoricalSecurityPriceConfig(this.securityId));
     this.updateSecurityStore.setSecurity(this.securityId);
   }
 

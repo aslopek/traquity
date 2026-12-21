@@ -22,6 +22,7 @@ export function setSecurity(signalStore: WritableSignalStore<UpdateSecurityState
     logoTouched: false,
     historicalSecurityPriceConfig: null,
     historicalSecurityPriceConfigTouched: false,
+    removeExistingPrices: false,
     dividendAnnouncementConfig: null,
     dividendAnnouncementConfigTouched: false
   } satisfies UpdateSecurityState);

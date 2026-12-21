@@ -1,7 +1,7 @@
 import {beforeEach, describe, expect, it, jest} from '@jest/globals';
 import {Actions} from '@ngrx/effects';
 import {Action} from '@ngrx/store';
-import {Observable, tap} from 'rxjs';
+import {Observable} from 'rxjs';
 import {RunHelpers, TestScheduler} from 'rxjs/testing';
 import {AvailableUpdate} from '../../../bridge/update-bridge.type';
 import {AppActions} from '../../app.actions';
@@ -24,15 +24,13 @@ describe('loadAvailableUpdate', (): void => {
   let updateBridgeService: MockedUpdateBridgeService;
   let effectArgs: Omit<LoadAvailableUpdateEffectArgs, 'actions$'>;
 
-  function expectEffect(expectedMarbles: string, expectedValues?: Record<string, Action>): Action[] {
-    const emitted: Action[] = [];
+  function expectEffect(expectedMarbles: string, expectedValues?: Record<string, Action>): void {
     scheduler.run(({cold, hot, expectObservable}: RunHelpers): void => {
       getAvailableUpdate.mockReturnValue(cold(responseMarbles, {v: availableUpdate}, new Error('GitHub is not reachable')));
       const actions$: Actions = new Actions(hot<Action>(actionMarbles, actionValues));
       const effect$: Observable<Action> = loadAvailableUpdate({actions$, ...effectArgs});
-      expectObservable(effect$.pipe(tap((action: Action): number => emitted.push(action)))).toBe(expectedMarbles, expectedValues);
+      expectObservable(effect$).toBe(expectedMarbles, expectedValues);
     });
-    return emitted;
   }
 
   beforeEach((): void => {
@@ -64,7 +62,7 @@ describe('loadAvailableUpdate', (): void => {
   });
 
   it('loads the available update through the bridge', (): void => {
-    const emitted: Action[] = expectEffect('---d', {
+    expectEffect('---d', {
       d: UpdateActions.loadAvailableUpdateDone({
         availableUpdate: {
           version: '1.6.0',
@@ -76,18 +74,6 @@ describe('loadAvailableUpdate', (): void => {
       })
     });
 
-    expect(emitted).toEqual([
-      UpdateActions.loadAvailableUpdateDone({
-        availableUpdate: {
-          version: '1.6.0',
-          notes: '## Added',
-          archiveSizeBytes: 160000000,
-          platform: 'win32',
-          arch: 'x64'
-        }
-      })
-    ]);
-
     expect(getAvailableUpdate).toHaveBeenCalledTimes(1);
     expect(getAvailableUpdate).toHaveBeenCalledWith();
   });
@@ -95,27 +81,22 @@ describe('loadAvailableUpdate', (): void => {
   it('loads no available update for the running version', (): void => {
     availableUpdate = null;
 
-    const emitted: Action[] = expectEffect('---d', {
+    expectEffect('---d', {
       d: UpdateActions.loadAvailableUpdateDone({availableUpdate: null})
     });
-
-    expect(emitted).toEqual([UpdateActions.loadAvailableUpdateDone({availableUpdate: null})]);
   });
 
   it('emits nothing when the bridge call is rejected', (): void => {
     responseMarbles = '--#';
 
-    const emitted: Action[] = expectEffect('');
-
-    expect(emitted).toEqual([]);
+    expectEffect('');
   });
 
   it('emits nothing and calls no bridge when the bridge is not available', (): void => {
     updateBridgeService.available = false;
 
-    const emitted: Action[] = expectEffect('');
+    expectEffect('');
 
-    expect(emitted).toEqual([]);
     expect(getAvailableUpdate).not.toHaveBeenCalled();
   });
 });

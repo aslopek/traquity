@@ -1,7 +1,7 @@
 import {beforeEach, describe, expect, it, jest} from '@jest/globals';
 import {Actions} from '@ngrx/effects';
 import {Action, Store} from '@ngrx/store';
-import {Observable, of, tap} from 'rxjs';
+import {Observable, of} from 'rxjs';
 import {RunHelpers, TestScheduler} from 'rxjs/testing';
 import {AvailableUpdate, UpdateDownloadOutcome} from '../../../bridge/update-bridge.type';
 import {AppState} from '../../app.state';
@@ -24,15 +24,13 @@ describe('downloadUpdate', (): void => {
   let downloadUpdateMock: jest.Mock<DownloadUpdate>;
   let effectArgs: Omit<DownloadUpdateEffectArgs, 'actions$'>;
 
-  function expectEffect(expectedMarbles: string, expectedValues?: Record<string, Action>): Action[] {
-    const emitted: Action[] = [];
+  function expectEffect(expectedMarbles: string, expectedValues?: Record<string, Action>): void {
     scheduler.run(({cold, hot, expectObservable}: RunHelpers): void => {
       downloadUpdateMock.mockReturnValue(cold(responseMarbles, {o: outcome}, new Error('An update download is already running')));
       const actions$: Actions = new Actions(hot<Action>(actionMarbles, actionValues));
       const effect$: Observable<Action> = downloadUpdate({actions$, ...effectArgs});
-      expectObservable(effect$.pipe(tap((action: Action): number => emitted.push(action)))).toBe(expectedMarbles, expectedValues);
+      expectObservable(effect$).toBe(expectedMarbles, expectedValues);
     });
-    return emitted;
   }
 
   beforeEach((): void => {
@@ -68,11 +66,10 @@ describe('downloadUpdate', (): void => {
   });
 
   it('downloads through the bridge and marks the update ready', (): void => {
-    const emitted: Action[] = expectEffect('---c', {
+    expectEffect('---c', {
       c: UpdateActions.updateReady()
     });
 
-    expect(emitted).toEqual([UpdateActions.updateReady()]);
     expect(select).toHaveBeenCalledTimes(1);
     expect(select).toHaveBeenCalledWith(getAvailableUpdate);
     expect(downloadUpdateMock).toHaveBeenCalledTimes(1);
@@ -82,11 +79,10 @@ describe('downloadUpdate', (): void => {
   it('passes on the choice to keep the Java runtime', (): void => {
     actionMarbles = '-k';
 
-    const emitted: Action[] = expectEffect('---c', {
+    expectEffect('---c', {
       c: UpdateActions.updateReady()
     });
 
-    expect(emitted).toEqual([UpdateActions.updateReady()]);
     expect(downloadUpdateMock).toHaveBeenCalledTimes(1);
     expect(downloadUpdateMock).toHaveBeenCalledWith(true);
   });
@@ -94,52 +90,43 @@ describe('downloadUpdate', (): void => {
   it('fails the update with the unpacking message for an archive that could not be unpacked', (): void => {
     outcome = {status: 'unpackFailed'};
 
-    const emitted: Action[] = expectEffect('---f', {
+    expectEffect('---f', {
       f: UpdateActions.updateDownloadFailed({message: 'TraQuity 1.6.0 could not be unpacked.'})
     });
-
-    expect(emitted).toEqual([UpdateActions.updateDownloadFailed({message: 'TraQuity 1.6.0 could not be unpacked.'})]);
   });
 
   it('fails the download with the verification message for an unverified archive', (): void => {
     outcome = {status: 'unverified'};
 
-    const emitted: Action[] = expectEffect('---f', {
+    expectEffect('---f', {
       f: UpdateActions.updateDownloadFailed({message: 'The download of TraQuity 1.6.0 could not be verified.'})
     });
-
-    expect(emitted).toEqual([UpdateActions.updateDownloadFailed({message: 'The download of TraQuity 1.6.0 could not be verified.'})]);
   });
 
   it('fails the download with the failure message for a failed download', (): void => {
     outcome = {status: 'failed'};
 
-    const emitted: Action[] = expectEffect('---f', {
+    expectEffect('---f', {
       f: UpdateActions.updateDownloadFailed({message: 'The download of TraQuity 1.6.0 failed.'})
     });
-
-    expect(emitted).toEqual([UpdateActions.updateDownloadFailed({message: 'The download of TraQuity 1.6.0 failed.'})]);
   });
 
   it('fails the download with the failure message when the bridge call is rejected', (): void => {
     responseMarbles = '--#';
 
-    const emitted: Action[] = expectEffect('---f', {
+    expectEffect('---f', {
       f: UpdateActions.updateDownloadFailed({message: 'The download of TraQuity 1.6.0 failed.'})
     });
-
-    expect(emitted).toEqual([UpdateActions.updateDownloadFailed({message: 'The download of TraQuity 1.6.0 failed.'})]);
   });
 
   it('drops a download requested while one runs', (): void => {
     actionMarbles = '-a-a';
     responseMarbles = '---(o|)';
 
-    const emitted: Action[] = expectEffect('----c', {
+    expectEffect('----c', {
       c: UpdateActions.updateReady()
     });
 
-    expect(emitted).toEqual([UpdateActions.updateReady()]);
     expect(downloadUpdateMock).toHaveBeenCalledTimes(1);
     expect(downloadUpdateMock).toHaveBeenCalledWith(false);
   });
@@ -147,9 +134,8 @@ describe('downloadUpdate', (): void => {
   it('downloads nothing without an available update', (): void => {
     availableUpdate = null;
 
-    const emitted: Action[] = expectEffect('-');
+    expectEffect('-');
 
-    expect(emitted).toEqual([]);
     expect(downloadUpdateMock).not.toHaveBeenCalled();
   });
 });

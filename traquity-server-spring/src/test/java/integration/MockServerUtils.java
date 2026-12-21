@@ -2,10 +2,12 @@ package integration;
 
 import static org.springframework.test.web.client.match.MockRestRequestMatchers.method;
 import static org.springframework.test.web.client.match.MockRestRequestMatchers.requestTo;
+import static org.springframework.test.web.client.response.MockRestResponseCreators.withException;
 import static org.springframework.test.web.client.response.MockRestResponseCreators.withStatus;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.net.UnknownHostException;
 import lombok.experimental.UtilityClass;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
@@ -38,5 +40,10 @@ public final class MockServerUtils {
   public static void respondWithStatus(MockRestServiceServer mockRestServiceServer, String url, HttpStatus status) {
     mockRestServiceServer.expect(ExpectedCount.once(), requestTo(url)).andExpect(method(HttpMethod.GET))
         .andRespond(withStatus(status));
+  }
+
+  public static void respondWithUnknownHost(MockRestServiceServer mockRestServiceServer, String url) {
+    mockRestServiceServer.expect(ExpectedCount.once(), requestTo(url)).andExpect(method(HttpMethod.GET))
+        .andRespond(withException(new UnknownHostException()));
   }
 }

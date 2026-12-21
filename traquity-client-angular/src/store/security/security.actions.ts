@@ -49,6 +49,7 @@ export type LoadHistoricalSecurityPriceConfigDoneActionArgs = {
 export type UpdateHistoricalSecurityPriceConfigActionArgs = {
   securityId: number
   historicalSecurityPriceConfig: HistoricalSecurityPriceConfigCreate
+  removeExistingPrices: boolean
 };
 
 export type UpdateHistoricalSecurityPriceConfigDoneActionArgs = {

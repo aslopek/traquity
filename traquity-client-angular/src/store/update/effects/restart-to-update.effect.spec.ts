@@ -1,7 +1,7 @@
 import {beforeEach, describe, expect, it, jest} from '@jest/globals';
 import {Actions} from '@ngrx/effects';
 import {Action} from '@ngrx/store';
-import {Observable, tap} from 'rxjs';
+import {Observable} from 'rxjs';
 import {RunHelpers, TestScheduler} from 'rxjs/testing';
 import {UpdateActions} from '../update.actions';
 import {restartToUpdate, RestartToUpdateEffectArgs} from './restart-to-update.effect';
@@ -13,14 +13,12 @@ describe('restartToUpdate', (): void => {
   let restartToUpdateMock: jest.Mock<() => void>;
   let effectArgs: Omit<RestartToUpdateEffectArgs, 'actions$'>;
 
-  function expectEffect(expectedMarbles: string, expectedValues?: Record<string, unknown>): unknown[] {
-    const emitted: unknown[] = [];
+  function expectEffect(expectedMarbles: string, expectedValues?: Record<string, unknown>): void {
     scheduler.run(({hot, expectObservable}: RunHelpers): void => {
       const actions$: Actions = new Actions(hot<Action>(actionMarbles, actionValues));
       const effect$: Observable<unknown> = restartToUpdate({actions$, ...effectArgs});
-      expectObservable(effect$.pipe(tap((value: unknown): number => emitted.push(value)))).toBe(expectedMarbles, expectedValues);
+      expectObservable(effect$).toBe(expectedMarbles, expectedValues);
     });
-    return emitted;
   }
 
   beforeEach((): void => {
@@ -38,11 +36,10 @@ describe('restartToUpdate', (): void => {
   });
 
   it('asks the bridge to restart to update', (): void => {
-    const emitted: unknown[] = expectEffect('-r', {
+    expectEffect('-r', {
       r: UpdateActions.restartToUpdate()
     });
 
-    expect(emitted).toEqual([UpdateActions.restartToUpdate()]);
     expect(restartToUpdateMock).toHaveBeenCalledTimes(1);
     expect(restartToUpdateMock).toHaveBeenCalledWith();
   });

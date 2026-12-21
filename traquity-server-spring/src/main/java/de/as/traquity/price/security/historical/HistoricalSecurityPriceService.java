@@ -89,8 +89,9 @@ public interface HistoricalSecurityPriceService {
 
   /**
    * Stores a new configuration for fetching the prices of a security from a data source. If {@code config} is active, the prices are
-   * fetched from the data source and stored right away. For a data source that identifies securities by ISIN, the given external security
-   * ID is dropped, and the returned configuration has the security's ISIN in its place.
+   * fetched from the data source and stored right away. A failed fetch leaves the configuration stored, without prices from the data
+   * source. For a data source that identifies securities by ISIN, the given external security ID is dropped, and the returned configuration
+   * has the security's ISIN in its place.
    *
    * @param config the configuration to store
    * @return the stored configuration
@@ -102,17 +103,24 @@ public interface HistoricalSecurityPriceService {
       throws BadRequestException, ConflictException, NotFoundException;
 
   /**
-   * Replaces the configuration for fetching the prices of a security from a data source. Fetches no prices. For a data source that
-   * identifies securities by ISIN, the given external security ID is dropped, and the returned configuration has the security's ISIN in
-   * its place.
+   * Replaces the configuration for fetching the prices of a security from a data source. With {@code removeExistingPrices}, the security's
+   * prices from data sources are deleted, and if {@code config} is active, its prices are fetched from the data source and stored right
+   * away. A failed fetch leaves the configuration replaced, without prices from data sources. Without {@code removeExistingPrices}, no
+   * prices are deleted or fetched. For a data source that identifies securities by ISIN, the given external security ID is dropped, and the
+   * returned configuration has the security's ISIN in its place.
+   * <p>
+   * Prices derived from transactions are not deleted, even if {@code removeExistingPrices == true}. However, if the new data source
+   * provides prices for days on which transaction-derived prices already exist, the derived prices will be replaced by those from the data
+   * source.
    *
-   * @param config the new configuration, with the version of the one it replaces
+   * @param config               the new configuration, with the version of the one it replaces
+   * @param removeExistingPrices whether to replace the security's prices from data sources with the ones {@code config} delivers
    * @return the stored configuration
    * @throws BadRequestException when the data source does not exist, or {@code config} has no external security ID for a data source that
    *     needs one
    * @throws ConflictException   when {@code config}'s version is not the stored one
    * @throws NotFoundException   when the security has no configuration
    */
-  HistoricalSecurityPriceConfig updateConfig(HistoricalSecurityPriceConfig config)
+  HistoricalSecurityPriceConfig updateConfig(HistoricalSecurityPriceConfig config, boolean removeExistingPrices)
       throws BadRequestException, ConflictException, NotFoundException;
 }
