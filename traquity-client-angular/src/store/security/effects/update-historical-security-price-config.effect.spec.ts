@@ -176,11 +176,11 @@ describe('updateHistoricalSecurityPriceConfigEffect', (): void => {
     expect(updateConfigApi).not.toHaveBeenCalled();
   });
 
-  it('returns a done action without a config when the save fails', (): void => {
+  it('returns a failed action with a message when the save fails', (): void => {
     responseMarbles = '--#';
 
-    expectEffect('---d', {
-      d: SecurityActions.updateHistoricalSecurityPriceConfigDone({securityId: 1})
+    expectEffect('---f', {
+      f: SecurityActions.updateHistoricalSecurityPriceConfigFailed({message: 'The historical price configuration could not be saved.'})
     });
   });
 

@@ -45,7 +45,8 @@ describe('loadPage', (): void => {
       lastPage: 1,
       pageSize: 25,
       items: [
-        securityReadFactory({id: 1})
+        securityReadFactory({id: 1}),
+        securityReadFactory({id: 2})
       ]
     };
     searchParams = {search: 'apple'};
@@ -66,12 +67,21 @@ describe('loadPage', (): void => {
     signalStore = {} as WritableSignalStore<SecurityPageState>;
   });
 
-  it('loads the page of the search in the request currency and keeps it with the search', (): void => {
+  it('loads the page of the search in the request currency, keeps it with the search and loads the configs of its securities', (): void => {
     loadPage(signalStore, globalStore, securityApi, 1, searchParams);
 
     expect(selectSignal.mock.calls).toEqual([[requestCurrency]]);
     expect(getSecurities.mock.calls).toEqual([[1, undefined, undefined, 'apple', undefined, 'USD']]);
-    expect(dispatch.mock.calls).toEqual([[SecurityActions.setSecurities({securities: [securityReadFactory({id: 1})]})]]);
+    expect(dispatch.mock.calls).toEqual([
+      [SecurityActions.setSecurities({
+        securities: [
+          securityReadFactory({id: 1}),
+          securityReadFactory({id: 2})
+        ]
+      })],
+      [SecurityActions.loadHistoricalSecurityPriceConfig({securityId: 1})],
+      [SecurityActions.loadHistoricalSecurityPriceConfig({securityId: 2})]
+    ]);
     expect(patchStateMock.mock.calls).toEqual([[signalStore, {
       page,
       searchParams

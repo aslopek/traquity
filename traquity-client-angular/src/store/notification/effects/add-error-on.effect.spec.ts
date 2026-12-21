@@ -3,6 +3,7 @@ import {Actions} from '@ngrx/effects';
 import {Action} from '@ngrx/store';
 import {Observable} from 'rxjs';
 import {RunHelpers, TestScheduler} from 'rxjs/testing';
+import {SecurityActions} from '../../security/security.actions';
 import {UpdateActions} from '../../update/update.actions';
 import {NotificationActions} from '../notification.actions';
 import {addErrorOn} from './add-error-on.effect';
@@ -25,16 +26,18 @@ describe('addErrorOn', (): void => {
       expect(actual).toEqual(expected);
     });
 
-    actionMarbles = '-f';
+    actionMarbles = '-f-c';
 
     actionValues = {
-      f: UpdateActions.updateDownloadFailed({message: 'The download of TraQuity 1.6.0 failed.'})
+      f: UpdateActions.updateDownloadFailed({message: 'The download of TraQuity 1.6.0 failed.'}),
+      c: SecurityActions.updateHistoricalSecurityPriceConfigFailed({message: 'The historical price configuration could not be saved.'})
     };
   });
 
-  it('adds the message of a failed update download as an error', (): void => {
-    expectEffect('-e', {
-      e: NotificationActions.addError({message: 'The download of TraQuity 1.6.0 failed.'})
+  it('adds the message of a failed update download or historical price configuration save as an error', (): void => {
+    expectEffect('-e-g', {
+      e: NotificationActions.addError({message: 'The download of TraQuity 1.6.0 failed.'}),
+      g: NotificationActions.addError({message: 'The historical price configuration could not be saved.'})
     });
   });
 });

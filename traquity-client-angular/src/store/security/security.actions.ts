@@ -54,7 +54,11 @@ export type UpdateHistoricalSecurityPriceConfigActionArgs = {
 
 export type UpdateHistoricalSecurityPriceConfigDoneActionArgs = {
   securityId: number
-  historicalSecurityPriceConfig?: HistoricalSecurityPriceConfigRead
+  historicalSecurityPriceConfig: HistoricalSecurityPriceConfigRead
+};
+
+export type UpdateHistoricalSecurityPriceConfigFailedActionArgs = {
+  message: string
 };
 
 export type LoadHistoricalSecurityPriceDataSourcesDoneActionArgs = {
@@ -116,6 +120,7 @@ export const SecurityActions = createActionGroup({
     'Delete Historical Security Price Data Source Done': props<DeleteHistoricalSecurityPriceDataSourceDoneActionArgs>(),
 
     'Update Historical Security Price Config': props<UpdateHistoricalSecurityPriceConfigActionArgs>(),
-    'Update Historical Security Price Config Done': props<UpdateHistoricalSecurityPriceConfigDoneActionArgs>()
+    'Update Historical Security Price Config Done': props<UpdateHistoricalSecurityPriceConfigDoneActionArgs>(),
+    'Update Historical Security Price Config Failed': props<UpdateHistoricalSecurityPriceConfigFailedActionArgs>()
   }
 });

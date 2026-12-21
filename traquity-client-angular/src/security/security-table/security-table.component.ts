@@ -27,6 +27,11 @@ import {toObservable} from '@angular/core/rxjs-interop';
 import {take} from 'rxjs';
 import {MatDialog} from '@angular/material/dialog';
 import {UpdateSecurityComponent, UpdateSecurityDialogData,} from '../update-security/update-security.component';
+import {MatIconButton} from '@angular/material/button';
+import {Store} from '@ngrx/store';
+import {AppState} from '../../store/app.state';
+import {HistoricalSecurityPriceConfigs} from '../../store/security/security.state';
+import {getHistoricalSecurityPriceConfigs} from '../../store/security/security.selector';
 
 @Component({
   selector: 'app-security-table',
@@ -46,6 +51,7 @@ import {UpdateSecurityComponent, UpdateSecurityDialogData,} from '../update-secu
     SecuritySymbolsPipe,
     PriceIconPipePipe,
     MatIcon,
+    MatIconButton,
     MatTooltip,
     TqDatePipe,
     MatSliderThumb,
@@ -71,6 +77,8 @@ export class SecurityTableComponent {
   ] as const;
   protected readonly securityPageStore: ReadableSecurityPageStore =
     inject(securityPageStore);
+  protected readonly historicalSecurityPriceConfigs: Signal<HistoricalSecurityPriceConfigs> =
+    inject<Store<AppState>>(Store).selectSignal(getHistoricalSecurityPriceConfigs);
   protected readonly matPaginator: Signal<MatPaginator | undefined> =
     viewChild(MatPaginator);
   private readonly dialog: MatDialog = inject(MatDialog);

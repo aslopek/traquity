@@ -14,6 +14,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   annualized TTWROR, together with the period they cover.
 - **Keep stored prices when changing a security's price configuration.** Saving a change on *Edit Security → Historical Prices* keeps the
   prices fetched before. Turn on *Delete Stored Prices on Save* to replace them with the ones the changed configuration delivers.
+- **Resume price updates from the securities list.** A security whose price configuration is disabled shows a resume button in the
+  *Price TTM* column instead of the slider or the outdated marker. Pressing it enables the configuration again and keeps its data source,
+  its external security ID and the stored prices.
 
 ### Fixed
 
