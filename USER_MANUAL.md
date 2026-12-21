@@ -728,6 +728,9 @@ currency is left out (see [Currency conversion](#currency-conversion)). An icon 
 six days or no price of the last 52 weeks is left. Hovering it shows the date of the last known price. A security without any price shows
 no icon and no slider.
 
+A security whose price configuration is disabled under **Edit Security → Historical Prices** shows a resume button instead of the slider or
+the icon. Pressing it enables the configuration again. Its data source, its external security ID and the stored prices stay as they are.
+
 Clicking a row opens the security's detail view with the historical price chart. The chart starts in the currency of the selected depots, or
 in EUR while no depot is selected. Pick another **Currency** below the chart to see the prices in it. The chart always shows a currency. A
 weekday without a price of its own shows the latest price before it, up to today.

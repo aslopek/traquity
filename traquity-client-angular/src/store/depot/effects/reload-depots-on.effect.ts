@@ -1,5 +1,5 @@
 import {Actions, ofType} from '@ngrx/effects';
-import {filter, map, merge, Observable} from 'rxjs';
+import {map, merge, Observable} from 'rxjs';
 import {Action} from '@ngrx/store';
 import {DepotActions} from '../depot.actions';
 import {SecurityActions} from '../../security/security.actions';
@@ -17,8 +17,7 @@ export function reloadDepotsOn(effectArgs: ReloadDepotsOnEffectArgs): Observable
   const {actions$} = effectArgs;
   return merge(
     actions$.pipe(
-      ofType(SecurityActions.updateHistoricalSecurityPriceConfigDone),
-      filter(({historicalSecurityPriceConfig}): boolean => historicalSecurityPriceConfig !== undefined)
+      ofType(SecurityActions.updateHistoricalSecurityPriceConfigDone)
     )
   ).pipe(
     map((): Action => DepotActions.reloadDepots())
