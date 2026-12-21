@@ -12,6 +12,7 @@ import {setMasterData} from './methods/set-master-data';
 import {persist} from './methods/persist';
 import {HistoricalSecurityPriceConfigCreate} from '../../../gen/api/historical-security-price';
 import {setHistoricalSecurityPriceConfig} from './methods/set-historical-security-price-config';
+import {setRemoveExistingPrices} from './methods/set-remove-existing-prices';
 import {historicalSecurityPriceConfigValid} from './computed/historical-security-price-config-valid';
 import {setUntouched} from './methods/set-untouched';
 import {DividendAnnouncementConfigChangedEvent} from '../../details/dividend-announcement/dividend-announcement-config.component';
@@ -33,6 +34,7 @@ export type UpdateSecurityMethods = {
   setMasterData: (masterData: SecurityCreate | null) => void
   setSecurity: (securityId: number) => void
   setHistoricalSecurityPriceConfig: (config: HistoricalSecurityPriceConfigCreate | null) => void
+  setRemoveExistingPrices: (removeExistingPrices: boolean) => void
   setDividendAnnouncementConfig: (config: DividendAnnouncementConfigChangedEvent | null) => void
 };
 
@@ -44,11 +46,12 @@ export type UpdateSecurityState = {
   logoTouched: boolean
   historicalSecurityPriceConfig: HistoricalSecurityPriceConfigCreate | null
   historicalSecurityPriceConfigTouched: boolean
+  removeExistingPrices: boolean
   dividendAnnouncementConfig: DividendAnnouncementConfigChangedEvent | null
   dividendAnnouncementConfigTouched: boolean
 };
 
-const initialState: UpdateSecurityState = {
+export const initialState: UpdateSecurityState = {
   securityId: null,
   masterData: null,
   logo: null,
@@ -56,6 +59,7 @@ const initialState: UpdateSecurityState = {
   logoTouched: false,
   historicalSecurityPriceConfig: null,
   historicalSecurityPriceConfigTouched: false,
+  removeExistingPrices: false,
   dividendAnnouncementConfig: null,
   dividendAnnouncementConfigTouched: false,
 } as const;
@@ -83,6 +87,7 @@ export const updateSecurityStore = signalStore(
       setSecurity: (securityId: number) => setSecurity(signalStore, globalStore, securityId),
       setHistoricalSecurityPriceConfig: (config: HistoricalSecurityPriceConfigCreate | null) =>
         setHistoricalSecurityPriceConfig(signalStore, config),
+      setRemoveExistingPrices: (removeExistingPrices: boolean) => setRemoveExistingPrices(signalStore, removeExistingPrices),
       setDividendAnnouncementConfig: (config: DividendAnnouncementConfigChangedEvent | null) =>
         setDividendAnnouncementConfig(signalStore, config)
     };

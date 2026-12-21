@@ -196,6 +196,9 @@ paths:
       tags:
         - HistoricalSecurityPriceConfig
       operationId: createHistoricalSecurityPriceConfig
+      description: >
+        An active config has its prices loaded from the data source right away. A failed load leaves the config created and does not
+        fail the request.
       requestBody:
         required: true
         content:
@@ -233,7 +236,8 @@ paths:
           description: >
             If true, will remove the prices loaded from data sources. Prices derived from buy and sell transactions stay.
             In case the configuration is deactivated, no new prices will be loaded. Otherwise, the removed prices will be
-            replaced with whatever the new config yields.
+            replaced with whatever the new config yields. A failed load leaves the config updated, without the removed prices,
+            and does not fail the request. If false, no prices are removed or loaded.
           schema:
             type: boolean
             nullable: false

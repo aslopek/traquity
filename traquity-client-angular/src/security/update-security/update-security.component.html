@@ -41,6 +41,15 @@
                                      [isin]="updateSecurityStore.masterData()?.isin"
                                      (configChanged)="updateSecurityStore.setHistoricalSecurityPriceConfig($event)">
         </app-historical-price-config>
+
+        @if (storedHistoricalSecurityPriceConfig() !== null) {
+            <div class="update-security__remove-existing-prices">
+                <mat-slide-toggle [checked]="updateSecurityStore.removeExistingPrices()"
+                                  (change)="updateSecurityStore.setRemoveExistingPrices($event.checked)">
+                    Delete Stored Prices on Save
+                </mat-slide-toggle>
+            </div>
+        }
     </mat-tab>
 
     <mat-tab>

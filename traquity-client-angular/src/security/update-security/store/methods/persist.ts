@@ -1,5 +1,5 @@
 import {WritableSignalStore} from '../../../../common/types/signal-store.type';
-import {UpdateSecurityComputed, UpdateSecurityState} from '../update-security.store';
+import {UpdateSecurityState} from '../update-security.store';
 import {Store} from '@ngrx/store';
 import {AppState} from '../../../../store/app.state';
 import {SecurityCreate} from '../../../../gen/api/security';
@@ -10,7 +10,7 @@ import {DividendAnnouncementConfigApi} from '../../../../gen/api/notification/di
 import {DividendAnnouncementConfigChangedEvent} from '../../../details/dividend-announcement/dividend-announcement-config.component';
 import {catchError, EMPTY, Observable, take} from 'rxjs';
 
-export function persist(signalStore: WritableSignalStore<UpdateSecurityState, UpdateSecurityComputed>,
+export function persist(signalStore: WritableSignalStore<UpdateSecurityState>,
                         globalStore: Store<AppState>,
                         dividendAnnouncementConfigApi: DividendAnnouncementConfigApi): void {
   const securityId: number | null = signalStore.securityId();
@@ -39,7 +39,8 @@ export function persist(signalStore: WritableSignalStore<UpdateSecurityState, Up
   if (historicalSecurityPriceConfigTouched && historicalSecurityPriceConfig !== null) {
     globalStore.dispatch(SecurityActions.updateHistoricalSecurityPriceConfig({
       securityId,
-      historicalSecurityPriceConfig
+      historicalSecurityPriceConfig,
+      removeExistingPrices: signalStore.removeExistingPrices()
     }));
   }
 

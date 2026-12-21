@@ -1,5 +1,5 @@
 import {beforeEach, describe, expect, it, jest} from '@jest/globals';
-import {Observable, tap} from 'rxjs';
+import {Observable} from 'rxjs';
 import {RunHelpers, TestScheduler} from 'rxjs/testing';
 import {Actions} from '@ngrx/effects';
 import {Action} from '@ngrx/store';
@@ -19,15 +19,13 @@ describe('setChristmasTheme', (): void => {
   let setClientConfigValue: jest.Mock<SetClientConfigValue>;
   let effectArgs: Omit<SetChristmasThemeEffectArgs, 'actions$'>;
 
-  function expectEffect(expectedMarbles: string, expectedValues?: Record<string, Action>): Action[] {
-    const emitted: Action[] = [];
+  function expectEffect(expectedMarbles: string, expectedValues?: Record<string, Action>): void {
     scheduler.run(({cold, hot, expectObservable}: RunHelpers): void => {
       setClientConfigValue.mockReturnValue(cold(configResponseMarbles));
       const actions$: Actions = new Actions(hot<Action>(actionMarbles, actionValues));
       const effect$: Observable<Action> = setChristmasTheme({actions$, ...effectArgs});
-      expectObservable(effect$.pipe(tap((action: Action): number => emitted.push(action)))).toBe(expectedMarbles, expectedValues);
+      expectObservable(effect$).toBe(expectedMarbles, expectedValues);
     });
-    return emitted;
   }
 
   beforeEach((): void => {
@@ -53,11 +51,10 @@ describe('setChristmasTheme', (): void => {
   });
 
   it('stores the value and emits Set Christmas Theme Done', (): void => {
-    const emitted: Action[] = expectEffect('----d', {
+    expectEffect('----d', {
       d: AppConfigActions.setChristmasThemeDone({christmasTheme: false})
     });
 
-    expect(emitted).toEqual([AppConfigActions.setChristmasThemeDone({christmasTheme: false})]);
     expect(setClientConfigValue).toHaveBeenCalledTimes(1);
     expect(setClientConfigValue).toHaveBeenCalledWith(clientId, 'app-config.christmas-theme', 'false');
   });
@@ -65,25 +62,19 @@ describe('setChristmasTheme', (): void => {
   it('emits Set Christmas Theme Done with the requested value when storing fails', (): void => {
     configResponseMarbles = '---#';
 
-    const emitted: Action[] = expectEffect('----d', {
+    expectEffect('----d', {
       d: AppConfigActions.setChristmasThemeDone({christmasTheme: false})
     });
-
-    expect(emitted).toEqual([AppConfigActions.setChristmasThemeDone({christmasTheme: false})]);
   });
 
   it('stores a value requested while another is in flight after it, in order', (): void => {
     actionMarbles = '-ab';
 
-    const emitted: Action[] = expectEffect('----d--e', {
+    expectEffect('----d--e', {
       d: AppConfigActions.setChristmasThemeDone({christmasTheme: false}),
       e: AppConfigActions.setChristmasThemeDone({christmasTheme: true})
     });
 
-    expect(emitted).toEqual([
-      AppConfigActions.setChristmasThemeDone({christmasTheme: false}),
-      AppConfigActions.setChristmasThemeDone({christmasTheme: true})
-    ]);
     expect(setClientConfigValue.mock.calls).toEqual([
       [clientId, 'app-config.christmas-theme', 'false'],
       [clientId, 'app-config.christmas-theme', 'true']

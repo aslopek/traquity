@@ -1,5 +1,5 @@
 import {beforeEach, describe, expect, it, jest} from '@jest/globals';
-import {BehaviorSubject, Observable, tap} from 'rxjs';
+import {BehaviorSubject, Observable} from 'rxjs';
 import {RunHelpers, TestScheduler} from 'rxjs/testing';
 import {Actions} from '@ngrx/effects';
 import {Action, Store} from '@ngrx/store';
@@ -30,17 +30,15 @@ describe('updateSecurity', (): void => {
   let updateSecurityApi: jest.Mock<UpdateSecurity>;
   let effectArgs: UpdateSecurityEffectArgs;
 
-  function expectEffect(expectedMarbles: string, expectedValues?: Record<string, Action>): Action[] {
-    const emitted: Action[] = [];
+  function expectEffect(expectedMarbles: string, expectedValues?: Record<string, Action>): void {
     scheduler.run(({cold, hot, expectObservable}: RunHelpers): void => {
       updateSecurityApi.mockReturnValue(cold(responseMarbles, {s: updatedSecurity}));
       hot(storeChangeMarbles).subscribe((): void => securityInStore.next(securityInStoreLater));
       hot(currencyChangeMarbles).subscribe((): void => requestCurrencyInStore.next(requestCurrencyLater));
       const actions$: Actions = new Actions(hot<Action>(actionMarbles, actionValues));
       const effect$: Observable<Action> = updateSecurity(actions$, effectArgs);
-      expectObservable(effect$.pipe(tap((action: Action): number => emitted.push(action)))).toBe(expectedMarbles, expectedValues);
+      expectObservable(effect$).toBe(expectedMarbles, expectedValues);
     });
-    return emitted;
   }
 
   beforeEach((): void => {
@@ -94,10 +92,9 @@ describe('updateSecurity', (): void => {
   });
 
   it('updates the security at its stored version and answers in the request currency', (): void => {
-    const emitted: Action[] = expectEffect('---s', {
+    expectEffect('---s', {
       s: SecurityActions.updateSecuritySuccess({security: securityReadFactory({id: 1, name: 'Apple', version: 1})})
     });
-    expect(emitted).toEqual([SecurityActions.updateSecuritySuccess({security: securityReadFactory({id: 1, name: 'Apple', version: 1})})]);
     expect(updateSecurityApi).toHaveBeenCalledTimes(1);
     expect(updateSecurityApi).toHaveBeenCalledWith(1, {
       isin: 'US0378331005',
@@ -113,10 +110,9 @@ describe('updateSecurity', (): void => {
     currencyChangeMarbles = '---c';
     requestCurrencyLater = 'CHF';
 
-    const emitted: Action[] = expectEffect('-----s', {
+    expectEffect('-----s', {
       s: SecurityActions.updateSecuritySuccess({security: securityReadFactory({id: 1, name: 'Apple', version: 1})})
     });
-    expect(emitted).toEqual([SecurityActions.updateSecuritySuccess({security: securityReadFactory({id: 1, name: 'Apple', version: 1})})]);
     expect(updateSecurityApi).toHaveBeenCalledTimes(1);
     expect(updateSecurityApi).toHaveBeenCalledWith(1, {
       isin: 'US0378331005',
@@ -130,16 +126,14 @@ describe('updateSecurity', (): void => {
   it('answers with an error without a request when the security is not in the store', (): void => {
     securityInStore.next(null);
 
-    const emitted: Action[] = expectEffect('-e', {e: SecurityActions.updateSecurityError()});
-    expect(emitted).toEqual([SecurityActions.updateSecurityError()]);
+    expectEffect('-e', {e: SecurityActions.updateSecurityError()});
     expect(updateSecurityApi).not.toHaveBeenCalled();
   });
 
   it('answers with an error when the request fails', (): void => {
     responseMarbles = '--#';
 
-    const emitted: Action[] = expectEffect('---e', {e: SecurityActions.updateSecurityError()});
-    expect(emitted).toEqual([SecurityActions.updateSecurityError()]);
+    expectEffect('---e', {e: SecurityActions.updateSecurityError()});
   });
 
   it('sends a queued update at the version stored once the update before it finished', (): void => {
@@ -148,13 +142,9 @@ describe('updateSecurity', (): void => {
     storeChangeMarbles = '-----v';
     securityInStoreLater = securityReadFactory({id: 1, name: 'Apple', version: 1});
 
-    const emitted: Action[] = expectEffect('----s----s', {
+    expectEffect('----s----s', {
       s: SecurityActions.updateSecuritySuccess({security: securityReadFactory({id: 1, name: 'Apple', version: 1})})
     });
-    expect(emitted).toEqual([
-      SecurityActions.updateSecuritySuccess({security: securityReadFactory({id: 1, name: 'Apple', version: 1})}),
-      SecurityActions.updateSecuritySuccess({security: securityReadFactory({id: 1, name: 'Apple', version: 1})})
-    ]);
     expect(updateSecurityApi.mock.calls).toEqual([
       [1, {isin: 'US0378331005', symbols: ['AAPL'], name: 'Apple', securityType: SecurityType.STOCK, version: 0}, 'USD'],
       [1, {isin: 'US0378331005', symbols: ['AAPL'], name: 'Apple Inc.', securityType: SecurityType.STOCK, version: 1}, 'USD']

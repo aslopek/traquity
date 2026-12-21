@@ -1,9 +1,13 @@
-import {HistoricalSecurityPriceConfigApi, HistoricalSecurityPriceConfigRead} from '../../../gen/api/historical-security-price';
+import {
+  HistoricalSecurityPriceConfigApi,
+  HistoricalSecurityPriceConfigRead,
+  HistoricalSecurityPriceConfigUpdate
+} from '../../../gen/api/historical-security-price';
 import {Action, Store} from '@ngrx/store';
 import {AppState} from '../../app.state';
 import {SecurityActions, UpdateHistoricalSecurityPriceConfigActionArgs} from '../security.actions';
 import {getHistoricalSecurityPriceConfig} from '../security.selector';
-import {concatMap, firstValueFrom, Observable} from 'rxjs';
+import {catchError, concatMap, first, map, Observable, of} from 'rxjs';
 import {Actions, ofType} from '@ngrx/effects';
 
 export type UpdateHistoricalSecurityPriceConfigEffectArgs = {
@@ -13,41 +17,50 @@ export type UpdateHistoricalSecurityPriceConfigEffectArgs = {
 
 export function updateHistoricalSecurityPriceConfigEffect(actions$: Actions,
                                                           effectArgs: UpdateHistoricalSecurityPriceConfigEffectArgs): Observable<Action> {
-  return actions$.pipe(
-    ofType(SecurityActions.updateHistoricalSecurityPriceConfig),
-    concatMap(async (actionArgs: UpdateHistoricalSecurityPriceConfigActionArgs): Promise<Action> =>
-      updateHistoricalSecurityPriceConfigEffectHelper(effectArgs, actionArgs)
-    )
-  );
-}
-
-async function updateHistoricalSecurityPriceConfigEffectHelper(effectArgs: UpdateHistoricalSecurityPriceConfigEffectArgs,
-                                                               actionArgs: UpdateHistoricalSecurityPriceConfigActionArgs): Promise<Action> {
   const {
     store,
     historicalSecurityPriceConfigApi
   } = effectArgs;
+
+  return actions$.pipe(
+    ofType(SecurityActions.updateHistoricalSecurityPriceConfig),
+    // the store is read inside concatMap: a queued save has to see the config that the save before it stored, not the one known when it
+    // was queued
+    concatMap((actionArgs: UpdateHistoricalSecurityPriceConfigActionArgs): Observable<Action> => {
+      const {securityId} = actionArgs;
+
+      return store.select(getHistoricalSecurityPriceConfig(securityId)).pipe(
+        first(),
+        concatMap((storedConfig: HistoricalSecurityPriceConfigRead | null): Observable<HistoricalSecurityPriceConfigRead> =>
+          save(historicalSecurityPriceConfigApi, actionArgs, storedConfig)
+        ),
+        map((savedConfig: HistoricalSecurityPriceConfigRead): Action => SecurityActions.updateHistoricalSecurityPriceConfigDone({
+          securityId,
+          historicalSecurityPriceConfig: savedConfig
+        })),
+        catchError((): Observable<Action> => of(SecurityActions.updateHistoricalSecurityPriceConfigDone({securityId})))
+      );
+    })
+  );
+}
+
+function save(historicalSecurityPriceConfigApi: HistoricalSecurityPriceConfigApi,
+              actionArgs: UpdateHistoricalSecurityPriceConfigActionArgs,
+              storedConfig: HistoricalSecurityPriceConfigRead | null): Observable<HistoricalSecurityPriceConfigRead> {
   const {
     securityId,
-    historicalSecurityPriceConfig
+    historicalSecurityPriceConfig,
+    removeExistingPrices
   } = actionArgs;
 
-  const existingConfig: HistoricalSecurityPriceConfigRead | null = store.selectSignal(getHistoricalSecurityPriceConfig(securityId))();
-
-  const request: Observable<HistoricalSecurityPriceConfigRead> = existingConfig === null
-    ? historicalSecurityPriceConfigApi.createHistoricalSecurityPriceConfig(securityId, historicalSecurityPriceConfig)
-    : historicalSecurityPriceConfigApi.updateHistoricalSecurityPriceConfig(securityId, {
-      ...historicalSecurityPriceConfig,
-      version: existingConfig.version
-    }, true);
-
-  try {
-    const result: HistoricalSecurityPriceConfigRead = await firstValueFrom(request);
-    return SecurityActions.updateHistoricalSecurityPriceConfigDone({
-      securityId,
-      historicalSecurityPriceConfig: result
-    });
-  } catch {
-    return SecurityActions.updateHistoricalSecurityPriceConfigDone({securityId});
+  if (storedConfig === null) {
+    return historicalSecurityPriceConfigApi.createHistoricalSecurityPriceConfig(securityId, historicalSecurityPriceConfig);
   }
+
+  const update: HistoricalSecurityPriceConfigUpdate = {
+    ...historicalSecurityPriceConfig,
+    version: storedConfig.version
+  };
+
+  return historicalSecurityPriceConfigApi.updateHistoricalSecurityPriceConfig(securityId, update, removeExistingPrices);
 }

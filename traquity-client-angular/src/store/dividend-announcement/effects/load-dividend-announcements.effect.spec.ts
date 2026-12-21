@@ -1,7 +1,7 @@
 import {beforeEach, describe, expect, it, jest} from '@jest/globals';
 import {Actions} from '@ngrx/effects';
 import {Action} from '@ngrx/store';
-import {Observable, tap} from 'rxjs';
+import {Observable} from 'rxjs';
 import {RunHelpers, TestScheduler} from 'rxjs/testing';
 import {DividendAnnouncementRead} from '../../../gen/api/notification/dividend-announcement';
 import {dividendAnnouncementReadFactory} from '../../../testing/dividend-announcement-read.factory';
@@ -21,16 +21,14 @@ describe('loadDividendAnnouncements', (): void => {
   let getDividendAnnouncements: jest.Mock<GetDividendAnnouncements>;
   let effectArgs: Omit<LoadDividendAnnouncementsEffectArgs, 'actions$'>;
 
-  function expectEffect(expectedMarbles: string, expectedValues?: Record<string, Action>): Action[] {
-    const emitted: Action[] = [];
+  function expectEffect(expectedMarbles: string, expectedValues?: Record<string, Action>): void {
     scheduler.run(({cold, hot, expectObservable}: RunHelpers): void => {
       getDividendAnnouncements.mockImplementation((): Observable<DividendAnnouncementRead[]> =>
         cold(responseMarbles, {r: dividendAnnouncements}));
       const actions$: Actions = new Actions(hot<Action>(actionMarbles, actionValues));
       const effect$: Observable<Action> = loadDividendAnnouncements({actions$, ...effectArgs});
-      expectObservable(effect$.pipe(tap((action: Action): number => emitted.push(action)))).toBe(expectedMarbles, expectedValues);
+      expectObservable(effect$).toBe(expectedMarbles, expectedValues);
     });
-    return emitted;
   }
 
   beforeEach((): void => {
@@ -60,7 +58,7 @@ describe('loadDividendAnnouncements', (): void => {
   });
 
   it('loads the announcements when the app initializes', (): void => {
-    const emitted: Action[] = expectEffect('---s', {
+    expectEffect('---s', {
       s: DividendAnnouncementActions.loadDividendAnnouncementsSuccess({
         dividendAnnouncements: [
           dividendAnnouncementReadFactory({id: 1, securityId: 1}),
@@ -68,14 +66,6 @@ describe('loadDividendAnnouncements', (): void => {
         ]
       })
     });
-    expect(emitted).toEqual([
-      DividendAnnouncementActions.loadDividendAnnouncementsSuccess({
-        dividendAnnouncements: [
-          dividendAnnouncementReadFactory({id: 1, securityId: 1}),
-          dividendAnnouncementReadFactory({id: 2, securityId: 2})
-        ]
-      })
-    ]);
     expect(getDividendAnnouncements).toHaveBeenCalledTimes(1);
     expect(getDividendAnnouncements).toHaveBeenCalledWith();
   });
@@ -83,7 +73,7 @@ describe('loadDividendAnnouncements', (): void => {
   it('loads the announcements on a request to load them', (): void => {
     actionMarbles = '-l';
 
-    const emitted: Action[] = expectEffect('---s', {
+    expectEffect('---s', {
       s: DividendAnnouncementActions.loadDividendAnnouncementsSuccess({
         dividendAnnouncements: [
           dividendAnnouncementReadFactory({id: 1, securityId: 1}),
@@ -91,14 +81,6 @@ describe('loadDividendAnnouncements', (): void => {
         ]
       })
     });
-    expect(emitted).toEqual([
-      DividendAnnouncementActions.loadDividendAnnouncementsSuccess({
-        dividendAnnouncements: [
-          dividendAnnouncementReadFactory({id: 1, securityId: 1}),
-          dividendAnnouncementReadFactory({id: 2, securityId: 2})
-        ]
-      })
-    ]);
     expect(getDividendAnnouncements).toHaveBeenCalledTimes(1);
     expect(getDividendAnnouncements).toHaveBeenCalledWith();
   });
@@ -106,15 +88,14 @@ describe('loadDividendAnnouncements', (): void => {
   it('reports a failed load', (): void => {
     responseMarbles = '--#';
 
-    const emitted: Action[] = expectEffect('---e', {e: DividendAnnouncementActions.loadDividendAnnouncementsError()});
-    expect(emitted).toEqual([DividendAnnouncementActions.loadDividendAnnouncementsError()]);
+    expectEffect('---e', {e: DividendAnnouncementActions.loadDividendAnnouncementsError()});
   });
 
   it('starts a request arriving during a load once that load has answered', (): void => {
     actionMarbles = '-il';
     responseMarbles = '---r|';
 
-    const emitted: Action[] = expectEffect('----s---s', {
+    expectEffect('----s---s', {
       s: DividendAnnouncementActions.loadDividendAnnouncementsSuccess({
         dividendAnnouncements: [
           dividendAnnouncementReadFactory({id: 1, securityId: 1}),
@@ -122,20 +103,6 @@ describe('loadDividendAnnouncements', (): void => {
         ]
       })
     });
-    expect(emitted).toEqual([
-      DividendAnnouncementActions.loadDividendAnnouncementsSuccess({
-        dividendAnnouncements: [
-          dividendAnnouncementReadFactory({id: 1, securityId: 1}),
-          dividendAnnouncementReadFactory({id: 2, securityId: 2})
-        ]
-      }),
-      DividendAnnouncementActions.loadDividendAnnouncementsSuccess({
-        dividendAnnouncements: [
-          dividendAnnouncementReadFactory({id: 1, securityId: 1}),
-          dividendAnnouncementReadFactory({id: 2, securityId: 2})
-        ]
-      })
-    ]);
     expect(getDividendAnnouncements.mock.calls).toEqual([[], []]);
   });
 });

@@ -406,14 +406,14 @@ class HistoricalSecurityPriceServiceImpl implements HistoricalSecurityPriceServi
     }
 
     if (config.isActive()) {
-      updatePrices(config.getSecurityId());
+      tryUpdatePrices(config.getSecurityId());
     }
 
     return withReportedIdentifier(configMapper.fromEntity(saved), keying);
   }
 
   @Override
-  public HistoricalSecurityPriceConfig updateConfig(HistoricalSecurityPriceConfig config)
+  public HistoricalSecurityPriceConfig updateConfig(HistoricalSecurityPriceConfig config, boolean removeExistingPrices)
       throws BadRequestException, ConflictException, NotFoundException {
     HistoricalSecurityPriceConfigEntity fromDb =
         configRepository.findBySecurityId(config.getSecurityId()).orElseThrow(NotFoundException::new);
@@ -431,18 +431,34 @@ class HistoricalSecurityPriceServiceImpl implements HistoricalSecurityPriceServi
       throw new BadRequestException();
     }
 
+    if (removeExistingPrices) {
+      deletePrices(config.getSecurityId());
+
+      if (config.isActive()) {
+        tryUpdatePrices(config.getSecurityId());
+      }
+    }
+
     return withReportedIdentifier(configMapper.fromEntity(saved), keying);
+  }
+
+  void tryUpdatePrices(long securityId) {
+    try {
+      updatePrices(securityId);
+    } catch (RuntimeException e) {
+      log.warn("Failed to fetch historical prices for security {}", securityId, e);
+    }
   }
 
   Collection<Long> getActiveConfigSecurityIds() {
     return configRepository.findAllByActiveIsTrue().stream().map(HistoricalSecurityPriceConfigEntity::getSecurityId).toList();
   }
 
-  void deletePrices(long securityId) {
+  private void deletePrices(long securityId) {
     priceRepository.deleteAllBySecurityIdAndDataSourceIdIsNotNull(securityId);
   }
 
-  void updatePrices(long securityId) throws InternalServerErrorException, NotFoundException {
+  private void updatePrices(long securityId) throws InternalServerErrorException, NotFoundException {
     HistoricalSecurityPriceConfigEntity config = configRepository.findBySecurityId(securityId).orElseThrow(NotFoundException::new);
     HistoricalSecurityPriceDataSource dataSource = dataSourceService.getDataSource(config.getDataSourceId());
     String reportedIdentifier = reportedIdentifier(securityId, keyingOf(dataSource), config.getExternalSecurityId());

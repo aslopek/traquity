@@ -21,11 +21,7 @@ class HistoricalSecurityPriceUpdater {
     log.info("Start updating historical prices");
     Collection<Long> securityIds = historicalSecurityPriceService.getActiveConfigSecurityIds();
     for (long securityId : securityIds) {
-      try {
-        historicalSecurityPriceService.updatePrices(securityId);
-      } catch (RuntimeException e) {
-        log.warn("Failed to update historical prices for security {}", securityId, e);
-      }
+      historicalSecurityPriceService.tryUpdatePrices(securityId);
     }
     log.info("Updating historical prices done");
   }

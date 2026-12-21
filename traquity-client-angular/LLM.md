@@ -205,9 +205,6 @@ timing and cancellation assertable (e.g. that a `switchMap` drops an in-flight r
 - Feed the effect a hot, non-completing action stream, so the expectation sees only the effect's own emissions.
 - Declare the input stream's marble alphabet once in `beforeEach`. Keep expected-value marbles inline at the call site, even
   when repetitive — a reader must never scroll up to learn what a test claims.
-- The helper running the effect also collects its emissions (one `tap` inside `expectObservable`) and returns them. Every test asserts
-  that array as a literal `toEqual([...])`, `[]` for none, next to the marble: the marble proves timing, the array shows count and
-  content at a glance.
 - Space response marbles away from action marbles so no two events share a frame — same-frame ordering is a coin flip.
 - After writing a marble test, break its expectation once and confirm it fails for the right reason.
 
