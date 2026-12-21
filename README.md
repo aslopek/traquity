@@ -24,9 +24,9 @@ portfolio performs over time.](./doc-assets/social-preview.png)
 
 - A selection of several what-if benchmarks that replay your real deposits into a savings account or any security you choose.
 - Depot value over time, invested capital and XIRR, for one depot or several combined.
-- Returns per holding down to each purchase lot, an allocation chart by sector, and a breakdown of buys, sells, dividends, taxes and fees.
-- Alphabet A and C shares, or an ADR and its ordinary share, can be grouped into one position. This helps you better understand your
-  allocations.
+- Returns per holding down to each purchase lot, an allocation chart by sector, and a breakdown of the performance per holding.
+- Dual Listings (such as Alphabet A and C share classes), or an ADR and its ordinary share, can be grouped into one position. This helps you
+  better understand your allocations.
 - Dividends:
   - Upcoming dividends calendar
   - yield table for trailing twelve months and future estimates
