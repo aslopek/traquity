@@ -10,6 +10,8 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 @Repository
@@ -38,6 +40,25 @@ interface TransactionRepository extends JpaRepository<TransactionEntity, Long> {
 
   List<TransactionEntity> findAllBySecurityIdAndDateLessThan(Long securityId, LocalDate date);
 
-  List<TransactionEntity> findAllBySecurityIdAndDateAndTransactionTypeInOrderByTimeAscIdAsc(Long securityId, LocalDate date,
-                                                                                            Set<TransactionTypeDto> types);
+  @Query("""
+      SELECT new de.as.traquity.depot.transaction.Trade(t.securityId, t.date, t.depotId, t.securityCountOriginal, t.grossValue)
+      FROM TransactionEntity t
+      WHERE t.transactionType IN (BUY, SELL)
+      AND cast(t.securityCountOriginal as Double) > 0
+      AND (t.transactionType = SELL OR cast(t.grossValue as Double) <> 0)
+      ORDER BY t.date, t.time, t.id
+      """)
+  Stream<Trade> findAllTradesExceptFreeBuys();
+
+  @Query("""
+      SELECT new de.as.traquity.depot.transaction.Trade(t.securityId, t.date, t.depotId, t.securityCountOriginal, t.grossValue)
+      FROM TransactionEntity t
+      WHERE t.transactionType IN (BUY, SELL)
+      AND cast(t.securityCountOriginal as Double) > 0
+      AND (t.transactionType = SELL OR cast(t.grossValue as Double) <> 0)
+      AND t.securityId = :securityId
+      AND t.date = :date
+      ORDER BY t.time, t.id
+      """)
+  List<Trade> findTradesBySecurityIdAndDateExceptFreeBuys(@Param("securityId") long securityId, @Param("date") LocalDate date);
 }

@@ -687,8 +687,9 @@ happens to the prices fetched from data sources when you save a change on that t
 - **Off** — the stored prices stay. New prices are fetched the next time TraQuity starts.
 - **On** — the stored prices fetched from data sources are deleted. An enabled configuration fetches its prices again right away.
 
-The prices of your buy and sell transactions stay either way, except on days a data source has delivered a price for. If fetching fails,
-e.g. without an internet connection, the changed configuration is saved anyway.
+The prices of your buy and sell transactions stay either way, except on days a data source has delivered a price for. The next start prices
+those days by their trades again, unless a data source delivers a price for them. If fetching fails, e.g. without an internet connection,
+the changed configuration is saved anyway.
 
 ### Stock splits
 
@@ -854,7 +855,8 @@ TraQuity picks among them by how much history it is missing for that security:
 
 A `BUY` or `SELL` prices its security on its date (gross value / split-adjusted share count, in the depot's currency). A buy with a gross
 value of zero does not count, a sell at zero does. The last trade of the day decides. Changing or deleting trades updates the price;
-deleting a depot leaves it. A data source overwrites such prices, and a trade never changes a price from a data source.
+deleting a depot leaves it. A data source overwrites such prices, and a trade never changes a price from a data source. On every start,
+after fetching from the data sources, each day with a trade but without a price is priced by its trades.
 
 So provide several spans (a week, a month, a year, everything) when the API supports it, and a single large one otherwise. There is no
 special timespan for 'maximum' or 'everything', so rather pick a very high number for that. Take note, that you are not able to fetch market

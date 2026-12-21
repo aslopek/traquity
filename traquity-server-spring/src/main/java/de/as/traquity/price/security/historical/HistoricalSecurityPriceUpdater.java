@@ -15,6 +15,7 @@ import org.springframework.stereotype.Component;
 class HistoricalSecurityPriceUpdater {
 
   private final HistoricalSecurityPriceServiceImpl historicalSecurityPriceService;
+  private final TradePriceDeriver tradePriceDeriver;
 
   @EventListener(ExchangeRateReadyEvent.class)
   void updateHistoricalPrices() {
@@ -23,6 +24,8 @@ class HistoricalSecurityPriceUpdater {
     for (long securityId : securityIds) {
       historicalSecurityPriceService.tryUpdatePrices(securityId);
     }
+
+    tradePriceDeriver.deriveMissingTradePrices();
     log.info("Updating historical prices done");
   }
 }
