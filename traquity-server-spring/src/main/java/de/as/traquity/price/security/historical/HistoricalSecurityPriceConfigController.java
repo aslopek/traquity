@@ -15,7 +15,7 @@ import org.springframework.stereotype.Controller;
 
 @Controller
 @RequiredArgsConstructor
-class HistoricalPriceConfigController implements HistoricalSecurityPriceConfigApiDelegate {
+class HistoricalSecurityPriceConfigController implements HistoricalSecurityPriceConfigApiDelegate {
 
   private static final String CONFIG_URI_PATTERN = "/securities/%d/historical-prices/config";
 

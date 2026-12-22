@@ -106,7 +106,7 @@ describe('fixedInterestBenchmark', (): void => {
     });
   });
 
-  describe('in the cashflow based mode', (): void => {
+  describe('in the cash-flow-based mode', (): void => {
     beforeEach((): void => {
       // 35.15625 % over 360 days is 1 / 1024 per day: a balance of 1024 earns 1 a day
       benchmark = {

@@ -1,0 +1,56 @@
+<mat-button-toggle-group>
+    <mat-button-toggle (click)="setDateRange('max')"
+                       [checked]="dateRange() === 'max'">
+        Max
+    </mat-button-toggle>
+
+    <mat-button-toggle (click)="setDateRange('ytd')"
+                       [checked]="dateRange() === 'ytd'">
+        YTD
+    </mat-button-toggle>
+
+    <mat-button-toggle (click)="setDateRange('1w')"
+                       [checked]="dateRange() === '1w'">
+        1W
+    </mat-button-toggle>
+
+    <mat-button-toggle (click)="setDateRange('1m')"
+                       [checked]="dateRange() === '1m'">
+        1M
+    </mat-button-toggle>
+
+    <mat-button-toggle (click)="setDateRange('3m')"
+                       [checked]="dateRange() === '3m'">
+        3M
+    </mat-button-toggle>
+
+    <mat-button-toggle (click)="setDateRange('6m')"
+                       [checked]="dateRange() === '6m'">
+        6M
+    </mat-button-toggle>
+
+    <mat-button-toggle (click)="setDateRange('1y')"
+                       [checked]="dateRange() === '1y'">
+        1Y
+    </mat-button-toggle>
+
+    <mat-button-toggle (click)="setDateRange('2y')"
+                       [checked]="dateRange() === '2y'">
+        2Y
+    </mat-button-toggle>
+
+    <mat-button-toggle (click)="setDateRange('3y')"
+                       [checked]="dateRange() === '3y'">
+        3Y
+    </mat-button-toggle>
+
+    <mat-button-toggle (click)="setDateRange('5y')"
+                       [checked]="dateRange() === '5y'">
+        5Y
+    </mat-button-toggle>
+
+    <mat-button-toggle (click)="setDateRange('10y')"
+                       [checked]="dateRange() === '10y'">
+        10Y
+    </mat-button-toggle>
+</mat-button-toggle-group>

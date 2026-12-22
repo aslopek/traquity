@@ -4,7 +4,7 @@ import {Store} from '@ngrx/store';
 import {AppState} from '../../../../store/app.state';
 import {computed, Signal} from '@angular/core';
 import {PortfolioReturns, PortfolioValue} from '../../../../gen/api/portfolio-returns';
-import {DataRange, fromDateRange} from '../../../../common/types/data-range';
+import {DateRange, fromDateRange} from '../../../../common/types/date-range';
 import {portfolioReturns as portfolioReturnsSelector} from '../../../../store/portfolio/portfolio.selector';
 import {format} from 'date-fns';
 import {RebasedPortfolioValue} from './rebased-portfolio-value.type';
@@ -12,7 +12,7 @@ import {MonetaryRatio} from '../../../../common/types/monetary-ratio';
 
 export type PortfolioValuesResult = {
   values: RebasedPortfolioValue[]
-  /** whether values is rebased against the data range's own start value; otherwise it reflects the portfolio's whole lifespan as-is */
+  /** whether values is rebased against the date range's own start value; otherwise it reflects the portfolio's whole lifespan as-is */
   isRebased: boolean
 };
 
@@ -31,7 +31,7 @@ function cashAdjustedValueAbsolute(item: PortfolioValue, addCashToValueAbsolute:
 }
 
 export function portfolioValues(signalStore: ReadableSignalStore<PortfolioReturnsState>, globalStore: Store<AppState>): Signal<PortfolioValuesResult> {
-  const dateRange: Signal<DataRange> = signalStore.dataRange;
+  const dateRange: Signal<DateRange> = signalStore.dateRange;
   const portfolioReturns: Signal<PortfolioReturns | null> = globalStore.selectSignal(portfolioReturnsSelector);
   const addCashToValueAbsolute: Signal<boolean> = signalStore.addCashToValueAbsolute;
 

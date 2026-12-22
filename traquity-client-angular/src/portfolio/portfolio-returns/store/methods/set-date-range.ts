@@ -1,15 +1,15 @@
 import {WritableSignalStore} from '../../../../common/types/signal-store.type';
 import {PortfolioReturnsComputed, PortfolioReturnsState} from '../portfolio-returns.store';
-import {DataRange} from '../../../../common/types/data-range';
+import {DateRange} from '../../../../common/types/date-range';
 import {patchState} from '@ngrx/signals';
 
-export function setDataRange(signalStore: WritableSignalStore<PortfolioReturnsState, PortfolioReturnsComputed>, dataRange: DataRange): void {
+export function setDateRange(signalStore: WritableSignalStore<PortfolioReturnsState, PortfolioReturnsComputed>, dateRange: DateRange): void {
   const currentShowInvestedCapital: boolean = signalStore.showInvestedCapital();
   let newShowInvestedCapital: boolean;
-  if (dataRange === 'max') {
+  if (dateRange === 'max') {
     newShowInvestedCapital = true;
   } else {
-    if (signalStore.dataRange() === 'max') {
+    if (signalStore.dateRange() === 'max') {
       newShowInvestedCapital = false;
     } else {
       newShowInvestedCapital = currentShowInvestedCapital;
@@ -17,7 +17,7 @@ export function setDataRange(signalStore: WritableSignalStore<PortfolioReturnsSt
   }
 
   patchState(signalStore, {
-    dataRange,
+    dateRange,
     showInvestedCapital: newShowInvestedCapital
   });
 }
