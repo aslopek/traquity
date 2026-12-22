@@ -107,7 +107,7 @@ class GetPortfoliosTest {
 
     portfolio = portfolios.get(8);
     assertThat(portfolio.getId()).isEqualTo(9);
-    assertThat(portfolio.getName()).isEqualTo("Buy In Zero");
+    assertThat(portfolio.getName()).isEqualTo("Purchase Value Zero");
     assertThat(portfolio.getCurrency()).isEqualTo("EUR");
     assertThat(portfolio.getVersion()).isEqualTo(0);
     verifyLogoLink(portfolio, true);
@@ -135,7 +135,7 @@ class GetPortfoliosTest {
 
     portfolio = portfolios.get(12);
     assertThat(portfolio.getId()).isEqualTo(13);
-    assertThat(portfolio.getName()).isEqualTo("Buy In Zero - Second Portfolio");
+    assertThat(portfolio.getName()).isEqualTo("Purchase Value Zero - Second Portfolio");
     assertThat(portfolio.getCurrency()).isEqualTo("EUR");
     assertThat(portfolio.getVersion()).isEqualTo(0);
     verifyLogoLink(portfolio, false);

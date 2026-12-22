@@ -22,9 +22,9 @@ export class PositionGroupArcsPipe implements PipeTransform {
   constructor(private readonly positionGroupTextPipe: PositionGroupTextPipe) {
   }
 
-  transform(groups: PositionGroup[], useBuyIn: boolean, hideAbsoluteValues: boolean, currency: string): PositionGroupArc[] {
+  transform(groups: PositionGroup[], usePurchaseValues: boolean, hideAbsoluteValues: boolean, currency: string): PositionGroupArc[] {
     const total: number = groups.reduce(
-      (sum: number, group: PositionGroup): number => sum + (useBuyIn ? group.buyInAbsolute : group.currentSizeAbsolute), 0
+      (sum: number, group: PositionGroup): number => sum + (usePurchaseValues ? group.purchaseValueAbsolute : group.currentSizeAbsolute), 0
     );
     if (total === 0) {
       return [];
@@ -34,7 +34,7 @@ export class PositionGroupArcsPipe implements PipeTransform {
     let cumulative: number = 0;
 
     groups.forEach((group: PositionGroup, index: number): void => {
-      const share: number = (useBuyIn ? group.buyInAbsolute : group.currentSizeAbsolute) / total;
+      const share: number = (usePurchaseValues ? group.purchaseValueAbsolute : group.currentSizeAbsolute) / total;
       const thetaStart: number = screenAngle(cumulative);
       cumulative += share;
       const thetaEnd: number = screenAngle(cumulative);
@@ -64,7 +64,7 @@ export class PositionGroupArcsPipe implements PipeTransform {
 
       // the band label truncates, the tooltip is the same text untruncated - so hovering always recovers what the
       // arc was too short to show
-      const full: string = this.positionGroupTextPipe.transform(group, useBuyIn, hideAbsoluteValues, true, currency);
+      const full: string = this.positionGroupTextPipe.transform(group, usePurchaseValues, hideAbsoluteValues, true, currency);
 
       const spanRad: number = (insetEnd - insetStart) * Math.PI / 180;
       const arcLength: number = spanRad * labelRadiusUsed;

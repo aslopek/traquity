@@ -8,8 +8,8 @@ function groupOf(currentSizeAbsolute: number, name: string = 'Group'): PositionG
   return {
     name,
     positions: [],
-    buyInAbsolute: currentSizeAbsolute,
-    buyInRelative: 0,
+    purchaseValueAbsolute: currentSizeAbsolute,
+    purchaseValueRelative: 0,
     currentSizeAbsolute,
     currentSizeRelative: 0
   };
@@ -53,13 +53,14 @@ function midpointAngle(arc: ParsedArc): number {
 
 describe('PositionGroupArcsPipe', (): void => {
   let positionGroupTextPipe: PositionGroupTextPipe;
-  let transform: jest.Mock<(group: PositionGroup, useBuyIn: boolean, hideAbsoluteValues: boolean, includeAbsolute: boolean,
+  let transform: jest.Mock<(group: PositionGroup, usePurchaseValues: boolean, hideAbsoluteValues: boolean, includeAbsolute: boolean,
                             currency: string) => string>;
   let pipe: PositionGroupArcsPipe;
 
   beforeEach((): void => {
     transform = jest.fn(
-      (_group: PositionGroup, _useBuyIn: boolean, _hideAbsoluteValues: boolean, _includeAbsolute: boolean, _currency: string): string =>
+      (_group: PositionGroup, _usePurchaseValues: boolean, _hideAbsoluteValues: boolean, _includeAbsolute: boolean,
+       _currency: string): string =>
         'Full Text'
     );
     positionGroupTextPipe = {transform} as unknown as PositionGroupTextPipe;

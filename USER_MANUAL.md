@@ -467,11 +467,11 @@ group's value in the tooltip. The chosen grouping is remembered for the next sta
 The **Dividends** tab switches between a bar chart of the received dividends and a yield table with one row per held position that has paid
 a dividend. **Payments per Year** is the position's regular payment rhythm. **Estimated Payment per Year** extends its latest regular
 payment over a year, and **Current Yield (estimated)** and **Yield on Cost (estimated)** put that estimate against the current value and the
-buy-in. These columns stay empty for a position without a regular payment rhythm: fewer than three regular payments, or no monthly,
+purchase value. These columns stay empty for a position without a regular payment rhythm: fewer than three regular payments, or no monthly,
 quarterly or annual interval between them. **Dividends (TTM)** is what the position paid over the last twelve months, up to and including
 today. **Current Yield (TTM)** and **Yield on Cost (TTM)** put that amount against the same two values. All yields are per-year rates, and
-`∞` marks a yield without a base to divide by, such as a buy-in of zero. **Include Special Dividends** changes the (TTM) columns only.
-**Hide Absolute Values** hides **Estimated Payment per Year** and **Dividends (TTM)** and keeps the yields.
+`∞` marks a yield without a base to divide by, such as a purchase value of zero. **Include Special Dividends** changes the (TTM) columns
+only. **Hide Absolute Values** hides **Estimated Payment per Year** and **Dividends (TTM)** and keeps the yields.
 
 ![Dividends tab: received dividends per month, grouped by year](./doc-assets/portfolio-dividends.png)
 
@@ -1243,9 +1243,9 @@ portfolio has no bearing on how one particular stock performed.
 
 For every position you currently hold, the view also shows net income, which is dividends and special dividends minus taxes.
 
-Clicking a position opens its details dialog on the **Lots** tab. **Lots** on the left lists every lot you currently hold, each with its
-buy date and time, holding period, buy-in size, cost basis (buy-in plus the fees and taxes of that purchase, shown when there were any),
-current size, CAGR and performance. **Sell Simulation** on the right estimates what selling part of the position would yield.
+Clicking a position opens its details dialog on the **Lots** tab. **Lots** on the left lists every lot you currently hold, each with its buy
+date and time, holding period, purchase value, cost basis (purchase value plus the fees and taxes of that purchase, shown when there were
+any), current size, CAGR and performance. **Sell Simulation** on the right estimates what selling part of the position would yield.
 
 ![Position details: the lots on the left, the sell simulation on the right](doc-assets/portfolio-position-details-lots.png)
 
@@ -1306,7 +1306,7 @@ A position's line in the **Positions** list, its **Performance Breakdown** and t
 different angles. Their figures mostly differ, which is not a malfunction of the app but an expected behavior:
 
 - **A line in the list, and the group and portfolio totals above it** answer "what are the shares I hold right now worth, compared to what I
-  paid for them?". They cover the shares still held and their buy-in. They ignore shares already sold and reinvesting cash.
+  paid for them?". They cover the shares still held and their purchase value. They ignore shares already sold and reinvesting cash.
 - **A Performance Breakdown** — of a position, of a group, or of the whole portfolio selection — answers "what did this cost me, and what
   came back out of it?". It covers every buy, sell, dividend, tax and fee ever booked for those securities, plus the current value of what
   is still held. It ignores reinvested cash. Its total return also ignores how long your money was invested, while its XIRR, shown for a
@@ -1329,7 +1329,7 @@ What follows from that:
 - Growth on the Performance tab measures value, not return, so money you deposited during the period counts as growth there. The
   breakdown's **Total** measures against what you put in, so a deposit alone does not move it.
 - The breakdown's percentage divides by everything ever paid in for that selection — buys plus the taxes and fees of every transaction,
-  taxes on sales and dividends included. The list's percentage divides by the buy-in of the shares you still hold.
+  taxes on sales and dividends included. The list's percentage divides by the purchase value of the shares you still hold.
 - Total return in the breakdown is not comparable to any XIRR either: 40% total over eight years is not 40% a year. XIRR annualizes and
   weighs every contribution by how long it was invested.
 - The breakdown's XIRR and the Performance tab's XIRR differ as well. The breakdown pays every sale and dividend out to you and counts every

@@ -213,7 +213,7 @@ class DividendTest {
         PERCENTAGE_ACCURACY_ONE_HUNDREDTH);
     assertThat(dividendYield.getYieldOnCostNet().doubleValue()).isCloseTo(2 * expectedYieldOnCostNet,
         PERCENTAGE_ACCURACY_ONE_HUNDREDTH);
-    // the 2023 dividends make up the trailing twelve months, against the same current value and buy-in
+    // the 2023 dividends make up the trailing twelve months, against the same current value and purchase value
     verifyTrailingTwelveMonths(dividendYield, expectedEstimatedPaymentGross, expectedEstimatedPaymentNet, expectedCurrentYieldGross,
         expectedCurrentYieldNet, expectedYieldOnCostGross, expectedYieldOnCostNet);
   }
@@ -274,7 +274,7 @@ class DividendTest {
         PERCENTAGE_ACCURACY_ONE_HUNDREDTH);
     assertThat(dividendYield.getYieldOnCostNet().doubleValue()).isCloseTo(2 * expectedYieldOnCostNet,
         PERCENTAGE_ACCURACY_ONE_HUNDREDTH);
-    // the 2023 dividends make up the trailing twelve months, against the same current value and buy-in
+    // the 2023 dividends make up the trailing twelve months, against the same current value and purchase value
     verifyTrailingTwelveMonths(dividendYield, expectedEstimatedPaymentGross, expectedEstimatedPaymentNet, expectedCurrentYieldGross,
         expectedCurrentYieldNet, expectedYieldOnCostGross, expectedYieldOnCostNet);
   }
@@ -332,7 +332,7 @@ class DividendTest {
         PERCENTAGE_ACCURACY_ONE_HUNDREDTH);
     assertThat(dividendYield.getYieldOnCostNet().doubleValue()).isCloseTo(2 * expectedYieldOnCostNet,
         PERCENTAGE_ACCURACY_ONE_HUNDREDTH);
-    // the 2023 dividends make up the trailing twelve months, against the same current value and buy-in
+    // the 2023 dividends make up the trailing twelve months, against the same current value and purchase value
     verifyTrailingTwelveMonths(dividendYield, expectedEstimatedPaymentGross, expectedEstimatedPaymentNet, expectedCurrentYieldGross,
         expectedCurrentYieldNet, expectedYieldOnCostGross, expectedYieldOnCostNet);
   }
@@ -397,13 +397,13 @@ class DividendTest {
   }
 
   /**
-   * GIVEN: A position with a buy-in and a current value of zero<br>
+   * GIVEN: A position with a purchase value and a current value of zero<br>
    * AND: Its three dividends paid in the trailing twelve months<br>
    * WHEN: Calling GET dividends endpoint<br>
    * THEN: Its estimated and trailing twelve months yields are absent, meaning infinite
    */
   @Test
-  void getDividends_positionBuyInAndValueZero_yieldsInfinite() throws Exception {
+  void getDividends_positionPurchaseValueAndCurrentValueZero_yieldsInfinite() throws Exception {
     todayIs("2024-04-30");
 
     MvcResult mvcResult = getDividends("14", true).andExpect(status().isOk()).andReturn();
@@ -430,13 +430,13 @@ class DividendTest {
   }
 
   /**
-   * GIVEN: A position with a buy-in and a current value of zero<br>
+   * GIVEN: A position with a purchase value and a current value of zero<br>
    * AND: None of its dividends paid in the trailing twelve months<br>
    * WHEN: Calling GET dividends endpoint<br>
    * THEN: Its trailing twelve months income and yields are zero
    */
   @Test
-  void getDividends_positionBuyInAndValueZero_noDividendsInTrailingTwelveMonths_ttmYieldsZero() throws Exception {
+  void getDividends_positionPurchaseValueAndCurrentValueZero_noDividendsInTrailingTwelveMonths_ttmYieldsZero() throws Exception {
     MvcResult mvcResult = getDividends("14", true).andExpect(status().isOk()).andReturn();
     DividendsDto dividends = objectMapper.readValue(mvcResult.getResponse().getContentAsString(), DividendsDto.class);
 
@@ -477,9 +477,9 @@ class DividendTest {
   }
 
   /**
-   * GIVEN: A held security with a buy-in, a different current value and dividends paid in the trailing twelve months<br>
+   * GIVEN: A held security with a purchase value, a different current value and dividends paid in the trailing twelve months<br>
    * WHEN: Calling GET dividends endpoint<br>
-   * THEN: Its trailing twelve months yields are the income divided by the current value and by the buy-in
+   * THEN: Its trailing twelve months yields are the income divided by the current value and by the purchase value
    */
   @Test
   @SqlMergeMode(MERGE)
@@ -493,7 +493,7 @@ class DividendTest {
       INSERT INTO HISTORICAL_SECURITY_PRICE(SECURITY_ID, DATA_SOURCE_ID, PRICE, CURRENCY, DATE, CREATED_AT, UPDATED_AT)
       VALUES ((SELECT ID FROM SECURITY WHERE NAME = 'Diageo'), NULL, '25', 'EUR', '2023-12-01', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP);
       """)
-  void getDividends_dividendsInTrailingTwelveMonths_ttmYieldsAgainstValueAndBuyIn() throws Exception {
+  void getDividends_dividendsInTrailingTwelveMonths_ttmYieldsAgainstValueAndPurchaseValue() throws Exception {
     MvcResult mvcResult = getDividends("100", true).andExpect(status().isOk()).andReturn();
     DividendsDto dividends = objectMapper.readValue(mvcResult.getResponse().getContentAsString(), DividendsDto.class);
 
@@ -668,8 +668,8 @@ class DividendTest {
   }
 
   /**
-   * GIVEN: Held securities with a payment rhythm: one with a buy-in of zero, two with different yields on cost<br>
-   * AND: Held securities without a payment rhythm: one with a buy-in of zero, two with different trailing twelve months yields on
+   * GIVEN: Held securities with a payment rhythm: one with a purchase value of zero, two with different yields on cost<br>
+   * AND: Held securities without a payment rhythm: one with a purchase value of zero, two with different trailing twelve months yields on
    * cost<br>
    * WHEN: Calling GET dividends endpoint<br>
    * THEN: The entries with a payment rhythm come first, the infinite yield on cost first, the rest by yield on cost descending<br>
@@ -736,20 +736,20 @@ class DividendTest {
               (1007, '2024-03-15', null, 101, (SELECT ID FROM SECURITY WHERE NAME = 'Realty Income'), 'DIVIDEND', '1', null, '1', null, null, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 0),
               (1008, '2024-04-15', null, 101, (SELECT ID FROM SECURITY WHERE NAME = 'Realty Income'), 'DIVIDEND', '1', null, '1', null, null, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 0);
       """)
-  void getDividends_positionBuyInZeroAndPositionBuyInPositive_bothYieldsReturned() throws Exception {
+  void getDividends_positionPurchaseValueZeroAndPositionPurchaseValuePositive_bothYieldsReturned() throws Exception {
     MvcResult mvcResult = getDividends("100,101", true).andExpect(status().isOk()).andReturn();
     DividendsDto dividends = objectMapper.readValue(mvcResult.getResponse().getContentAsString(), DividendsDto.class);
 
     assertThat(dividends.getDividendYield()).extracting(DividendYieldDto::getDisplayName)
         .containsExactlyInAnyOrder("Diageo", "Realty Income");
 
-    DividendYieldDto positiveBuyIn = yieldOf(dividends, "Diageo");
-    assertThat(positiveBuyIn.getEstimatedPaymentGross()).isEqualByComparingTo("24"); // 12 * 2
-    assertThat(positiveBuyIn.getYieldOnCostGross()).isEqualByComparingTo("0.24"); // 24 / 100
+    DividendYieldDto positivePurchaseValue = yieldOf(dividends, "Diageo");
+    assertThat(positivePurchaseValue.getEstimatedPaymentGross()).isEqualByComparingTo("24"); // 12 * 2
+    assertThat(positivePurchaseValue.getYieldOnCostGross()).isEqualByComparingTo("0.24"); // 24 / 100
 
-    DividendYieldDto zeroBuyIn = yieldOf(dividends, "Realty Income");
-    assertThat(zeroBuyIn.getEstimatedPaymentGross()).isEqualByComparingTo("12"); // 12 * 1
-    assertThat(zeroBuyIn.getYieldOnCostGross()).isNull();
+    DividendYieldDto zeroPurchaseValue = yieldOf(dividends, "Realty Income");
+    assertThat(zeroPurchaseValue.getEstimatedPaymentGross()).isEqualByComparingTo("12"); // 12 * 1
+    assertThat(zeroPurchaseValue.getYieldOnCostGross()).isNull();
   }
 
   private void todayIs(String isoDate) {
@@ -824,10 +824,10 @@ class DividendTest {
     // 75 / (250 * 12.6), valued at the price derived from the latest buy (transaction 20)
     assertThat(dividendYield.getCurrentYieldGross().doubleValue()).isCloseTo(0.0238, PERCENTAGE_ACCURACY_ONE_HUNDREDTH);
     assertThat(dividendYield.getCurrentYieldNet().doubleValue()).isCloseTo(0.0238, PERCENTAGE_ACCURACY_ONE_HUNDREDTH);
-    // 75 / 3159 buy-in
+    // 75 / 3159 purchase value
     assertThat(dividendYield.getYieldOnCostGross().doubleValue()).isCloseTo(0.0237, PERCENTAGE_ACCURACY_ONE_HUNDREDTH);
     assertThat(dividendYield.getYieldOnCostNet().doubleValue()).isCloseTo(0.0237, PERCENTAGE_ACCURACY_ONE_HUNDREDTH);
-    // the 2023 dividend (transaction 23), against the same current value and buy-in
+    // the 2023 dividend (transaction 23), against the same current value and purchase value
     assertThat(dividendYield.getTtmIncomeGross()).isEqualByComparingTo("75");
     assertThat(dividendYield.getTtmIncomeNet()).isEqualByComparingTo("75");
     assertThat(dividendYield.getTtmCurrentYieldGross().doubleValue()).isCloseTo(0.0238, PERCENTAGE_ACCURACY_ONE_HUNDREDTH);
@@ -853,7 +853,7 @@ class DividendTest {
 
   /**
    * LVMH has a single regular dividend (transaction 26), in 2023. Its current value is 4.25 shares at the price derived from the latest
-   * buy (transaction 25), its buy-in 1303.73 + 1791.38.
+   * buy (transaction 25), its purchase value 1303.73 + 1791.38.
    */
   private void verifyLvmhWithoutSpecialDividend(DividendYieldDto dividendYield) {
     assertThat(dividendYield.getSecurityIds()).isEqualTo(List.of(SecurityIds.LVMH));

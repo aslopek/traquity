@@ -27,7 +27,7 @@ export type PortfolioState = {
   position: {
     positions: Positions | null
     selectedView: PositionView
-    useBuyIn: boolean
+    usePurchaseValues: boolean
     incomeByPosition: IncomeByPosition
     groupBy: PositionGroupBy
   },
