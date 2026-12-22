@@ -13,7 +13,7 @@ import {MatDialog} from '@angular/material/dialog';
 import {openPositionDialog} from '../../position-dialog/open-position-dialog';
 import {PositionDialogData,} from '../../position-dialog/position-dialog.component';
 import {IncomeByPosition} from '../../../../store/portfolio/portfolio.state';
-import {Performance} from '../../../../gen/api/portfolio-returns';
+import {Income} from '../../../../gen/api/portfolio-returns';
 import {
   incomeByPosition,
   selectedPortfolioCurrency,
@@ -41,7 +41,7 @@ export class PositionListRowComponent {
   protected readonly usePurchaseValues: Signal<boolean>;
   protected readonly hideAbsoluteValues: Signal<boolean>;
   protected readonly portfolioIds: Signal<number[]>;
-  protected readonly positionIncome: Signal<Performance | undefined>;
+  protected readonly positionIncome: Signal<Income | undefined>;
   private readonly dialog: MatDialog = inject(MatDialog);
 
   constructor(store: Store<AppState>) {
@@ -50,7 +50,7 @@ export class PositionListRowComponent {
     this.hideAbsoluteValues = store.selectSignal(hideAbsoluteValues);
     this.portfolioIds = store.selectSignal(selectedPortfolioIds);
     const income: Signal<IncomeByPosition> = store.selectSignal(incomeByPosition);
-    this.positionIncome = computed((): Performance | undefined => income()[this.position().securityIds[0]]);
+    this.positionIncome = computed((): Income | undefined => income()[this.position().securityIds[0]]);
   }
 
   protected openPositionDialog(): void {

@@ -6,7 +6,7 @@ import de.as.traquity.configuration.securitygroup.SecurityGroup;
 import de.as.traquity.configuration.securitygroup.SecurityGroupService;
 import de.as.traquity.portfolio.PortfolioService;
 import de.as.traquity.portfolio.returns.api.model.IncomeTypeDto;
-import de.as.traquity.portfolio.returns.model.Performance;
+import de.as.traquity.portfolio.returns.model.Income;
 import de.as.traquity.portfolio.transaction.Transaction;
 import de.as.traquity.portfolio.transaction.TransactionService;
 import de.as.traquity.portfolio.transaction.api.model.TransactionTypeDto;
@@ -32,7 +32,7 @@ class IncomeServiceImpl implements IncomeService {
   private final PortfolioService portfolioService;
 
   @Override
-  public List<Performance> getIncome(Set<Long> portfolioIds, Set<Long> securityIds, Set<IncomeTypeDto> incomeTypes)
+  public List<Income> getIncome(Set<Long> portfolioIds, Set<Long> securityIds, Set<IncomeTypeDto> incomeTypes)
       throws BadRequestException {
     if (portfolioIds == null || portfolioIds.isEmpty() || securityIds == null || securityIds.isEmpty() || incomeTypes == null
         || incomeTypes.isEmpty()) {
@@ -54,40 +54,39 @@ class IncomeServiceImpl implements IncomeService {
       transactionTypes.add(TransactionTypeDto.TAX);
     }
 
-    List<Performance> income = new ArrayList<>(securityIds.size());
+    List<Income> incomes = new ArrayList<>(securityIds.size());
     Map<Long, SecurityGroup> securityGroups = securityGroupService.getSecurityGroupsBySecurityId();
-    Map<Long, Performance> performanceBySecurityGroup = new HashMap<>(securityGroups.size());
-    Performance performance;
-    Performance bySecurityGroup;
+    Map<Long, Income> incomeBySecurityGroup = new HashMap<>(securityGroups.size());
+    Income income;
+    Income bySecurityGroup;
     for (Long securityId : securityIds) {
-      performance = getPerformanceBySecurity(portfolioIds, securityId, transactionTypes);
+      income = getIncomeBySecurity(portfolioIds, securityId, transactionTypes);
 
       if (securityGroups.containsKey(securityId)) {
-        bySecurityGroup = performanceBySecurityGroup.get(securityGroups.get(securityId).getId());
+        bySecurityGroup = incomeBySecurityGroup.get(securityGroups.get(securityId).getId());
         if (bySecurityGroup == null) {
-          performanceBySecurityGroup.put(securityGroups.get(securityId).getId(), performance);
+          incomeBySecurityGroup.put(securityGroups.get(securityId).getId(), income);
         } else {
-          bySecurityGroup.add(performance, mathContext);
+          bySecurityGroup.add(income, mathContext);
           bySecurityGroup.getSecurityIds().add(securityId);
         }
       } else {
-        income.add(performance);
+        incomes.add(income);
       }
     }
 
-    income.addAll(performanceBySecurityGroup.values());
-    Collections.sort(income);
-    income = income.stream().filter(e -> e.getAbsoluteValueGross().compareTo(BigDecimal.ZERO) != 0
+    incomes.addAll(incomeBySecurityGroup.values());
+    Collections.sort(incomes);
+    incomes = incomes.stream().filter(e -> e.getAbsoluteValueGross().compareTo(BigDecimal.ZERO) != 0
         && e.getAbsoluteValueNet().compareTo(BigDecimal.ZERO) != 0).toList();
-    return income;
+    return incomes;
   }
 
-  private Performance getPerformanceBySecurity(Set<Long> portfolioIds, Long securityId,
-                                               Set<TransactionTypeDto> transactionTypes) {
-    Performance performance = new Performance();
-    performance.getSecurityIds().add(securityId);
+  private Income getIncomeBySecurity(Set<Long> portfolioIds, Long securityId, Set<TransactionTypeDto> transactionTypes) {
+    Income income = new Income();
+    income.getSecurityIds().add(securityId);
     List<Transaction> transactions = transactionService.getTransactions(portfolioIds, Set.of(securityId), transactionTypes);
-    performance.getTransactions().addAll(transactions);
+    income.getTransactions().addAll(transactions);
     BigDecimal grossValue, netValue;
 
     for (Transaction transaction : transactions) {
@@ -97,10 +96,10 @@ class IncomeServiceImpl implements IncomeService {
         grossValue = grossValue.negate();
         netValue = netValue.negate();
       }
-      performance.setAbsoluteValueGross(performance.getAbsoluteValueGross().add(grossValue, mathContext));
-      performance.setAbsoluteValueNet(performance.getAbsoluteValueNet().add(netValue, mathContext));
+      income.setAbsoluteValueGross(income.getAbsoluteValueGross().add(grossValue, mathContext));
+      income.setAbsoluteValueNet(income.getAbsoluteValueNet().add(netValue, mathContext));
     }
 
-    return performance;
+    return income;
   }
 }

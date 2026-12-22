@@ -6,7 +6,7 @@ import {Store} from '@ngrx/store';
 import {AppState} from '../../../store/app.state';
 import {combineLatest, Observable} from 'rxjs';
 import {takeUntilDestroyed, toObservable} from '@angular/core/rxjs-interop';
-import {PerformanceLabelComponent} from '../../../common/components/performance-label/performance-label.component';
+import {ReturnLabelComponent} from '../../../common/components/return-label/return-label.component';
 import {SecurityNamePipe} from '../../../common/pipe/security-name.pipe';
 import {TqCurrencyPipe} from '../../../common/pipe/tq-currency.pipe';
 import {TqDatePipe} from '../../../common/pipe/tq-date.pipe';
@@ -21,7 +21,7 @@ import {LotSoldHeightPipe} from './lot-sold-height.pipe';
     MatIconModule,
     MatTooltipModule,
     TqDatePipe,
-    PerformanceLabelComponent,
+    ReturnLabelComponent,
     TqDecimalPipe,
     TqCurrencyPipe,
     SecurityNamePipe,

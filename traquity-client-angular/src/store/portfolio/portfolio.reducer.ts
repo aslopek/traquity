@@ -17,7 +17,7 @@ import {addPortfolioReducer} from './reducers/add-portfolio.reducer';
 import {deletePortfolioReducer} from './reducers/delete-portfolio.reducer';
 import {selectPortfolioTabReducer} from './reducers/select-portfolio-tab.reducer';
 import {togglePortfolioSelectionReducer} from './reducers/toggle-portfolio-selection.reducer';
-import {setPerformanceDataReducer} from './reducers/set-performance-data.reducer';
+import {setDividendsPositionsReducer} from './reducers/set-dividends-positions.reducer';
 import {setIncludeSpecialDividendsReducer} from './reducers/dividend/set-include-special-dividends.reducer';
 import {setUseDividendGrossValuesReducer} from './reducers/dividend/set-use-dividend-gross-values.reducer';
 import {setDividendAggregationTimespanReducer} from './reducers/dividend/set-dividend-aggregation-timespan.reducer';
@@ -57,7 +57,7 @@ export const portfolioReducer = createReducer(
   initialState,
   on(PortfolioActions.addPortfolioSuccess, addPortfolioReducer),
   on(PortfolioActions.deletePortfolioSuccess, deletePortfolioReducer),
-  on(PortfolioActions.loadDividendsPositionsSuccess, setPerformanceDataReducer),
+  on(PortfolioActions.loadDividendsPositionsSuccess, setDividendsPositionsReducer),
   on(PortfolioActions.setPortfoliosSlice, setPortfolioSliceReducer),
   on(PortfolioActions.togglePortfolioSelection, togglePortfolioSelectionReducer),
   on(PortfolioActions.selectPortfolioTab, selectPortfolioTabReducer),

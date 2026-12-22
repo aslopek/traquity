@@ -19,8 +19,8 @@
         </mat-tab>
 
         <mat-tab label="Performance"
-                 [disabled]="!selectableTabs().performance">
-            @if (renderTabContent() && selectedTab().tab === 'performance') {
+                 [disabled]="!selectableTabs().returns">
+            @if (renderTabContent() && selectedTab().tab === 'returns') {
                 <app-portfolio-returns></app-portfolio-returns>
             }
         </mat-tab>

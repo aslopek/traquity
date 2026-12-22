@@ -88,7 +88,7 @@ public class PortfolioReturnsServiceImpl implements PortfolioReturnsService {
       transactionIndex = calculateDay(result.get(i - 1), result.get(i), transactions, transactionIndex);
     }
 
-    calculatePerformances(result, currency);
+    calculateReturns(result, currency);
     removeDuplicateLastDay(result);
     return result;
   }
@@ -216,7 +216,7 @@ public class PortfolioReturnsServiceImpl implements PortfolioReturnsService {
     return index;
   }
 
-  private void calculatePerformances(List<PortfolioValue> portfolioValues, String currency) {
+  private void calculateReturns(List<PortfolioValue> portfolioValues, String currency) {
     if (portfolioValues.isEmpty()) {
       return;
     }
@@ -251,11 +251,11 @@ public class PortfolioReturnsServiceImpl implements PortfolioReturnsService {
         current.setAbsoluteValue(current.getAbsoluteValue().add(marketValue, mathContext));
       }
 
-      // calculate absolute and relative performance
-      current.setPerformanceAbsolute(current.getAbsoluteValue().subtract(current.getInvestedCapital(), mathContext));
+      // calculate absolute and relative return
+      current.setReturnAbsolute(current.getAbsoluteValue().subtract(current.getInvestedCapital(), mathContext));
       // a ratio to a negative invested capital has no meaning
       if (current.getInvestedCapital().signum() >= 0) {
-        current.setPerformanceRelative(ratioOf(current.getPerformanceAbsolute(), current.getInvestedCapital(), mathContext));
+        current.setReturnRelative(ratioOf(current.getReturnAbsolute(), current.getInvestedCapital(), mathContext));
       }
     }
   }

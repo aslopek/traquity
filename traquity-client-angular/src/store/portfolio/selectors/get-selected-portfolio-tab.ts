@@ -1,5 +1,5 @@
 import {PortfolioState} from '../portfolio.state';
-import {PortfolioTab, tabIndexDividends, tabIndexPerformance, tabIndexPositions, tabIndexTransactions} from '../portfolio-tabs';
+import {PortfolioTab, tabIndexDividends, tabIndexReturns, tabIndexPositions, tabIndexTransactions} from '../portfolio-tabs';
 
 export type GetSelectedTabState = Pick<PortfolioState, 'selectedTabIndex'>;
 
@@ -17,10 +17,10 @@ export function getSelectedPortfolioTab(state: GetSelectedTabState): PortfolioTa
         tab: 'dividends',
         index: tabIndexDividends
       };
-    case tabIndexPerformance:
+    case tabIndexReturns:
       return {
-        tab: 'performance',
-        index: tabIndexPerformance
+        tab: 'returns',
+        index: tabIndexReturns
       }
     case tabIndexTransactions:
       return {

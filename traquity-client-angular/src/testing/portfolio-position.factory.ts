@@ -9,8 +9,8 @@ export function portfolioPositionFactory(overrides?: Partial<PortfolioPosition>)
     purchaseValueRelative: 10,
     marketValueAbsolute: 1200,
     marketValueRelative: 12,
-    performanceAbsolute: 200,
-    performanceRelative: 20,
+    returnAbsolute: 200,
+    returnRelative: 20,
     ...overrides
   };
 }

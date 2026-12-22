@@ -66,7 +66,7 @@ paths:
                 nullable: false
                 minItems: 0
                 items:
-                  $ref: '#/components/schemas/Performance'
+                  $ref: '#/components/schemas/Income'
         '400':
           description: '''
             - passed invalid query parameters
@@ -86,19 +86,19 @@ paths:
         - in: query
           name: securityIds
           required: false
-          description: Identifies the securities the position performance is reported for. If omitted, all securities/transactions count.
+          description: Identifies the securities the position returns are reported for. If omitted, all securities/transactions count.
           schema:
             $ref: '#/components/schemas/SecurityIds'
       tags:
         - PortfolioReturnsPosition
-      operationId: getPositionPerformance
+      operationId: getPositionReturns
       responses:
         '200':
-          description: Successfully returned the position performance, with zero amounts if the selection has no transactions
+          description: Successfully returned the position returns, with zero amounts if the selection has no transactions
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/PositionPerformance'
+                $ref: '#/components/schemas/PositionReturns'
         '400':
           description: |
             - Specified portfolio IDs reference portfolios with different currencies
@@ -164,7 +164,7 @@ components:
         - SELL
         - OTHER
 
-    Performance:
+    Income:
       type: object
       nullable: false
       required:
@@ -231,8 +231,8 @@ components:
         - investedCapital
         - cashPosition
         - absoluteValue
-        - performanceAbsolute
-        - performanceRelative
+        - returnAbsolute
+        - returnRelative
       properties:
         date:
           type: string
@@ -248,21 +248,21 @@ components:
         absoluteValue:
           type: number
           nullable: false
-        performanceAbsolute:
+        returnAbsolute:
           description: absoluteValue - investedCapital
           type: number
           nullable: false
-        performanceRelative:
+        returnRelative:
           description: >
-            performanceAbsolute / investedCapital as a percentage (e.g. 0.1 meaning 10%). 0 if both are 0. Absent if only investedCapital is
-            0, meaning infinite performance, or if investedCapital is negative, meaning no meaningful ratio exists.
+            returnAbsolute / investedCapital as a percentage (e.g. 0.1 meaning 10%). 0 if both are 0. Absent if only investedCapital is 0,
+            meaning an infinite return, or if investedCapital is negative, meaning no meaningful ratio exists.
           type: number
           nullable: false
 
-    PositionPerformance:
+    PositionReturns:
       description: |
-        The total performance of a position over its whole transaction history, in the currency the selected portfolios share. The cash
-        flow lines are signed contributions: money leaving is negative, money arriving is positive.
+        The returns of a position over its whole transaction history, in the currency the selected portfolios share. The cash flow lines are
+        signed contributions: money leaving is negative, money arriving is positive.
       type: object
       nullable: false
       required:
@@ -275,7 +275,7 @@ components:
         - netCashFlow
         - marketValueAbsolute
         - costBasis
-        - performanceAbsolute
+        - returnAbsolute
       properties:
         currency:
           $ref: '#/components/schemas/Currency'
@@ -309,14 +309,14 @@ components:
           description: all money put in (buys, taxes, fees) as a positive amount. Negative if tax refunds exceed the cost.
           type: number
           nullable: false
-        performanceAbsolute:
+        returnAbsolute:
           description: netCashFlow + marketValueAbsolute
           type: number
           nullable: false
-        performanceRelative:
+        returnRelative:
           description: >
-            performanceAbsolute / costBasis as a ratio (e.g. 0.1 meaning 10%). 0 if both are 0. Absent if only costBasis is 0, meaning
-            infinite performance, or if costBasis is negative, meaning no meaningful ratio exists.
+            returnAbsolute / costBasis as a ratio (e.g. 0.1 meaning 10%). 0 if both are 0. Absent if only costBasis is 0, meaning an
+            infinite return, or if costBasis is negative, meaning no meaningful ratio exists.
           type: number
           nullable: false
         extendedInternalRateOfReturn:
