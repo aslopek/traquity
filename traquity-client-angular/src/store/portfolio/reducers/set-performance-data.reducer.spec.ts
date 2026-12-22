@@ -18,7 +18,7 @@ describe('setPerformanceDataReducer', (): void => {
   beforeEach((): void => {
     positions = {
       currency: 'EUR',
-      buyInAbsolute: 1000,
+      purchaseValueAbsolute: 1000,
       currentSizeAbsolute: 1200,
       performanceAbsolute: 200,
       performanceRelative: 20,
@@ -77,7 +77,7 @@ describe('setPerformanceDataReducer', (): void => {
 
   it('keeps the previous positions when none are given', (): void => {
     const previousPositions: Positions = {
-      buyInAbsolute: 500,
+      purchaseValueAbsolute: 500,
       currentSizeAbsolute: 600,
       performanceAbsolute: 100,
       performanceRelative: 20,

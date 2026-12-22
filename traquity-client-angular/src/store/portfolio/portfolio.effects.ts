@@ -24,7 +24,10 @@ import {
 } from './effects/dividend/set-dividend-aggregation-timespan.effect';
 import {setSelectedDividendView, SetSelectedDividendViewEffectArgs} from './effects/dividend/set-selected-dividend-view.effect';
 import {setSelectedPositionView, SetSelectedPositionViewEffectArgs} from './effects/position/set-selected-position-view.effect';
-import {setUsePositionBuyInValues, SetUsePositionBuyInValuesEffectArgs} from './effects/position/set-use-position-buy-in-values.effect';
+import {
+  setUsePositionPurchaseValues,
+  SetUsePositionPurchaseValuesEffectArgs
+} from './effects/position/set-use-position-purchase-values.effect';
 import {setPositionGroupBy, SetPositionGroupByEffectArgs} from './effects/position/set-position-group-by.effect';
 import {PortfolioReturnsApi, PortfolioReturnsIncomeApi} from '../../gen/api/portfolio-returns';
 import {loadReturns, LoadReturnsEffectArgs} from './effects/returns/load-returns.effect';
@@ -134,11 +137,11 @@ export class PortfolioEffects {
     store: this.store
   } satisfies SetSelectedPositionViewEffectArgs));
 
-  readonly setUsePositionBuInValues = createEffect(() => setUsePositionBuyInValues({
+  readonly setUsePositionPurchaseValues = createEffect(() => setUsePositionPurchaseValues({
     actions$: this.actions$,
     configApi: this.configApi,
     store: this.store
-  } satisfies SetUsePositionBuyInValuesEffectArgs));
+  } satisfies SetUsePositionPurchaseValuesEffectArgs));
 
   readonly setPositionGroupBy = createEffect(() => setPositionGroupBy({
     actions$: this.actions$,

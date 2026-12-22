@@ -93,7 +93,7 @@ does not do that for it.
 - **Portfolio-scoped aggregate collections** are prefixed with the resource they aggregate over: `/portfolio-positions`,
   `/portfolio-returns`, `/portfolio-dividends`.
 - **Query parameters holding identifiers** are named `<resource>Ids`: `portfolioIds`, `securityIds` — never the bare plural resource name.
-- **A quantity qualified as absolute or relative** puts the quantity first and the qualifier last: `buyInAbsolute`,
+- **A quantity qualified as absolute or relative** puts the quantity first and the qualifier last: `purchaseValueAbsolute`,
   `currentSizeRelative`, `performanceAbsolute`, `performanceRelative`.
 - **Operation IDs** are `get*` / `create*` / `update*` / `delete*`, with `set*` reserved for `PUT` on a value resource that carries
   no version (a logo, a config scalar). A `GET` is never named `is*`.

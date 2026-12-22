@@ -173,15 +173,15 @@ components:
               minimum: 0
             yieldOnCostGross:
               description: >
-                estimatedPaymentGross / buy-in position size as a percentage (e.g. 0.1 meaning 10%). 0 if both are 0. Absent if only the
-                buy-in position size is 0, meaning an infinite yield. Absent if no payment rhythm was determined.
+                estimatedPaymentGross / purchase value of the position as a percentage (e.g. 0.1 meaning 10%). 0 if both are 0. Absent if
+                only the purchase value of the position is 0, meaning an infinite yield. Absent if no payment rhythm was determined.
               type: number
               nullable: false
               minimum: 0
             yieldOnCostNet:
               description: >
-                estimatedPaymentNet / buy-in position size as a percentage (e.g. 0.1 meaning 10%). 0 if both are 0. Absent if only the
-                buy-in position size is 0, meaning an infinite yield. Absent if no payment rhythm was determined.
+                estimatedPaymentNet / purchase value of the position as a percentage (e.g. 0.1 meaning 10%). 0 if both are 0. Absent if only
+                the purchase value of the position is 0, meaning an infinite yield. Absent if no payment rhythm was determined.
               type: number
               nullable: false
               minimum: 0
@@ -223,15 +223,15 @@ components:
               minimum: 0
             ttmYieldOnCostGross:
               description: >
-                ttmIncomeGross / buy-in position size as a percentage (e.g. 0.1 meaning 10%). 0 if both are 0. Absent if only the buy-in
-                position size is 0, meaning an infinite yield.
+                ttmIncomeGross / purchase value of the position as a percentage (e.g. 0.1 meaning 10%). 0 if both are 0. Absent if only the
+                purchase value of the position is 0, meaning an infinite yield.
               type: number
               nullable: false
               minimum: 0
             ttmYieldOnCostNet:
               description: >
-                ttmIncomeNet / buy-in position size as a percentage (e.g. 0.1 meaning 10%). 0 if both are 0. Absent if only the buy-in
-                position size is 0, meaning an infinite yield.
+                ttmIncomeNet / purchase value of the position as a percentage (e.g. 0.1 meaning 10%). 0 if both are 0. Absent if only the
+                purchase value of the position is 0, meaning an infinite yield.
               type: number
               nullable: false
               minimum: 0

@@ -18,7 +18,7 @@ import {
   incomeByPosition,
   selectedPortfolioCurrency,
   selectedPortfolioIds,
-  usePositionBuyInValues,
+  usePositionPurchaseValues,
 } from '../../../../store/portfolio/portfolio.selector';
 
 @Component({
@@ -38,7 +38,7 @@ export class PositionListRowComponent {
   readonly position: InputSignal<PortfolioPosition> = input.required<PortfolioPosition>();
 
   protected readonly portfolioCurrency: Signal<string>;
-  protected readonly useBuyIn: Signal<boolean>;
+  protected readonly usePurchaseValues: Signal<boolean>;
   protected readonly hideAbsoluteValues: Signal<boolean>;
   protected readonly portfolioIds: Signal<number[]>;
   protected readonly positionIncome: Signal<Performance | undefined>;
@@ -46,7 +46,7 @@ export class PositionListRowComponent {
 
   constructor(store: Store<AppState>) {
     this.portfolioCurrency = store.selectSignal(selectedPortfolioCurrency);
-    this.useBuyIn = store.selectSignal(usePositionBuyInValues);
+    this.usePurchaseValues = store.selectSignal(usePositionPurchaseValues);
     this.hideAbsoluteValues = store.selectSignal(hideAbsoluteValues);
     this.portfolioIds = store.selectSignal(selectedPortfolioIds);
     const income: Signal<IncomeByPosition> = store.selectSignal(incomeByPosition);

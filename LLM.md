@@ -211,8 +211,8 @@ New spec file — before step 2:
 **AND:** its opened `Sell Simulation` with `Fees Reduce the Taxable Gain` and `Buy Taxes Reduce the Taxable Gain` on
 **WHEN:** the user enters `s <= c1` shares, a price of `p`, `t` tax-free gains, a tax rate of `r` and a fee of `f`
 **THEN:** `Gross Value` shows `s × p`
-**AND:** `Taxable Gain` shows `(s × p − f − ((b1 + f1 + x1) × (s ÷ c1))) × (1 − (t ÷ 100))`, so buy-in, buy fee and buy tax are all taken at
-the share `s ÷ c1` of the lot
+**AND:** `Taxable Gain` shows `(s × p − f − ((b1 + f1 + x1) × (s ÷ c1))) × (1 − (t ÷ 100))`, so purchase value, buy fee and buy tax are all
+taken at the share `s ÷ c1` of the lot
 **AND:** `Taxes` show `max(0, Taxable Gain × (r ÷ 100))`
 **AND:** `Net Value` shows `s × p − f − Taxes`
 ```

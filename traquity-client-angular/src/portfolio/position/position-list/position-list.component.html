@@ -7,7 +7,7 @@
         <div (click)="openPortfolioBreakdown()"
              class="position-list__total">
             @if (!hideAbsoluteValues()) {
-                @let total = useBuyIn() ? composition.buyInAbsolute : composition.currentSizeAbsolute;
+                @let total = usePurchaseValues() ? composition.purchaseValueAbsolute : composition.currentSizeAbsolute;
                 <span class="tq-value tq-numeric">
                     {{ total | tqCurrency:portfolioCurrency() }}
                 </span>
@@ -32,8 +32,8 @@
 
     @if (grouped.groups.length > 0) {
         @for (group of grouped.groups; track $index) {
-            @let label = group | positionGroupText : useBuyIn() : hideAbsoluteValues() : false : portfolioCurrency();
-            @let tooltip = group | positionGroupText : useBuyIn() : hideAbsoluteValues() : true : portfolioCurrency();
+            @let label = group | positionGroupText : usePurchaseValues() : hideAbsoluteValues() : false : portfolioCurrency();
+            @let tooltip = group | positionGroupText : usePurchaseValues() : hideAbsoluteValues() : true : portfolioCurrency();
             <div class="position-list__group">
                 <div (click)="openGroupBreakdown(group)"
                      class="position-list__gutter">
