@@ -16,7 +16,7 @@ public class PositionPerformance {
   private BigDecimal taxes = ZERO;
   private BigDecimal fees = ZERO;
   private BigDecimal netCashFlow = ZERO;
-  private BigDecimal currentSizeAbsolute = ZERO;
+  private BigDecimal marketValueAbsolute = ZERO;
   private BigDecimal costBasis = ZERO;
   private BigDecimal performanceAbsolute = ZERO;
   private BigDecimal performanceRelative;

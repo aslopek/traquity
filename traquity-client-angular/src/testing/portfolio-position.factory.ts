@@ -7,8 +7,8 @@ export function portfolioPositionFactory(overrides?: Partial<PortfolioPosition>)
     count: 10,
     purchaseValueAbsolute: 1000,
     purchaseValueRelative: 10,
-    currentSizeAbsolute: 1200,
-    currentSizeRelative: 12,
+    marketValueAbsolute: 1200,
+    marketValueRelative: 12,
     performanceAbsolute: 200,
     performanceRelative: 20,
     ...overrides

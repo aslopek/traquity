@@ -8,8 +8,8 @@ export type PositionGroup = {
   positions: PortfolioPosition[]
   purchaseValueAbsolute: number
   purchaseValueRelative: number
-  currentSizeAbsolute: number
-  currentSizeRelative: number
+  marketValueAbsolute: number
+  marketValueRelative: number
 };
 
 export type GroupedPositions = {

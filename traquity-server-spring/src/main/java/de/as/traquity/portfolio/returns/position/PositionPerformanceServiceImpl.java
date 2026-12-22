@@ -89,7 +89,7 @@ class PositionPerformanceServiceImpl implements PositionPerformanceService {
         heldShares.merge(entry.getKey().securityId(), remainingShares, (a, b) -> a.add(b, mathContext));
       }
     }
-    performance.setCurrentSizeAbsolute(currentSizeAbsoluteOf(heldShares, currency));
+    performance.setMarketValueAbsolute(marketValueAbsoluteOf(heldShares, currency));
 
     performance.setNetCashFlow(performance.getBuysGross()
         .add(performance.getSellsGross(), mathContext)
@@ -101,7 +101,7 @@ class PositionPerformanceServiceImpl implements PositionPerformanceService {
         .add(performance.getFees(), mathContext)
         .negate());
     performance.setPerformanceAbsolute(performance.getNetCashFlow()
-        .add(performance.getCurrentSizeAbsolute(), mathContext));
+        .add(performance.getMarketValueAbsolute(), mathContext));
     // a ratio to a negative cost basis has no meaning
     if (performance.getCostBasis().signum() >= 0) {
       performance.setPerformanceRelative(ratioOf(performance.getPerformanceAbsolute(), performance.getCostBasis(), mathContext));
@@ -113,11 +113,11 @@ class PositionPerformanceServiceImpl implements PositionPerformanceService {
       performance.setFirstTransactionDate(firstTransactionDate);
       performance.setValuationDate(valuationDate);
       performance.setExtendedInternalRateOfReturn(
-          extendedInternalRateOfReturn(transactionDays, performance.getCurrentSizeAbsolute(), valuationDate));
+          extendedInternalRateOfReturn(transactionDays, performance.getMarketValueAbsolute(), valuationDate));
 
       List<TtwrorFunction.Period> periods = ttwrorPeriods(transactionDays, pricesOf(firstHoldingDates, currency));
       if (!heldShares.isEmpty()) {
-        periods.add(new TtwrorFunction.Period(periods.getLast().endValue(), ZERO, performance.getCurrentSizeAbsolute(), ZERO, true));
+        periods.add(new TtwrorFunction.Period(periods.getLast().endValue(), ZERO, performance.getMarketValueAbsolute(), ZERO, true));
       }
       TtwrorFunction ttwrorFunction = new TtwrorFunction(periods, mathContext);
       performance.setTrueTimeWeightedRateOfReturn(ttwrorFunction.value());
@@ -179,18 +179,18 @@ class PositionPerformanceServiceImpl implements PositionPerformanceService {
     return unsoldShares.subtract(shares, mathContext);
   }
 
-  private BigDecimal currentSizeAbsoluteOf(Map<Long, BigDecimal> heldShares, String currency) {
+  private BigDecimal marketValueAbsoluteOf(Map<Long, BigDecimal> heldShares, String currency) {
     Map<Long, HistoricalSecurityPrice> latestPrices = historicalSecurityPriceService.getLatestPrices(heldShares.keySet(), currency);
-    BigDecimal currentSizeAbsolute = ZERO;
+    BigDecimal marketValueAbsolute = ZERO;
     for (Map.Entry<Long, BigDecimal> entry : heldShares.entrySet()) {
       HistoricalSecurityPrice latestPrice = latestPrices.get(entry.getKey());
       // shares without a price count as worth nothing
       if (latestPrice == null) {
         continue;
       }
-      currentSizeAbsolute = currentSizeAbsolute.add(entry.getValue().multiply(latestPrice.getPrice(), mathContext), mathContext);
+      marketValueAbsolute = marketValueAbsolute.add(entry.getValue().multiply(latestPrice.getPrice(), mathContext), mathContext);
     }
-    return currentSizeAbsolute;
+    return marketValueAbsolute;
   }
 
   private BigDecimal cashFlowOf(Transaction transaction) {
@@ -198,18 +198,18 @@ class PositionPerformanceServiceImpl implements PositionPerformanceService {
     return INFLOW_TYPES.contains(transaction.getTransactionType()) ? netValue : netValue.negate();
   }
 
-  private BigDecimal extendedInternalRateOfReturn(NavigableMap<LocalDate, TransactionDay> transactionDays, BigDecimal currentSize,
+  private BigDecimal extendedInternalRateOfReturn(NavigableMap<LocalDate, TransactionDay> transactionDays, BigDecimal marketValue,
                                                   LocalDate valuationDate) {
     NavigableMap<LocalDate, BigDecimal> flows = new TreeMap<>();
     transactionDays.forEach((date, day) -> flows.put(date, day.moneyOut.subtract(day.moneyIn, mathContext)));
-    flows.merge(valuationDate, currentSize, (a, b) -> a.add(b, mathContext));
+    flows.merge(valuationDate, marketValue, (a, b) -> a.add(b, mathContext));
     flows.values().removeIf(flow -> flow.signum() == 0);
     // with money moving on fewer than two dates, either no rate or every rate solves the equation
     if (flows.size() < 2) {
       return null;
     }
 
-    // the current size is one of the flows, so nothing is left to liquidate
+    // the market value is one of the flows, so nothing is left to liquidate
     XirrFunction xirrFunction = new XirrFunction(new ArrayList<>(flows.values()), new ArrayList<>(flows.keySet()), ZERO, mathContext);
     try {
       return BigDecimal.valueOf(new BrentSolver(1e-10, 1e-14).solve(1000, xirrFunction, -0.999, 10.0));

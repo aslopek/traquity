@@ -13,12 +13,12 @@
     <div class="position-row__column"
          style="width: 20%;">
         <span class="position-row__value tq-numeric">
-            {{ (usePurchaseValues() ? pos.purchaseValueRelative : pos.currentSizeRelative) | tqPercent }}
+            {{ (usePurchaseValues() ? pos.purchaseValueRelative : pos.marketValueRelative) | tqPercent }}
         </span>
     </div>
 
     @if (!hideAbsoluteValues()) {
-        @let absolute = usePurchaseValues() ? pos.purchaseValueAbsolute : pos.currentSizeAbsolute;
+        @let absolute = usePurchaseValues() ? pos.purchaseValueAbsolute : pos.marketValueAbsolute;
         <div class="position-row__column"
              style="width: 20%;">
             <span class="position-row__value tq-numeric">

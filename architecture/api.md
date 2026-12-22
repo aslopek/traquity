@@ -94,7 +94,7 @@ does not do that for it.
   `/portfolio-returns`, `/portfolio-dividends`.
 - **Query parameters holding identifiers** are named `<resource>Ids`: `portfolioIds`, `securityIds` — never the bare plural resource name.
 - **A quantity qualified as absolute or relative** puts the quantity first and the qualifier last: `purchaseValueAbsolute`,
-  `currentSizeRelative`, `performanceAbsolute`, `performanceRelative`.
+  `marketValueRelative`, `performanceAbsolute`, `performanceRelative`.
 - **Operation IDs** are `get*` / `create*` / `update*` / `delete*`, with `set*` reserved for `PUT` on a value resource that carries
   no version (a logo, a config scalar). A `GET` is never named `is*`.
 - **Schema names are singular** unless the schema is itself a collection.
