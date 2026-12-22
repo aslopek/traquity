@@ -158,7 +158,7 @@ class PositionReturnsServiceImpl implements PositionReturnsService {
 
     LotKey key = new LotKey(transaction.getPortfolioId(), transaction.getSecurityId());
     Deque<BigDecimal> lots = openLots.computeIfAbsent(key, id -> new LinkedList<>());
-    BigDecimal shares = transaction.getCountForArithmeticOperations();
+    BigDecimal shares = transaction.getQuantityForArithmeticOperations();
     if (type == BUY) {
       if (shares.compareTo(ZERO) != 0) {
         lots.addLast(shares);

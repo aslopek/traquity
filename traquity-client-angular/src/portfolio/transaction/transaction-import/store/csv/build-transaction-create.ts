@@ -1,7 +1,7 @@
 import {format, parse} from 'date-fns';
 import {StockSplit} from '../../../../../gen/api/security';
 import {TransactionCreate, TransactionType} from '../../../../../gen/api/portfolio-transaction';
-import {splitAdjustedCount} from '../../../transaction-split-adjustment/split-adjusted-count';
+import {splitAdjustedQuantity} from '../../../transaction-split-adjustment/split-adjusted-quantity';
 import {padTimeWithSeconds} from '../../../../../common/functions/pad-time-with-seconds';
 import {ColumnMapping, CsvRow} from './csv.type';
 import {parseDecimal} from './parse-decimal';
@@ -22,7 +22,7 @@ export function buildTransactionCreate(row: CsvRow, columnMapping: ColumnMapping
   const typeCell: string = row.values[columnMapping.transactionType!].trim();
   const transactionType: TransactionType = lookupTransactionType(transactionTypeMapping, typeCell)!;
 
-  const securityCountOriginal: number = parseDecimal(row.values[columnMapping.securityCountOriginal!], decimalSeparator)!;
+  const quantityOriginal: number = parseDecimal(row.values[columnMapping.quantityOriginal!], decimalSeparator)!;
   const grossValue: number = parseDecimal(row.values[columnMapping.grossValue!], decimalSeparator)!;
 
   const time: string | undefined = columnMapping.time !== undefined ? normalizeTime(row.values[columnMapping.time] ?? '') : undefined;
@@ -38,8 +38,8 @@ export function buildTransactionCreate(row: CsvRow, columnMapping: ColumnMapping
     time,
     securityId,
     transactionType,
-    securityCountOriginal,
-    securityCountSplitAdjusted: splitAdjustedCount(securityCountOriginal, date, stockSplits),
+    quantityOriginal,
+    quantitySplitAdjusted: splitAdjustedQuantity(quantityOriginal, date, stockSplits),
     grossValue,
     tax,
     fee

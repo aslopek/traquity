@@ -284,8 +284,8 @@ paths:
           name: updateTransactions
           required: true
           description: >
-            Whether the split ratio is applied to the securityCountSplitAdjusted of every existing transaction of this
-            security. Required rather than defaulted, because it rewrites rows the request does not name.
+            Whether the split ratio is applied to the quantitySplitAdjusted of every existing transaction of this security. Required
+            rather than defaulted, because it rewrites rows the request does not name.
           schema:
             type: boolean
             nullable: false

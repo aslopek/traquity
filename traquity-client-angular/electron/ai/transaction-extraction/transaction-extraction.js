@@ -25,7 +25,7 @@ const extractedAnswerSchema = z.strictObject({
   transactionType: z.enum(['BUY', 'SELL', 'DIVIDEND', 'TAX']),
   date: z.int().positive().optional(),
   time: z.int().positive().optional(),
-  count: z.int().positive().optional(),
+  quantity: z.int().positive().optional(),
   gross: amountIds,
   tax: amountIds,
   fee: amountIds,
@@ -43,7 +43,7 @@ const extractedAnswerSchema = z.strictObject({
  * @property {'BUY' | 'SELL' | 'DIVIDEND' | 'TAX'} transactionType
  * @property {string} date `yyyy-MM-dd`
  * @property {string | undefined} [time] `HH:mm:ss`
- * @property {number} securityCountOriginal
+ * @property {number} quantityOriginal
  * @property {number} grossValue
  * @property {number} [tax] absent where the page states no tax
  * @property {number} [fee] absent where the page states no fee
@@ -211,7 +211,7 @@ function grossOfTaxableBase(sorted, gross) {
  * @property {'BUY' | 'SELL' | 'DIVIDEND' | 'TAX'} transactionType
  * @property {string | undefined} date
  * @property {string | undefined} time
- * @property {number | undefined} count
+ * @property {number | undefined} quantity
  * @property {number[]} gross
  * @property {number[]} tax
  * @property {number[]} fee
@@ -237,13 +237,13 @@ function sortedTokensOf(answer, tokens) {
     .map(Number);
 
   /** @type {string | undefined} */
-  const count = answer.count == null ? undefined : valueOf(answer.count, 'number');
+  const quantity = answer.quantity == null ? undefined : valueOf(answer.quantity, 'number');
 
   return {
     transactionType: answer.transactionType,
     date: answer.date == null ? undefined : valueOf(answer.date, 'date'),
     time: answer.time == null ? undefined : valueOf(answer.time, 'time'),
-    count: count == null ? undefined : Number(count),
+    quantity: quantity == null ? undefined : Number(quantity),
     gross: amountsOf(answer.gross),
     tax: amountsOf(answer.tax),
     fee: amountsOf(answer.fee),
@@ -293,12 +293,12 @@ function grossWithNoLineOfItsOwn(sortedTokens, settled) {
  * @param {DocumentToken[]} tokens
  * @returns {ExtractedTransaction | null} each list replaced by its sum, the gross corrected where the page's own
  *   taxation implies a larger one, and the unstated deduction added to `tax`; `null` where the sorting leaves
- *   the transaction without a date, a count or a gross
+ *   the transaction without a date, a quantity or a gross
  */
 function transactionOfAnswer(answer, tokens) {
   /** @type {SortedTokens} */
   const sortedTokens = sortedTokensOf(answer, tokens);
-  if (sortedTokens.date == null || sortedTokens.count == null) {
+  if (sortedTokens.date == null || sortedTokens.quantity == null) {
     return null;
   }
 
@@ -339,7 +339,7 @@ function transactionOfAnswer(answer, tokens) {
     transactionType: sortedTokens.transactionType,
     date: sortedTokens.date,
     ...(sortedTokens.time == null ? {} : {time: sortedTokens.time}),
-    securityCountOriginal: sortedTokens.count,
+    quantityOriginal: sortedTokens.quantity,
     grossValue: gross,
     ...(taxLines.length > 0 || taxes !== 0 ? {tax: taxes} : {}),
     ...(feeLines.length > 0 ? {fee: fees} : {})
@@ -379,7 +379,7 @@ function grammarFor(tokens) {
     '"{" ws "\\"transactionType\\":" ws type ws',
     ...one('date', idsOf('date')),
     ...one('time', idsOf('time')),
-    ...one('count', amounts),
+    ...one('quantity', amounts),
     ...MONETARY.map(many),
     '"}"'
   ].join(' ');
@@ -389,7 +389,7 @@ function grammarFor(tokens) {
     'type ::= "\\"BUY\\"" | "\\"SELL\\"" | "\\"DIVIDEND\\"" | "\\"TAX\\""',
     ...(idsOf('date').length === 0 ? [] : [`date ::= ${numberAlternation(idsOf('date'))}`]),
     ...(idsOf('time').length === 0 ? [] : [`time ::= ${numberAlternation(idsOf('time'))}`]),
-    ...(amounts.length === 0 ? [] : [`count ::= ${numberAlternation(amounts)}`]),
+    ...(amounts.length === 0 ? [] : [`quantity ::= ${numberAlternation(amounts)}`]),
     amounts.length === 0
       ? 'ids ::= "[" ws "]"'
       : 'ids ::= "[" ws ( amount ( ws "," ws amount )* ws )? "]"',

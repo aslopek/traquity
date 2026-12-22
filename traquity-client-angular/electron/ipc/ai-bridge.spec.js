@@ -312,7 +312,7 @@ describe('aiBridge', () => {
     beforeEach(() => {
       extractTransaction.mockResolvedValue({
         status: 'extracted',
-        transaction: {transactionType: 'SELL', date: '2024-02-02', securityCountOriginal: 10, grossValue: 1700}
+        transaction: {transactionType: 'SELL', date: '2024-02-02', quantityOriginal: 10, grossValue: 1700}
       });
       createBridge();
       request = {

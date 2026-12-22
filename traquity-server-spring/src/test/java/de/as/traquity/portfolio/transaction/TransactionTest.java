@@ -24,8 +24,8 @@ class TransactionTest {
     subject.setPortfolioId(3L);
     subject.setSecurityId(48L);
     subject.setTransactionType(TransactionTypeDto.BUY);
-    subject.setSecurityCountOriginal(new BigDecimal("3.804"));
-    subject.setSecurityCountSplitAdjusted(new BigDecimal("11.412"));
+    subject.setQuantityOriginal(new BigDecimal("3.804"));
+    subject.setQuantitySplitAdjusted(new BigDecimal("11.412"));
     subject.setGrossValue(new BigDecimal("466.03"));
     subject.setTax(null);
     subject.setFee(new BigDecimal("0.99"));

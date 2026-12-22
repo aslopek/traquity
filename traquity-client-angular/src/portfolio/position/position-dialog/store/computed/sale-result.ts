@@ -10,8 +10,8 @@ export type SaleResultSlice = Pick<PositionDialogState, 'lots' | 'simulationInpu
 /**
  * @param signalStore the store slice holding the loaded lots and the sell simulation inputs
  * @returns the outcome of selling `simulationInputs.sharesToSell` shares, taking the cost basis from the loaded lots
- * oldest first (FIFO); `null` while no simulation input is set, and while the share count to sell exceeds what the
- * loaded lots hold by more than a share count's exact precision
+ * oldest first (FIFO); `null` while no simulation input is set, and while the quantity to sell exceeds what the
+ * loaded lots hold by more than a quantity's exact precision
  */
 export function saleResult(signalStore: ReadableSignalStore<SaleResultSlice>): Signal<SaleResult | null> {
   return computed((): SaleResult | null => {
@@ -32,12 +32,12 @@ export function saleResult(signalStore: ReadableSignalStore<SaleResultSlice>): S
 
     let costBasis: number = 0;
     lots.forEach((lot: Lot, index: number): void => {
-      if (lot.count === 0) {
+      if (lot.quantity === 0) {
         return;
       }
       const buyFee: number = feesReduceTaxableGain ? lot.fee : 0;
       const buyTax: number = buyTaxesReduceTaxableGain ? lot.tax : 0;
-      costBasis += (lot.purchaseValueAbsolute + buyFee + buyTax) * (takenPerLot[index] / lot.count);
+      costBasis += (lot.purchaseValueAbsolute + buyFee + buyTax) * (takenPerLot[index] / lot.quantity);
     });
 
     const sellFee: number = feesReduceTaxableGain ? fee : 0;

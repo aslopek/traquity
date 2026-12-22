@@ -9,8 +9,8 @@ describe('sharesHeld', (): void => {
 
   beforeEach((): void => {
     lots = signal<Lot[]>([
-      lotFactory({count: 20}),
-      lotFactory({count: 25})
+      lotFactory({quantity: 20}),
+      lotFactory({quantity: 25})
     ]);
   });
 
@@ -18,7 +18,7 @@ describe('sharesHeld', (): void => {
     return sharesHeld({lots});
   }
 
-  it('sums the share count of every loaded lot', (): void => {
+  it('sums the quantity of every loaded lot', (): void => {
     expect(result()()).toBe(45);
   });
 
@@ -28,8 +28,8 @@ describe('sharesHeld', (): void => {
     expect(result()()).toBe(0);
   });
 
-  it('sums fractional share counts to the decimal total the lots state', (): void => {
-    lots.set([lotFactory({count: 0.7}), lotFactory({count: 0.1})]);
+  it('sums fractional quantities to the decimal total the lots state', (): void => {
+    lots.set([lotFactory({quantity: 0.7}), lotFactory({quantity: 0.1})]);
 
     expect(result()()).toBe(0.8);
   });

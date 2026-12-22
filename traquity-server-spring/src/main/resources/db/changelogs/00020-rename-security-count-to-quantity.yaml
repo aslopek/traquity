@@ -1,0 +1,17 @@
+databaseChangeLog:
+  - changeSet:
+      id: 20
+      author: Armin Slopek
+      description: Rename the security count of a transaction to quantity
+      changes:
+        - renameColumn:
+            tableName: TRANSACTION
+            oldColumnName: SECURITY_COUNT_ORIGINAL
+            newColumnName: QUANTITY_ORIGINAL
+            columnDataType: VARCHAR(255)
+
+        - renameColumn:
+            tableName: TRANSACTION
+            oldColumnName: SECURITY_COUNT_SPLIT_ADJUSTED
+            newColumnName: QUANTITY_SPLIT_ADJUSTED
+            columnDataType: VARCHAR(255)

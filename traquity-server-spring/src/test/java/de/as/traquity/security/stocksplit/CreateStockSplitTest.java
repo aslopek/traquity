@@ -76,16 +76,16 @@ class CreateStockSplitTest {
     assertThat(TestDataQuery.getTransactionCount()).isEqualTo(count);
     Transaction transaction = TestDataQuery.getTransaction(2);
     assertThat(transaction.getVersion()).isEqualTo(2);
-    assertThat(transaction.getSecurityCountOriginal()).isEqualByComparingTo(BigDecimal.valueOf(2.16));
-    assertThat(transaction.getSecurityCountSplitAdjusted()).isEqualByComparingTo(BigDecimal.valueOf(21.6));
+    assertThat(transaction.getQuantityOriginal()).isEqualByComparingTo(BigDecimal.valueOf(2.16));
+    assertThat(transaction.getQuantitySplitAdjusted()).isEqualByComparingTo(BigDecimal.valueOf(21.6));
     assertThat(transaction.getGrossValue()).isEqualByComparingTo(BigDecimal.valueOf(926.21));
     assertThat(transaction.getTax()).isNull();
     assertThat(transaction.getFee()).isEqualByComparingTo(BigDecimal.valueOf(10.0));
 
     transaction = TestDataQuery.getTransaction(15);
     assertThat(transaction.getVersion()).isEqualTo(1);
-    assertThat(transaction.getSecurityCountOriginal()).isEqualByComparingTo(BigDecimal.valueOf(12.96));
-    assertThat(transaction.getSecurityCountSplitAdjusted()).isEqualByComparingTo(BigDecimal.valueOf(32.4));
+    assertThat(transaction.getQuantityOriginal()).isEqualByComparingTo(BigDecimal.valueOf(12.96));
+    assertThat(transaction.getQuantitySplitAdjusted()).isEqualByComparingTo(BigDecimal.valueOf(32.4));
     assertThat(transaction.getGrossValue()).isEqualByComparingTo(BigDecimal.valueOf(2332.8));
     assertThat(transaction.getTax()).isNull();
     assertThat(transaction.getFee()).isEqualByComparingTo(BigDecimal.valueOf(10.0));

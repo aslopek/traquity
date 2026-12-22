@@ -10,8 +10,8 @@ describe('consumeLots', (): void => {
   let sharesToSell: number;
 
   beforeEach((): void => {
-    lot1 = lotFactory({date: '2024-01-15', holdingPeriodInDays: 365, count: 20});
-    lot2 = lotFactory({date: '2024-07-15', holdingPeriodInDays: 183, count: 25});
+    lot1 = lotFactory({date: '2024-01-15', holdingPeriodInDays: 365, quantity: 20});
+    lot2 = lotFactory({date: '2024-07-15', holdingPeriodInDays: 183, quantity: 25});
     lots = [lot1, lot2];
     sharesToSell = 10;
   });
@@ -27,29 +27,29 @@ describe('consumeLots', (): void => {
   it('walks into the younger lot once the sale exceeds the oldest one', (): void => {
     sharesToSell = 30;
 
-    expect(result()).toEqual({takenPerLot: [lot1.count, sharesToSell - lot1.count], shortfall: 0});
+    expect(result()).toEqual({takenPerLot: [lot1.quantity, sharesToSell - lot1.quantity], shortfall: 0});
   });
 
   it('takes every lot fully once the whole position is sold', (): void => {
-    sharesToSell = lot1.count + lot2.count;
+    sharesToSell = lot1.quantity + lot2.quantity;
 
-    expect(result()).toEqual({takenPerLot: [lot1.count, lot2.count], shortfall: 0});
+    expect(result()).toEqual({takenPerLot: [lot1.quantity, lot2.quantity], shortfall: 0});
   });
 
-  it('reports the uncovered share count as the shortfall', (): void => {
-    sharesToSell = lot1.count + lot2.count + 6.5;
+  it('reports the uncovered quantity as the shortfall', (): void => {
+    sharesToSell = lot1.quantity + lot2.quantity + 6.5;
 
-    expect(result()).toEqual({takenPerLot: [lot1.count, lot2.count], shortfall: 6.5});
+    expect(result()).toEqual({takenPerLot: [lot1.quantity, lot2.quantity], shortfall: 6.5});
   });
 
-  it('takes every lot fully for a decimal total that the summed lot counts miss by representation error', (): void => {
-    lot1 = lotFactory({date: '2024-01-15', holdingPeriodInDays: 365, count: 0.7});
-    lot2 = lotFactory({date: '2024-07-15', holdingPeriodInDays: 183, count: 0.1});
+  it('takes every lot fully for a decimal total that the summed lot quantities miss by representation error', (): void => {
+    lot1 = lotFactory({date: '2024-01-15', holdingPeriodInDays: 365, quantity: 0.7});
+    lot2 = lotFactory({date: '2024-07-15', holdingPeriodInDays: 183, quantity: 0.1});
     lots = [lot1, lot2];
     sharesToSell = 0.8;
 
-    expect(result()).toEqual({takenPerLot: [lot1.count, lot2.count], shortfall: 0});
-    expect(lot1.count + lot2.count).not.toBe(sharesToSell); // rounding error for the chosen lot sizes
+    expect(result()).toEqual({takenPerLot: [lot1.quantity, lot2.quantity], shortfall: 0});
+    expect(lot1.quantity + lot2.quantity).not.toBe(sharesToSell); // rounding error for the chosen lot quantities
   });
 
   it('takes nothing while the sale is 0', (): void => {
@@ -60,7 +60,7 @@ describe('consumeLots', (): void => {
 
   it('passes over a lot holding no shares', (): void => {
     lots = [
-      lotFactory({date: '2023-05-02', holdingPeriodInDays: 622, count: 0}),
+      lotFactory({date: '2023-05-02', holdingPeriodInDays: 622, quantity: 0}),
       lot1
     ];
 

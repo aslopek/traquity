@@ -52,11 +52,11 @@ class LotTest {
     when(transaction.getPortfolioId()).thenReturn(2L);
     when(transaction.getSecurityId()).thenReturn(3L);
     when(transaction.getTransactionType()).thenReturn(BUY);
-    when(transaction.getCountForArithmeticOperations()).thenReturn(new BigDecimal("1.234"));
+    when(transaction.getQuantityForArithmeticOperations()).thenReturn(new BigDecimal("1.234"));
     when(transaction.getTax()).thenReturn(ZERO);
     when(transaction.getFee()).thenReturn(new BigDecimal("0.99"));
 
-    // lot sizes (count): 10 - 9.5 - 8.6
+    // lot quantities: 10 - 9.5 - 8.6
     // lot sizes (purchase value): 1500.28 - 1348.03 - 2100
     lots = new LinkedList<>();
     lots.add(Lot.builder()
@@ -64,7 +64,7 @@ class LotTest {
         .securityId(2)
         .date(LocalDate.of(2022, NOVEMBER, 24))
         .time(LocalTime.of(15, 28, 0))
-        .count(new BigDecimal("10"))
+        .quantity(new BigDecimal("10"))
         .purchaseValueAbsolute(new BigDecimal("1500.28"))
         .fee(new BigDecimal("10"))
         .tax(new BigDecimal("5"))
@@ -75,7 +75,7 @@ class LotTest {
         .date(LocalDate.of(2023, APRIL, 5))
         .time(LocalTime.of(10, 7, 26))
         .holdingPeriodInDays(0)
-        .count(new BigDecimal("9.5"))
+        .quantity(new BigDecimal("9.5"))
         .purchaseValueAbsolute(new BigDecimal("1348.03"))
         .fee(new BigDecimal("10"))
         .tax(new BigDecimal("5"))
@@ -86,7 +86,7 @@ class LotTest {
         .date(LocalDate.of(2023, JUNE, 12))
         .time(LocalTime.of(9, 36, 10))
         .holdingPeriodInDays(0)
-        .count(new BigDecimal("8.6"))
+        .quantity(new BigDecimal("8.6"))
         .purchaseValueAbsolute(new BigDecimal("2100"))
         .fee(new BigDecimal("10"))
         .tax(new BigDecimal("5"))
@@ -96,7 +96,7 @@ class LotTest {
   @Test
   void initialization_bigDecimalsAreZero() {
     Lot lot = Lot.builder().build();
-    assertThat(lot.getCount()).isZero();
+    assertThat(lot.getQuantity()).isZero();
     assertThat(lot.getPurchaseValueAbsolute()).isZero();
     assertThat(lot.getFee()).isZero();
     assertThat(lot.getTax()).isZero();
@@ -117,7 +117,7 @@ class LotTest {
     assertThat(lot.getDate()).isEqualTo(transaction.getDate());
     assertThat(lot.getTime()).isEqualTo(transaction.getTime());
     assertThat(lot.getHoldingPeriodInDays()).isEqualTo(14);
-    assertThat(lot.getCount()).isEqualTo(transaction.getCountForArithmeticOperations());
+    assertThat(lot.getQuantity()).isEqualTo(transaction.getQuantityForArithmeticOperations());
     assertThat(lot.getPurchaseValueAbsolute()).isEqualTo(transaction.getGrossValue());
     assertThat(lot.getFee()).isEqualTo(transaction.getFee());
     assertThat(lot.getTax()).isEqualTo(transaction.getTax());
@@ -133,9 +133,9 @@ class LotTest {
     assertThat(lots).hasSize(4);
 
     // does not change first three lots
-    assertThat(lots.getFirst().getCount()).isEqualByComparingTo("10");
-    assertThat(lots.get(1).getCount()).isEqualByComparingTo("9.5");
-    assertThat(lots.get(2).getCount()).isEqualByComparingTo("8.6");
+    assertThat(lots.getFirst().getQuantity()).isEqualByComparingTo("10");
+    assertThat(lots.get(1).getQuantity()).isEqualByComparingTo("9.5");
+    assertThat(lots.get(2).getQuantity()).isEqualByComparingTo("8.6");
 
     // adds the new lot
     Lot lot = lots.get(3);
@@ -144,7 +144,7 @@ class LotTest {
     assertThat(lot.getDate()).isEqualTo(transaction.getDate());
     assertThat(lot.getTime()).isEqualTo(transaction.getTime());
     assertThat(lot.getHoldingPeriodInDays()).isEqualTo(14);
-    assertThat(lot.getCount()).isEqualTo(transaction.getCountForArithmeticOperations());
+    assertThat(lot.getQuantity()).isEqualTo(transaction.getQuantityForArithmeticOperations());
     assertThat(lot.getPurchaseValueAbsolute()).isEqualTo(transaction.getGrossValue());
     assertThat(lot.getFee()).isEqualTo(transaction.getFee());
     assertThat(lot.getTax()).isEqualTo(transaction.getTax());
@@ -154,9 +154,9 @@ class LotTest {
   }
 
   @Test
-  void add_transactionCountIsZero_noLotAdded() {
+  void add_transactionQuantityIsZero_noLotAdded() {
     lots = new LinkedList<>();
-    when(transaction.getCountForArithmeticOperations()).thenReturn(ZERO);
+    when(transaction.getQuantityForArithmeticOperations()).thenReturn(ZERO);
     Lot.add(lots, transaction, clock);
     assertThat(lots).isEmpty();
   }
@@ -198,37 +198,37 @@ class LotTest {
   @Test
   void subtract_removeExactlyFirstLot() {
     when(transaction.getTransactionType()).thenReturn(SELL);
-    when(transaction.getCountForArithmeticOperations()).thenReturn(new BigDecimal("10"));
+    when(transaction.getQuantityForArithmeticOperations()).thenReturn(new BigDecimal("10"));
 
     Lot.subtract(lots, transaction, MATH_CONTEXT);
 
     assertThat(lots).hasSize(2);
-    assertThat(lots.getFirst().getCount()).isEqualByComparingTo("9.5");
-    assertThat(lots.get(1).getCount()).isEqualByComparingTo("8.6");
+    assertThat(lots.getFirst().getQuantity()).isEqualByComparingTo("9.5");
+    assertThat(lots.get(1).getQuantity()).isEqualByComparingTo("8.6");
   }
 
   @Test
   void subtract_removeFirstLotPartially() {
     when(transaction.getTransactionType()).thenReturn(SELL);
-    when(transaction.getCountForArithmeticOperations()).thenReturn(new BigDecimal("9.5"));
+    when(transaction.getQuantityForArithmeticOperations()).thenReturn(new BigDecimal("9.5"));
 
     Lot.subtract(lots, transaction, MATH_CONTEXT);
 
     assertThat(lots).hasSize(3);
     Lot lot = lots.getFirst();
-    assertThat(lot.getCount()).isEqualByComparingTo("0.5");
+    assertThat(lot.getQuantity()).isEqualByComparingTo("0.5");
     assertThat(lot.getPurchaseValueAbsolute()).isEqualByComparingTo("75.014");
     assertThat(lot.getFee()).isEqualByComparingTo("0.5");
     assertThat(lot.getTax()).isEqualByComparingTo("0.25");
 
     lot = lots.get(1);
-    assertThat(lot.getCount()).isEqualByComparingTo("9.5");
+    assertThat(lot.getQuantity()).isEqualByComparingTo("9.5");
     assertThat(lot.getPurchaseValueAbsolute()).isEqualByComparingTo("1348.03");
     assertThat(lot.getFee()).isEqualByComparingTo("10");
     assertThat(lot.getTax()).isEqualByComparingTo("5");
 
     lot = lots.get(2);
-    assertThat(lot.getCount()).isEqualByComparingTo("8.6");
+    assertThat(lot.getQuantity()).isEqualByComparingTo("8.6");
     assertThat(lot.getPurchaseValueAbsolute()).isEqualByComparingTo("2100");
     assertThat(lot.getFee()).isEqualByComparingTo("10");
     assertThat(lot.getTax()).isEqualByComparingTo("5");
@@ -237,29 +237,29 @@ class LotTest {
   @Test
   void subtract_removeFirstLotAndSecondLotPartially() {
     when(transaction.getTransactionType()).thenReturn(SELL);
-    when(transaction.getCountForArithmeticOperations()).thenReturn(new BigDecimal("10.5"));
+    when(transaction.getQuantityForArithmeticOperations()).thenReturn(new BigDecimal("10.5"));
 
     Lot.subtract(lots, transaction, MATH_CONTEXT);
 
     assertThat(lots).hasSize(2);
 
     Lot lot = lots.getFirst();
-    assertThat(lot.getCount()).isEqualByComparingTo("9");
+    assertThat(lot.getQuantity()).isEqualByComparingTo("9");
     assertThat(lot.getPurchaseValueAbsolute()).isCloseTo(new BigDecimal("1277.08105"), ACCURACY_ONE_THOUSANDTH);
     assertThat(lot.getFee()).isCloseTo(new BigDecimal("9.47368"), ACCURACY_ONE_THOUSANDTH);
     assertThat(lot.getTax()).isCloseTo(new BigDecimal("4.73684"), ACCURACY_ONE_THOUSANDTH);
 
     lot = lots.get(1);
-    assertThat(lot.getCount()).isEqualByComparingTo("8.6");
+    assertThat(lot.getQuantity()).isEqualByComparingTo("8.6");
     assertThat(lot.getPurchaseValueAbsolute()).isEqualByComparingTo("2100");
     assertThat(lot.getFee()).isEqualByComparingTo("10");
     assertThat(lot.getTax()).isEqualByComparingTo("5");
   }
 
   @Test
-  void subtract_removeAllLots_exactlyTotalCount() {
+  void subtract_removeAllLots_exactlyTotalQuantity() {
     when(transaction.getTransactionType()).thenReturn(SELL);
-    when(transaction.getCountForArithmeticOperations()).thenReturn(new BigDecimal("28.1"));
+    when(transaction.getQuantityForArithmeticOperations()).thenReturn(new BigDecimal("28.1"));
 
     Lot.subtract(lots, transaction, MATH_CONTEXT);
 
@@ -267,9 +267,9 @@ class LotTest {
   }
 
   @Test
-  void subtract_removeAllLots_moreThanTotalCount() {
+  void subtract_removeAllLots_moreThanTotalQuantity() {
     when(transaction.getTransactionType()).thenReturn(SELL);
-    when(transaction.getCountForArithmeticOperations()).thenReturn(new BigDecimal("30"));
+    when(transaction.getQuantityForArithmeticOperations()).thenReturn(new BigDecimal("30"));
 
     Lot.subtract(lots, transaction, MATH_CONTEXT);
 
@@ -408,7 +408,7 @@ class LotTest {
         .date(date)
         .time(LocalTime.of(9, 36, 10))
         .holdingPeriodInDays(0)
-        .count(new BigDecimal("2"))
+        .quantity(new BigDecimal("2"))
         .purchaseValueAbsolute(new BigDecimal("20"))
         .fee(ZERO)
         .tax(ZERO)
@@ -422,7 +422,7 @@ class LotTest {
         .date(LocalDate.of(2023, JUNE, 12))
         .time(LocalTime.of(9, 36, 10))
         .holdingPeriodInDays(0)
-        .count(new BigDecimal("2"))
+        .quantity(new BigDecimal("2"))
         .purchaseValueAbsolute(ZERO)
         .fee(ZERO)
         .tax(ZERO)
