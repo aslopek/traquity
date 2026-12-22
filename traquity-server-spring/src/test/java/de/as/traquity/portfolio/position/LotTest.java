@@ -101,8 +101,8 @@ class LotTest {
     assertThat(lot.getFee()).isZero();
     assertThat(lot.getTax()).isZero();
     assertThat(lot.getMarketValueAbsolute()).isZero();
-    assertThat(lot.getPerformanceAbsolute()).isZero();
-    assertThat(lot.getPerformanceRelative()).isZero();
+    assertThat(lot.getReturnAbsolute()).isZero();
+    assertThat(lot.getReturnRelative()).isZero();
     assertThat(lot.getCagr()).isZero();
   }
 
@@ -122,8 +122,8 @@ class LotTest {
     assertThat(lot.getFee()).isEqualTo(transaction.getFee());
     assertThat(lot.getTax()).isEqualTo(transaction.getTax());
     assertThat(lot.getMarketValueAbsolute()).isZero();
-    assertThat(lot.getPerformanceAbsolute()).isZero();
-    assertThat(lot.getPerformanceRelative()).isZero();
+    assertThat(lot.getReturnAbsolute()).isZero();
+    assertThat(lot.getReturnRelative()).isZero();
   }
 
   @Test
@@ -149,8 +149,8 @@ class LotTest {
     assertThat(lot.getFee()).isEqualTo(transaction.getFee());
     assertThat(lot.getTax()).isEqualTo(transaction.getTax());
     assertThat(lot.getMarketValueAbsolute()).isZero();
-    assertThat(lot.getPerformanceAbsolute()).isZero();
-    assertThat(lot.getPerformanceRelative()).isZero();
+    assertThat(lot.getReturnAbsolute()).isZero();
+    assertThat(lot.getReturnRelative()).isZero();
   }
 
   @Test
@@ -304,98 +304,98 @@ class LotTest {
   }
 
   @Test
-  void calculatePerformance() {
+  void calculateReturns() {
     BigDecimal currentPrice = new BigDecimal("224.38");
-    Lot.calculatePerformance(lots, currentPrice, MATH_CONTEXT, clock);
+    Lot.calculateReturns(lots, currentPrice, MATH_CONTEXT, clock);
 
     assertThat(lots).hasSize(3);
 
     Lot lot = lots.getFirst();
     assertThat(lot.getMarketValueAbsolute()).isEqualByComparingTo("2243.8");
-    assertThat(lot.getPerformanceAbsolute()).isEqualByComparingTo("743.52");
-    assertThat(lot.getPerformanceRelative()).isCloseTo(new BigDecimal("0.4956"), ACCURACY_ONE_THOUSANDTH);
+    assertThat(lot.getReturnAbsolute()).isEqualByComparingTo("743.52");
+    assertThat(lot.getReturnRelative()).isCloseTo(new BigDecimal("0.4956"), ACCURACY_ONE_THOUSANDTH);
 
     lot = lots.get(1);
     assertThat(lot.getMarketValueAbsolute()).isEqualByComparingTo("2131.61");
-    assertThat(lot.getPerformanceAbsolute()).isEqualByComparingTo("783.58");
-    assertThat(lot.getPerformanceRelative()).isCloseTo(new BigDecimal("0.58128"), ACCURACY_ONE_THOUSANDTH);
+    assertThat(lot.getReturnAbsolute()).isEqualByComparingTo("783.58");
+    assertThat(lot.getReturnRelative()).isCloseTo(new BigDecimal("0.58128"), ACCURACY_ONE_THOUSANDTH);
 
     lot = lots.get(2);
     assertThat(lot.getMarketValueAbsolute()).isEqualByComparingTo("1929.668");
-    assertThat(lot.getPerformanceAbsolute()).isEqualByComparingTo("-170.332");
-    assertThat(lot.getPerformanceRelative()).isCloseTo(new BigDecimal("-0.08111"), ACCURACY_ONE_THOUSANDTH);
+    assertThat(lot.getReturnAbsolute()).isEqualByComparingTo("-170.332");
+    assertThat(lot.getReturnRelative()).isCloseTo(new BigDecimal("-0.08111"), ACCURACY_ONE_THOUSANDTH);
   }
 
   @Test
-  void calculatePerformance_priceIsZero() {
-    Lot.calculatePerformance(lots, ZERO, MATH_CONTEXT, clock);
+  void calculateReturns_priceIsZero() {
+    Lot.calculateReturns(lots, ZERO, MATH_CONTEXT, clock);
 
     assertThat(lots).hasSize(3);
 
     Lot lot = lots.getFirst();
     assertThat(lot.getMarketValueAbsolute()).isZero();
-    assertThat(lot.getPerformanceAbsolute()).isEqualByComparingTo("-1500.28");
-    assertThat(lot.getPerformanceRelative()).isEqualByComparingTo("-1");
+    assertThat(lot.getReturnAbsolute()).isEqualByComparingTo("-1500.28");
+    assertThat(lot.getReturnRelative()).isEqualByComparingTo("-1");
 
     lot = lots.get(1);
     assertThat(lot.getMarketValueAbsolute()).isZero();
-    assertThat(lot.getPerformanceAbsolute()).isEqualByComparingTo("-1348.03");
-    assertThat(lot.getPerformanceRelative()).isEqualByComparingTo("-1");
+    assertThat(lot.getReturnAbsolute()).isEqualByComparingTo("-1348.03");
+    assertThat(lot.getReturnRelative()).isEqualByComparingTo("-1");
 
     lot = lots.get(2);
     assertThat(lot.getMarketValueAbsolute()).isZero();
-    assertThat(lot.getPerformanceAbsolute()).isEqualByComparingTo("-2100");
-    assertThat(lot.getPerformanceRelative()).isEqualByComparingTo("-1");
+    assertThat(lot.getReturnAbsolute()).isEqualByComparingTo("-2100");
+    assertThat(lot.getReturnRelative()).isEqualByComparingTo("-1");
   }
 
   @Test
-  void calculatePerformance_purchaseValueZero_performanceRelativeInfinite() {
+  void calculateReturns_purchaseValueZero_returnRelativeInfinite() {
     lots = new LinkedList<>(List.of(freeLot()));
-    Lot.calculatePerformance(lots, new BigDecimal("12.5"), MATH_CONTEXT, clock);
+    Lot.calculateReturns(lots, new BigDecimal("12.5"), MATH_CONTEXT, clock);
 
     Lot lot = lots.getFirst();
     assertThat(lot.getMarketValueAbsolute()).isEqualByComparingTo("25");
-    assertThat(lot.getPerformanceAbsolute()).isEqualByComparingTo("25");
-    assertThat(lot.getPerformanceRelative()).isNull();
+    assertThat(lot.getReturnAbsolute()).isEqualByComparingTo("25");
+    assertThat(lot.getReturnRelative()).isNull();
     assertThat(lot.getCagr()).isNull();
   }
 
   @Test
-  void calculatePerformance_purchaseValueAndPriceZero_performanceRelativeZeroCagrAbsent() {
+  void calculateReturns_purchaseValueAndPriceZero_returnRelativeZeroCagrAbsent() {
     lots = new LinkedList<>(List.of(freeLot()));
-    Lot.calculatePerformance(lots, ZERO, MATH_CONTEXT, clock);
+    Lot.calculateReturns(lots, ZERO, MATH_CONTEXT, clock);
 
     Lot lot = lots.getFirst();
     assertThat(lot.getMarketValueAbsolute()).isEqualByComparingTo("0");
-    assertThat(lot.getPerformanceAbsolute()).isEqualByComparingTo("0");
-    assertThat(lot.getPerformanceRelative()).isEqualByComparingTo("0");
+    assertThat(lot.getReturnAbsolute()).isEqualByComparingTo("0");
+    assertThat(lot.getReturnRelative()).isEqualByComparingTo("0");
     assertThat(lot.getCagr()).isNull();
   }
 
   @Test
-  void calculatePerformance_lotDatedToday_cagrAbsent() {
+  void calculateReturns_lotDatedToday_cagrAbsent() {
     lots = new LinkedList<>(List.of(lotDated(LocalDate.of(2024, JANUARY, 1))));
-    Lot.calculatePerformance(lots, new BigDecimal("12.5"), MATH_CONTEXT, clock);
+    Lot.calculateReturns(lots, new BigDecimal("12.5"), MATH_CONTEXT, clock);
 
     Lot lot = lots.getFirst();
-    assertThat(lot.getPerformanceRelative()).isEqualByComparingTo("0.25");
+    assertThat(lot.getReturnRelative()).isEqualByComparingTo("0.25");
     assertThat(lot.getCagr()).isNull();
   }
 
   @Test
-  void calculatePerformance_lotDatedInTheFuture_cagrAbsent() {
+  void calculateReturns_lotDatedInTheFuture_cagrAbsent() {
     lots = new LinkedList<>(List.of(lotDated(LocalDate.of(2024, JANUARY, 2))));
-    Lot.calculatePerformance(lots, new BigDecimal("12.5"), MATH_CONTEXT, clock);
+    Lot.calculateReturns(lots, new BigDecimal("12.5"), MATH_CONTEXT, clock);
 
     Lot lot = lots.getFirst();
-    assertThat(lot.getPerformanceRelative()).isEqualByComparingTo("0.25");
+    assertThat(lot.getReturnRelative()).isEqualByComparingTo("0.25");
     assertThat(lot.getCagr()).isNull();
   }
 
   @Test
-  void calculatePerformance_lotHeldForAYear_cagrComputed() {
+  void calculateReturns_lotHeldForAYear_cagrComputed() {
     lots = new LinkedList<>(List.of(lotDated(LocalDate.of(2023, JANUARY, 1))));
-    Lot.calculatePerformance(lots, new BigDecimal("12.5"), MATH_CONTEXT, clock);
+    Lot.calculateReturns(lots, new BigDecimal("12.5"), MATH_CONTEXT, clock);
 
     double expectedCagr = Math.pow(25.0 / 20.0, 365.25 / 365) - 1;
     assertThat(lots.getFirst().getCagr().doubleValue()).isCloseTo(expectedCagr, withPercentage(0.0001));
@@ -430,49 +430,49 @@ class LotTest {
   }
 
   @Test
-  void calculatePerformance_currentPriceIsNull_performanceIsZeroCagrAbsent() {
-    Lot.calculatePerformance(lots, null, MATH_CONTEXT, clock);
+  void calculateReturns_currentPriceIsNull_returnIsZeroCagrAbsent() {
+    Lot.calculateReturns(lots, null, MATH_CONTEXT, clock);
 
     assertThat(lots).hasSize(3);
 
     Lot lot = lots.getFirst();
     assertThat(lot.getMarketValueAbsolute()).isEqualByComparingTo("1500.28");
-    assertThat(lot.getPerformanceAbsolute()).isZero();
-    assertThat(lot.getPerformanceRelative()).isZero();
+    assertThat(lot.getReturnAbsolute()).isZero();
+    assertThat(lot.getReturnRelative()).isZero();
     assertThat(lot.getCagr()).isNull();
 
     lot = lots.get(1);
     assertThat(lot.getMarketValueAbsolute()).isEqualByComparingTo("1348.03");
-    assertThat(lot.getPerformanceAbsolute()).isZero();
-    assertThat(lot.getPerformanceRelative()).isZero();
+    assertThat(lot.getReturnAbsolute()).isZero();
+    assertThat(lot.getReturnRelative()).isZero();
     assertThat(lot.getCagr()).isNull();
 
     lot = lots.get(2);
     assertThat(lot.getMarketValueAbsolute()).isEqualByComparingTo("2100");
-    assertThat(lot.getPerformanceAbsolute()).isZero();
-    assertThat(lot.getPerformanceRelative()).isZero();
+    assertThat(lot.getReturnAbsolute()).isZero();
+    assertThat(lot.getReturnRelative()).isZero();
     assertThat(lot.getCagr()).isNull();
   }
 
   @Test
-  void calculatePerformance_emptyList() {
+  void calculateReturns_emptyList() {
     lots = new LinkedList<>();
-    Lot.calculatePerformance(lots, ONE, MATH_CONTEXT, clock);
+    Lot.calculateReturns(lots, ONE, MATH_CONTEXT, clock);
     assertThat(lots).isEmpty();
   }
 
   @Test
-  void calculatePerformance_lotsIsNull_illegalArgumentException() {
-    assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> Lot.calculatePerformance(null, ONE, MATH_CONTEXT, clock));
+  void calculateReturns_lotsIsNull_illegalArgumentException() {
+    assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> Lot.calculateReturns(null, ONE, MATH_CONTEXT, clock));
   }
 
   @Test
-  void calculatePerformance_mathContextIsNull_illegalArgumentException() {
-    assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> Lot.calculatePerformance(lots, ONE, null, clock));
+  void calculateReturns_mathContextIsNull_illegalArgumentException() {
+    assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> Lot.calculateReturns(lots, ONE, null, clock));
   }
 
   @Test
-  void calculatePerformance_clockIsNull_illegalArgumentException() {
-    assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> Lot.calculatePerformance(lots, ONE, MATH_CONTEXT, null));
+  void calculateReturns_clockIsNull_illegalArgumentException() {
+    assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> Lot.calculateReturns(lots, ONE, MATH_CONTEXT, null));
   }
 }

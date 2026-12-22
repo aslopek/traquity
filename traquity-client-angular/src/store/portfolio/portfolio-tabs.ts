@@ -1,6 +1,6 @@
 export const tabIndexPositions = 0;
 export const tabIndexDividends = 1;
-export const tabIndexPerformance = 2;
+export const tabIndexReturns = 2;
 export const tabIndexTransactions = 3;
 
 export type PortfolioTab = {
@@ -11,7 +11,7 @@ export type PortfolioTab = {
   tab: 'dividends'
 } | {
   index: 2
-  tab: 'performance'
+  tab: 'returns'
 } | {
   index: 3
   tab: 'transactions'

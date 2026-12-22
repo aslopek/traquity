@@ -1,13 +1,13 @@
 import {computed, Signal} from '@angular/core';
 import {RebasedPortfolioValue} from './rebased-portfolio-value.type';
 import {relativeTo} from './portfolio-values';
-import {RelativePerformance} from '../../../../common/types/relative-performance';
+import {MonetaryRatio} from '../../../../common/types/monetary-ratio';
 import {DateRangeGrowth, dateRangeGrowth} from './date-range-growth';
 
 export type PortfolioReturnsKpis = {
   investedCapital: number
   cashPosition: number
-  cashPositionRelativeToAbsoluteValue: RelativePerformance
+  cashPositionRelativeToAbsoluteValue: MonetaryRatio
   absoluteValue: number
   dateRange: DateRangeGrowth
 };

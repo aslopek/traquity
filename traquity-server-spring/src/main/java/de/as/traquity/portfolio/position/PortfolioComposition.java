@@ -10,7 +10,7 @@ public class PortfolioComposition {
   private String currency;
   private BigDecimal purchaseValueAbsolute;
   private BigDecimal marketValueAbsolute;
-  private BigDecimal performanceAbsolute;
-  private BigDecimal performanceRelative;
+  private BigDecimal returnAbsolute;
+  private BigDecimal returnRelative;
   private List<PortfolioPosition> positions;
 }

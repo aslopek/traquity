@@ -1,10 +1,10 @@
 import {RebasedPortfolioValue} from './rebased-portfolio-value.type';
 import {relativeTo} from './portfolio-values';
-import {RelativePerformance} from '../../../../common/types/relative-performance';
+import {MonetaryRatio} from '../../../../common/types/monetary-ratio';
 
 export type DateRangeGrowth = {
   growthAbsolute: number
-  growthRelative: RelativePerformance
+  growthRelative: MonetaryRatio
 };
 
 /**

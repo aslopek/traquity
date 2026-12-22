@@ -13,8 +13,8 @@ export function lotFactory(overrides?: Partial<Lot>): Lot {
     fee: 6,
     tax: 0,
     marketValueAbsolute: 250,
-    performanceAbsolute: 50,
-    performanceRelative: 0.25,
+    returnAbsolute: 50,
+    returnRelative: 0.25,
     cagr: 0.25,
     ...overrides
   };

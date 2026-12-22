@@ -67,7 +67,7 @@ export class PortfolioPageComponent {
           PortfolioActions.selectPortfolioTab({
             tab: {
               index: 2,
-              tab: 'performance',
+              tab: 'returns',
             }
           })
         );

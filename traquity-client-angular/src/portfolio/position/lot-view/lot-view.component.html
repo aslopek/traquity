@@ -72,11 +72,11 @@
         </div>
 
         <div class="lot__row">
-            <span class="lot__label">Performance</span>
-            <app-performance-label [performanceAbsolute]="lot.performanceAbsolute"
-                                   [performanceRelative]="lot.performanceRelative ?? 'infinity'"
-                                   [currency]="lot.currency">
-            </app-performance-label>
+            <span class="lot__label">Return</span>
+            <app-return-label [returnAbsolute]="lot.returnAbsolute"
+                              [returnRelative]="lot.returnRelative ?? 'infinity'"
+                              [currency]="lot.currency">
+            </app-return-label>
         </div>
     </article>
 }

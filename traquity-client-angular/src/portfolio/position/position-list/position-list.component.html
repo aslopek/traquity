@@ -13,10 +13,10 @@
                 </span>
             }
 
-            <app-performance-label [performanceAbsolute]="composition.performanceAbsolute"
-                                   [performanceRelative]="composition.performanceRelative ?? 'infinity'"
-                                   [currency]="portfolioCurrency()">
-            </app-performance-label>
+            <app-return-label [returnAbsolute]="composition.returnAbsolute"
+                              [returnRelative]="composition.returnRelative ?? 'infinity'"
+                              [currency]="portfolioCurrency()">
+            </app-return-label>
         </div>
 
         <div class="position-list__columns">
@@ -26,7 +26,7 @@
             @if (!hideAbsoluteValues()) {
                 <div class="position-list__column-label" style="width: 20%;">{{ basis }}</div>
             }
-            <div class="position-list__column-label" style="width: 15%;">Performance</div>
+            <div class="position-list__column-label" style="width: 15%;">Return</div>
             <div class="position-list__column-label" style="width: 15%;">Income</div>
         </div>
     </div>

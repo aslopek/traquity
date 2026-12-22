@@ -7,8 +7,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import de.as.traquity.portfolio.returns.api.model.IncomeDto;
 import de.as.traquity.portfolio.returns.api.model.IncomeTypeDto;
-import de.as.traquity.portfolio.returns.api.model.PerformanceDto;
 import de.as.traquity.portfolio.returns.api.model.TransactionReferenceDto;
 import integration.IntegrationTest;
 import integration.SecurityIds;
@@ -35,7 +35,7 @@ class GetIncomeTest {
         String.format(ENDPOINT, "1", String.format("%d,%d,%d", SecurityIds.NVDA, SecurityIds.LVMH, SecurityIds.AMZN),
             IncomeTypeDto.DIVIDEND);
     MvcResult mvcResult = mockMvc.perform(MockMvcRequestBuilders.get(url)).andExpect(status().isOk()).andReturn();
-    List<PerformanceDto> responseBody =
+    List<IncomeDto> responseBody =
         objectMapper.readValue(mvcResult.getResponse().getContentAsString(), new TypeReference<>() {});
 
     assertThat(responseBody).hasSize(2);
@@ -49,13 +49,13 @@ class GetIncomeTest {
         String.format("%d,%d,%d,%d", SecurityIds.NVDA, SecurityIds.LVMH, SecurityIds.AMZN, SecurityIds.HAG),
         IncomeTypeDto.DIVIDEND);
     MvcResult mvcResult = mockMvc.perform(MockMvcRequestBuilders.get(url)).andExpect(status().isOk()).andReturn();
-    List<PerformanceDto> responseBody =
+    List<IncomeDto> responseBody =
         objectMapper.readValue(mvcResult.getResponse().getContentAsString(), new TypeReference<>() {});
 
     assertThat(responseBody).hasSize(3);
     verifyPortfolio1_dividend_lvmh(responseBody);
 
-    PerformanceDto hag = getPerformance(responseBody, SecurityIds.HAG);
+    IncomeDto hag = incomeOf(responseBody, SecurityIds.HAG);
     assertThat(hag.getSecurityIds()).containsExactlyInAnyOrder(SecurityIds.HAG);
     assertThat(hag.getAbsoluteValueGross()).isEqualByComparingTo(BigDecimal.valueOf(150.5));
     assertThat(hag.getAbsoluteValueNet()).isEqualByComparingTo(BigDecimal.valueOf(150.5));
@@ -68,7 +68,7 @@ class GetIncomeTest {
     assertThat(transactions.get(2).getPortfolioId()).isEqualTo(2);
     assertThat(transactions.get(2).getTransactionId()).isEqualTo(23);
 
-    PerformanceDto nvda = getPerformance(responseBody, SecurityIds.NVDA);
+    IncomeDto nvda = incomeOf(responseBody, SecurityIds.NVDA);
     assertThat(nvda.getSecurityIds()).containsExactlyInAnyOrder(SecurityIds.NVDA);
     assertThat(nvda.getAbsoluteValueGross()).isEqualByComparingTo(BigDecimal.valueOf(12.18));
     assertThat(nvda.getAbsoluteValueNet()).isEqualByComparingTo(BigDecimal.valueOf(9.06));
@@ -100,13 +100,13 @@ class GetIncomeTest {
         String.format("%d,%d,%d,%d", SecurityIds.NVDA, SecurityIds.LVMH, SecurityIds.AMZN, SecurityIds.HAG),
         String.format("%s,%s", IncomeTypeDto.DIVIDEND, IncomeTypeDto.SELL));
     MvcResult mvcResult = mockMvc.perform(MockMvcRequestBuilders.get(url)).andExpect(status().isOk()).andReturn();
-    List<PerformanceDto> responseBody =
+    List<IncomeDto> responseBody =
         objectMapper.readValue(mvcResult.getResponse().getContentAsString(), new TypeReference<>() {});
 
     assertThat(responseBody).hasSize(4);
     verifyPortfolio1_dividend_lvmh(responseBody);
 
-    PerformanceDto hag = getPerformance(responseBody, SecurityIds.HAG);
+    IncomeDto hag = incomeOf(responseBody, SecurityIds.HAG);
     assertThat(hag.getSecurityIds()).containsExactlyInAnyOrder(SecurityIds.HAG);
     assertThat(hag.getAbsoluteValueGross()).isEqualByComparingTo(BigDecimal.valueOf(1764.0));
     assertThat(hag.getAbsoluteValueNet()).isEqualByComparingTo(BigDecimal.valueOf(1747.58));
@@ -115,7 +115,7 @@ class GetIncomeTest {
     assertThat(transactions.get(0).getPortfolioId()).isEqualTo(1);
     assertThat(transactions.get(0).getTransactionId()).isEqualTo(11);
 
-    PerformanceDto nvda = getPerformance(responseBody, SecurityIds.NVDA);
+    IncomeDto nvda = incomeOf(responseBody, SecurityIds.NVDA);
     assertThat(nvda.getSecurityIds()).containsExactlyInAnyOrder(SecurityIds.NVDA);
     assertThat(nvda.getAbsoluteValueGross()).isEqualByComparingTo(BigDecimal.valueOf(1051.83));
     assertThat(nvda.getAbsoluteValueNet()).isEqualByComparingTo(BigDecimal.valueOf(1015.42));
@@ -138,7 +138,7 @@ class GetIncomeTest {
     assertThat(transactions.get(7).getPortfolioId()).isEqualTo(1);
     assertThat(transactions.get(7).getTransactionId()).isEqualTo(32);
 
-    PerformanceDto amzn = getPerformance(responseBody, SecurityIds.AMZN);
+    IncomeDto amzn = incomeOf(responseBody, SecurityIds.AMZN);
     assertThat(amzn.getSecurityIds()).containsExactlyInAnyOrder(SecurityIds.AMZN);
     assertThat(amzn.getAbsoluteValueGross()).isEqualByComparingTo(BigDecimal.valueOf(3842.78));
     assertThat(amzn.getAbsoluteValueNet()).isEqualByComparingTo(BigDecimal.valueOf(3832.78));
@@ -152,7 +152,7 @@ class GetIncomeTest {
   void getDividends_etf_emptyArray() throws Exception {
     String url = String.format(ENDPOINT, "4", SecurityIds.VNGGF, IncomeTypeDto.DIVIDEND);
     MvcResult mvcResult = mockMvc.perform(MockMvcRequestBuilders.get(url)).andExpect(status().isOk()).andReturn();
-    List<PerformanceDto> responseBody =
+    List<IncomeDto> responseBody =
         objectMapper.readValue(mvcResult.getResponse().getContentAsString(), new TypeReference<>() {
         });
 
@@ -163,11 +163,11 @@ class GetIncomeTest {
   void getOther_etf_ok() throws Exception {
     String url = String.format(ENDPOINT, "4", SecurityIds.VNGGF, IncomeTypeDto.OTHER);
     MvcResult mvcResult = mockMvc.perform(MockMvcRequestBuilders.get(url)).andExpect(status().isOk()).andReturn();
-    List<PerformanceDto> responseBody =
+    List<IncomeDto> responseBody =
         objectMapper.readValue(mvcResult.getResponse().getContentAsString(), new TypeReference<>() {});
 
     assertThat(responseBody).hasSize(1);
-    PerformanceDto vnggf = getPerformance(responseBody, SecurityIds.VNGGF);
+    IncomeDto vnggf = incomeOf(responseBody, SecurityIds.VNGGF);
     assertThat(vnggf.getAbsoluteValueGross()).isEqualByComparingTo(BigDecimal.valueOf(-7.89));
     assertThat(vnggf.getAbsoluteValueNet()).isEqualByComparingTo(BigDecimal.valueOf(-7.89));
     List<TransactionReferenceDto> transactions = vnggf.getTransactions();
@@ -182,12 +182,12 @@ class GetIncomeTest {
         String.format("%d,%d,%d", SecurityIds.VW_VZ, SecurityIds.VW_STAMM, SecurityIds.GOOGL),
         String.format("%s,%s", IncomeTypeDto.DIVIDEND, IncomeTypeDto.SELL));
     MvcResult mvcResult = mockMvc.perform(MockMvcRequestBuilders.get(url)).andExpect(status().isOk()).andReturn();
-    List<PerformanceDto> responseBody =
+    List<IncomeDto> responseBody =
         objectMapper.readValue(mvcResult.getResponse().getContentAsString(), new TypeReference<>() {});
 
     assertThat(responseBody).hasSize(2);
 
-    PerformanceDto googl = getPerformance(responseBody, SecurityIds.GOOGL);
+    IncomeDto googl = incomeOf(responseBody, SecurityIds.GOOGL);
     assertThat(googl.getSecurityIds()).containsExactlyInAnyOrder(SecurityIds.GOOGL);
     assertThat(googl.getAbsoluteValueGross()).isEqualByComparingTo(BigDecimal.valueOf(2105.64));
     assertThat(googl.getAbsoluteValueNet()).isEqualByComparingTo(BigDecimal.valueOf(1809.85));
@@ -196,7 +196,7 @@ class GetIncomeTest {
     assertThat(transactions.get(0).getPortfolioId()).isEqualTo(7);
     assertThat(transactions.get(0).getTransactionId()).isEqualTo(104);
 
-    PerformanceDto volkswagen = getPerformance(responseBody, SecurityIds.VW_VZ);
+    IncomeDto volkswagen = incomeOf(responseBody, SecurityIds.VW_VZ);
     assertThat(volkswagen.getSecurityIds()).containsExactlyInAnyOrder(SecurityIds.VW_VZ, SecurityIds.VW_STAMM);
     assertThat(volkswagen.getAbsoluteValueGross()).isEqualByComparingTo(BigDecimal.valueOf(935.64));
     assertThat(volkswagen.getAbsoluteValueNet()).isEqualByComparingTo(BigDecimal.valueOf(701.7));
@@ -275,18 +275,18 @@ class GetIncomeTest {
     assertThat(mvcResult.getResponse().getContentLength()).isZero();
   }
 
-  private PerformanceDto getPerformance(List<PerformanceDto> performances, Long securityId) {
-    for (PerformanceDto performance : performances) {
-      if (performance.getSecurityIds().contains(securityId)) {
-        return performance;
+  private IncomeDto incomeOf(List<IncomeDto> incomes, Long securityId) {
+    for (IncomeDto income : incomes) {
+      if (income.getSecurityIds().contains(securityId)) {
+        return income;
       }
     }
-    fail(String.format("Did not find performance for securityId %d", securityId));
+    fail(String.format("Did not find income for securityId %d", securityId));
     throw new RuntimeException();
   }
 
-  private void verifyPortfolio1_dividend_nvda(List<PerformanceDto> responseBody) {
-    PerformanceDto nvda = getPerformance(responseBody, SecurityIds.NVDA);
+  private void verifyPortfolio1_dividend_nvda(List<IncomeDto> responseBody) {
+    IncomeDto nvda = incomeOf(responseBody, SecurityIds.NVDA);
     assertThat(nvda.getSecurityIds()).containsExactlyInAnyOrder(SecurityIds.NVDA);
     assertThat(nvda.getAbsoluteValueGross()).isEqualByComparingTo(BigDecimal.valueOf(11.79));
     assertThat(nvda.getAbsoluteValueNet()).isEqualByComparingTo(BigDecimal.valueOf(8.73));
@@ -308,8 +308,8 @@ class GetIncomeTest {
     assertThat(transactions.get(6).getTransactionId()).isEqualTo(32);
   }
 
-  private void verifyPortfolio1_dividend_lvmh(List<PerformanceDto> responseBody) {
-    PerformanceDto lvmh = getPerformance(responseBody, SecurityIds.LVMH);
+  private void verifyPortfolio1_dividend_lvmh(List<IncomeDto> responseBody) {
+    IncomeDto lvmh = incomeOf(responseBody, SecurityIds.LVMH);
     assertThat(lvmh.getSecurityIds()).containsExactlyInAnyOrder(SecurityIds.LVMH);
     assertThat(lvmh.getAbsoluteValueGross()).isEqualByComparingTo(BigDecimal.valueOf(45.06));
     assertThat(lvmh.getAbsoluteValueNet()).isEqualByComparingTo(BigDecimal.valueOf(33.49));

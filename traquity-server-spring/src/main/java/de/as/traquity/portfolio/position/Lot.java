@@ -20,7 +20,7 @@ import lombok.Data;
 
 @Data
 @Builder
-public class Lot implements Performance {
+public class Lot {
 
   static void add(List<Lot> lots, Transaction transaction, Clock clock) throws IllegalArgumentException {
     if (lots == null || transaction == null || transaction.getTransactionType() != BUY || clock == null) {
@@ -84,7 +84,7 @@ public class Lot implements Performance {
     }
   }
 
-  static void calculatePerformance(Iterable<Lot> lots, BigDecimal price, MathContext mathContext, Clock clock)
+  static void calculateReturns(Iterable<Lot> lots, BigDecimal price, MathContext mathContext, Clock clock)
       throws IllegalArgumentException {
     if (lots == null || mathContext == null || clock == null) {
       throw new IllegalArgumentException();
@@ -92,24 +92,24 @@ public class Lot implements Performance {
 
     BigDecimal purchaseValueAbsolute;
     BigDecimal marketValueAbsolute;
-    BigDecimal performanceAbsolute;
+    BigDecimal returnAbsolute;
 
     for (Lot lot : lots) {
       purchaseValueAbsolute = lot.getPurchaseValueAbsolute();
       if (price == null) {
         lot.setMarketValueAbsolute(purchaseValueAbsolute);
-        lot.setPerformanceAbsolute(ZERO);
-        lot.setPerformanceRelative(ZERO);
+        lot.setReturnAbsolute(ZERO);
+        lot.setReturnRelative(ZERO);
         lot.setCagr(null);
         continue;
       }
 
       marketValueAbsolute = lot.count.multiply(price, mathContext);
-      performanceAbsolute = marketValueAbsolute.subtract(purchaseValueAbsolute, mathContext);
+      returnAbsolute = marketValueAbsolute.subtract(purchaseValueAbsolute, mathContext);
 
       lot.marketValueAbsolute = marketValueAbsolute;
-      lot.performanceAbsolute = performanceAbsolute;
-      lot.performanceRelative = ratioOf(performanceAbsolute, purchaseValueAbsolute, mathContext);
+      lot.returnAbsolute = returnAbsolute;
+      lot.returnRelative = ratioOf(returnAbsolute, purchaseValueAbsolute, mathContext);
       lot.cagr = calculateCagr(lot, mathContext, clock);
     }
   }
@@ -123,7 +123,7 @@ public class Lot implements Performance {
     if (lot.purchaseValueAbsolute.signum() == 0 || !lot.date.isBefore(today)) {
       return null;
     }
-    BigDecimal growthFactor = ONE.add(lot.performanceRelative, mathContext);
+    BigDecimal growthFactor = ONE.add(lot.returnRelative, mathContext);
     return cagr(growthFactor, lot.date, today, mathContext);
   }
 
@@ -150,10 +150,10 @@ public class Lot implements Performance {
   private BigDecimal marketValueAbsolute = ZERO;
 
   @Builder.Default
-  private BigDecimal performanceAbsolute = ZERO;
+  private BigDecimal returnAbsolute = ZERO;
 
   @Builder.Default
-  private BigDecimal performanceRelative = ZERO;
+  private BigDecimal returnRelative = ZERO;
 
   @Builder.Default
   private BigDecimal cagr = ZERO;

@@ -1,0 +1,19 @@
+<app-title-toolbar [title]="dialogData.title"
+                   (onClose)="close()">
+</app-title-toolbar>
+
+@if (dialogData.portfolioPositions.length > 0) {
+    <div class="returns-breakdown-dialog__logos tq-scroll">
+        @for (position of dialogData.portfolioPositions; track position) {
+            <span [matTooltip]="position.displayName">
+                <security-logo [securityId]="position.securityIds[0]"></security-logo>
+            </span>
+        }
+    </div>
+}
+
+<div class="tq-dialog__body">
+    <app-returns-breakdown [portfolioIds]="dialogData.portfolioIds"
+                           [securityIds]="securityIds()">
+    </app-returns-breakdown>
+</div>

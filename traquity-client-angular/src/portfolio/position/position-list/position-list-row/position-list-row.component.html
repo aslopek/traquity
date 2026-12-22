@@ -32,30 +32,30 @@
 
     <div class="position-row__column"
          style="width: 15%;"
-         [matTooltip]="pos.performanceAbsolute >= 0 ? 'Unrealized gains' : 'Unrealized losses'">
+         [matTooltip]="pos.returnAbsolute >= 0 ? 'Unrealized gain' : 'Unrealized loss'">
         @if (hideAbsoluteValues()) {
             <span class="tq-pill"
-                  [class.tq-pill--positive]="pos.performanceAbsolute >= 0"
-                  [class.tq-pill--negative]="pos.performanceAbsolute < 0">
-                @if (pos.performanceRelative == null) {
+                  [class.tq-pill--positive]="pos.returnAbsolute >= 0"
+                  [class.tq-pill--negative]="pos.returnAbsolute < 0">
+                @if (pos.returnRelative == null) {
                     +&infin;
                 } @else {
-                    {{ pos.performanceRelative >= 0 ? '+' : '' }}{{ pos.performanceRelative | tqPercent }}
+                    {{ pos.returnRelative >= 0 ? '+' : '' }}{{ pos.returnRelative | tqPercent }}
                 }
             </span>
         } @else {
             <span class="tq-pill"
-                  [class.tq-pill--positive]="pos.performanceAbsolute >= 0"
-                  [class.tq-pill--negative]="pos.performanceAbsolute < 0">
-                {{ pos.performanceAbsolute >= 0 ? '+' : '' }}{{ pos.performanceAbsolute | tqCurrency:portfolioCurrency() }}
+                  [class.tq-pill--positive]="pos.returnAbsolute >= 0"
+                  [class.tq-pill--negative]="pos.returnAbsolute < 0">
+                {{ pos.returnAbsolute >= 0 ? '+' : '' }}{{ pos.returnAbsolute | tqCurrency:portfolioCurrency() }}
             </span>
             <span class="position-row__sub-pill"
-                  [class.position-row__sub-pill--positive]="pos.performanceAbsolute >= 0"
-                  [class.position-row__sub-pill--negative]="pos.performanceAbsolute < 0">
-                @if (pos.performanceRelative == null) {
+                  [class.position-row__sub-pill--positive]="pos.returnAbsolute >= 0"
+                  [class.position-row__sub-pill--negative]="pos.returnAbsolute < 0">
+                @if (pos.returnRelative == null) {
                     +&infin;
                 } @else {
-                    {{ pos.performanceRelative >= 0 ? '+' : '' }}{{ pos.performanceRelative | tqPercent }}
+                    {{ pos.returnRelative >= 0 ? '+' : '' }}{{ pos.returnRelative | tqPercent }}
                 }
             </span>
         }

@@ -42,7 +42,7 @@ OpenAPI 3.0.3 specs — source of truth for the TraQuity HTTP API. Specs plus va
   (`Unauthorized`, `Forbidden`) — copy the two responses into a new spec, never reach into another file. Never declare `429`.
 - Naming (ADR-005): kebab-case paths, including compound words (`/historical-prices`); scoped aggregates prefixed with what
   they aggregate over (`/portfolio-positions`); identifier query params named `<resource>Ids`; a quantity qualified as absolute/relative
-  written quantity-first (`performanceAbsolute`); operation IDs `get*`/`create*`/`update*`/`delete*`, `set*` reserved for a `PUT` on
+  written quantity-first (`returnAbsolute`); operation IDs `get*`/`create*`/`update*`/`delete*`, `set*` reserved for a `PUT` on
   a versionless value resource, never `is*` for a `GET`; schema names singular.
 - A resource that can be created and updated gets the `Create`/`Update`/`Read` triple. `Update` is `Create` plus `version`, `Read`
   is `Update` plus identity. `Create` never carries `version`.

@@ -75,9 +75,9 @@ class PortfolioPositionServiceImpl implements PortfolioPositionService {
           existing.setPurchaseValueAbsolute(existing.getPurchaseValueAbsolute().add(position.getPurchaseValueAbsolute(), mathContext));
           existing.setMarketValueAbsolute(existing.getMarketValueAbsolute().add(position.getMarketValueAbsolute(),
               mathContext));
-          existing.setPerformanceAbsolute(existing.getMarketValueAbsolute().subtract(existing.getPurchaseValueAbsolute(),
+          existing.setReturnAbsolute(existing.getMarketValueAbsolute().subtract(existing.getPurchaseValueAbsolute(),
               mathContext));
-          setPerformanceRelative(existing);
+          setReturnRelative(existing);
         } else {
           positionsById.put(position.getPositionKey(), position);
         }
@@ -229,7 +229,7 @@ class PortfolioPositionServiceImpl implements PortfolioPositionService {
       latestPrice = e.getConversionResult();
     }
 
-    Lot.calculatePerformance(lots, latestPrice, mathContext, clock);
+    Lot.calculateReturns(lots, latestPrice, mathContext, clock);
     return lots;
   }
 
@@ -256,20 +256,20 @@ class PortfolioPositionServiceImpl implements PortfolioPositionService {
       marketValue = purchaseValue;
     }
 
-    BigDecimal performanceAbsolute = marketValue.subtract(purchaseValue, mathContext);
+    BigDecimal returnAbsolute = marketValue.subtract(purchaseValue, mathContext);
     PortfolioPosition portfolioPosition = new PortfolioPosition();
     portfolioPosition.setSecurityIds(List.of(securityId));
     portfolioPosition.setCount(count);
     portfolioPosition.setPurchaseValueAbsolute(purchaseValue);
     portfolioPosition.setMarketValueAbsolute(marketValue);
-    portfolioPosition.setPerformanceAbsolute(performanceAbsolute);
-    setPerformanceRelative(portfolioPosition);
+    portfolioPosition.setReturnAbsolute(returnAbsolute);
+    setReturnRelative(portfolioPosition);
     return portfolioPosition;
   }
 
-  private void setPerformanceRelative(PortfolioPosition portfolioPosition) {
-    portfolioPosition.setPerformanceRelative(
-        ratioOf(portfolioPosition.getPerformanceAbsolute(), portfolioPosition.getPurchaseValueAbsolute(), mathContext));
+  private void setReturnRelative(PortfolioPosition portfolioPosition) {
+    portfolioPosition.setReturnRelative(
+        ratioOf(portfolioPosition.getReturnAbsolute(), portfolioPosition.getPurchaseValueAbsolute(), mathContext));
   }
 
   private void setDisplayNames(List<PortfolioPosition> portfolioPositions) {
@@ -343,8 +343,8 @@ class PortfolioPositionServiceImpl implements PortfolioPositionService {
     target.setPurchaseValueRelative(add.apply(target.getPurchaseValueRelative(), source.getPurchaseValueRelative()));
     target.setMarketValueAbsolute(add.apply(target.getMarketValueAbsolute(), source.getMarketValueAbsolute()));
     target.setMarketValueRelative(add.apply(target.getMarketValueRelative(), source.getMarketValueRelative()));
-    target.setPerformanceAbsolute(target.getMarketValueAbsolute().subtract(target.getPurchaseValueAbsolute(), mathContext));
-    setPerformanceRelative(target);
+    target.setReturnAbsolute(target.getMarketValueAbsolute().subtract(target.getPurchaseValueAbsolute(), mathContext));
+    setReturnRelative(target);
   }
 
   private PortfolioComposition toPortfolioComposition(List<PortfolioPosition> positions) {
@@ -357,10 +357,10 @@ class PortfolioPositionServiceImpl implements PortfolioPositionService {
       portfolioComposition.setMarketValueAbsolute(
           portfolioComposition.getMarketValueAbsolute().add(portfolioPosition.getMarketValueAbsolute(), mathContext));
     }
-    portfolioComposition.setPerformanceAbsolute(
+    portfolioComposition.setReturnAbsolute(
         portfolioComposition.getMarketValueAbsolute().subtract(portfolioComposition.getPurchaseValueAbsolute(), mathContext));
-    portfolioComposition.setPerformanceRelative(
-        ratioOf(portfolioComposition.getPerformanceAbsolute(), portfolioComposition.getPurchaseValueAbsolute(), mathContext));
+    portfolioComposition.setReturnRelative(
+        ratioOf(portfolioComposition.getReturnAbsolute(), portfolioComposition.getPurchaseValueAbsolute(), mathContext));
     portfolioComposition.setPositions(positions);
     return portfolioComposition;
   }

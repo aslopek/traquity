@@ -116,8 +116,8 @@ class GetPortfolioReturnsTest {
     assertThat(portfolioValueDto.getInvestedCapital()).isCloseTo(new BigDecimal("1269"), ACCURACY_ONE_THOUSANDTH);
     assertThat(portfolioValueDto.getCashPosition()).isCloseTo(ZERO, ACCURACY_ONE_THOUSANDTH);
     assertThat(portfolioValueDto.getAbsoluteValue()).isCloseTo(new BigDecimal("1269"), ACCURACY_ONE_THOUSANDTH);
-    assertThat(portfolioValueDto.getPerformanceAbsolute()).isCloseTo(ZERO, ACCURACY_ONE_THOUSANDTH);
-    assertThat(portfolioValueDto.getPerformanceRelative()).isCloseTo(ZERO, ACCURACY_ONE_THOUSANDTH);
+    assertThat(portfolioValueDto.getReturnAbsolute()).isCloseTo(ZERO, ACCURACY_ONE_THOUSANDTH);
+    assertThat(portfolioValueDto.getReturnRelative()).isCloseTo(ZERO, ACCURACY_ONE_THOUSANDTH);
 
     // check last entry - still no real historical price for Hensoldt/Nvidia, so both positions are valued at their latest BUY's implied price
     portfolioValueDto = values.getLast();
@@ -125,8 +125,8 @@ class GetPortfolioReturnsTest {
     assertThat(portfolioValueDto.getInvestedCapital()).isCloseTo(new BigDecimal("4130.12"), ACCURACY_ONE_THOUSANDTH);
     assertThat(portfolioValueDto.getCashPosition()).isCloseTo(new BigDecimal("137.67"), ACCURACY_ONE_THOUSANDTH);
     assertThat(portfolioValueDto.getAbsoluteValue()).isCloseTo(new BigDecimal("4134.28"), ACCURACY_ONE_THOUSANDTH);
-    assertThat(portfolioValueDto.getPerformanceAbsolute()).isCloseTo(new BigDecimal("4.16"), ACCURACY_ONE_THOUSANDTH);
-    assertThat(portfolioValueDto.getPerformanceRelative()).isCloseTo(new BigDecimal("0.000813"), ACCURACY_ONE_THOUSANDTH);
+    assertThat(portfolioValueDto.getReturnAbsolute()).isCloseTo(new BigDecimal("4.16"), ACCURACY_ONE_THOUSANDTH);
+    assertThat(portfolioValueDto.getReturnRelative()).isCloseTo(new BigDecimal("0.000813"), ACCURACY_ONE_THOUSANDTH);
   }
 
   @Test
@@ -153,14 +153,14 @@ class GetPortfolioReturnsTest {
     assertThat(values).hasSize(906);
 
     // check first entry - no historical price exists yet for Amazon, so the BUY's own price (3789.45 / 1.35 shares) values the position;
-    // the fee (10) isn't part of that price, but is part of investedCapital, hence the small negative performance on the purchase day itself
+    // the fee (10) isn't part of that price, but is part of investedCapital, hence the small negative return on the purchase day itself
     PortfolioValueDto portfolioValueDto = values.getFirst();
     assertThat(portfolioValueDto.getDate()).isEqualTo(LocalDate.of(2020, JULY, 13));
     assertThat(portfolioValueDto.getInvestedCapital()).isCloseTo(new BigDecimal("3799.45"), ACCURACY_ONE_THOUSANDTH);
     assertThat(portfolioValueDto.getCashPosition()).isCloseTo(new BigDecimal("0"), ACCURACY_ONE_THOUSANDTH);
     assertThat(portfolioValueDto.getAbsoluteValue()).isCloseTo(new BigDecimal("3789.45"), ACCURACY_ONE_THOUSANDTH);
-    assertThat(portfolioValueDto.getPerformanceAbsolute()).isCloseTo(new BigDecimal("-10"), ACCURACY_ONE_THOUSANDTH);
-    assertThat(portfolioValueDto.getPerformanceRelative()).isCloseTo(new BigDecimal("-0.00263"), ACCURACY_ONE_THOUSANDTH);
+    assertThat(portfolioValueDto.getReturnAbsolute()).isCloseTo(new BigDecimal("-10"), ACCURACY_ONE_THOUSANDTH);
+    assertThat(portfolioValueDto.getReturnRelative()).isCloseTo(new BigDecimal("-0.00263"), ACCURACY_ONE_THOUSANDTH);
 
     // check last entry
     portfolioValueDto = values.getLast();
@@ -168,8 +168,8 @@ class GetPortfolioReturnsTest {
     assertThat(portfolioValueDto.getInvestedCapital()).isCloseTo(new BigDecimal("17559.28"), ACCURACY_ONE_THOUSANDTH);
     assertThat(portfolioValueDto.getCashPosition()).isCloseTo(new BigDecimal("33.49"), ACCURACY_ONE_THOUSANDTH);
     assertThat(portfolioValueDto.getAbsoluteValue()).isCloseTo(new BigDecimal("30621.76599"), ACCURACY_ONE_THOUSANDTH);
-    assertThat(portfolioValueDto.getPerformanceAbsolute()).isCloseTo(new BigDecimal("13062.48599"), ACCURACY_ONE_THOUSANDTH);
-    assertThat(portfolioValueDto.getPerformanceRelative()).isCloseTo(new BigDecimal("0.74391"), ACCURACY_ONE_THOUSANDTH);
+    assertThat(portfolioValueDto.getReturnAbsolute()).isCloseTo(new BigDecimal("13062.48599"), ACCURACY_ONE_THOUSANDTH);
+    assertThat(portfolioValueDto.getReturnRelative()).isCloseTo(new BigDecimal("0.74391"), ACCURACY_ONE_THOUSANDTH);
   }
 
   @Test
@@ -234,20 +234,20 @@ class GetPortfolioReturnsTest {
     assertThat(portfolioValueDto.getDate()).isEqualTo(LocalDate.of(2020, MARCH, 13));
     assertThat(portfolioValueDto.getInvestedCapital()).isEqualByComparingTo(ZERO);
     assertThat(portfolioValueDto.getAbsoluteValue()).isEqualByComparingTo("2058.8");
-    assertThat(portfolioValueDto.getPerformanceAbsolute()).isEqualByComparingTo("2058.8");
-    assertThat(portfolioValueDto.getPerformanceRelative()).isNull();
+    assertThat(portfolioValueDto.getReturnAbsolute()).isEqualByComparingTo("2058.8");
+    assertThat(portfolioValueDto.getReturnRelative()).isNull();
 
     // last entry - 40 * 126.76 against an invested capital of 0
     portfolioValueDto = values.getLast();
     assertThat(portfolioValueDto.getDate()).isEqualTo(LocalDate.of(2023, DECEMBER, 29));
     assertThat(portfolioValueDto.getInvestedCapital()).isEqualByComparingTo(ZERO);
     assertThat(portfolioValueDto.getAbsoluteValue()).isEqualByComparingTo("5070.4");
-    assertThat(portfolioValueDto.getPerformanceAbsolute()).isEqualByComparingTo("5070.4");
-    assertThat(portfolioValueDto.getPerformanceRelative()).isNull();
+    assertThat(portfolioValueDto.getReturnAbsolute()).isEqualByComparingTo("5070.4");
+    assertThat(portfolioValueDto.getReturnRelative()).isNull();
   }
 
   @Test
-  void getPortfolioReturns_valueAndInvestedCapitalZero_performanceRelativeZero() throws Exception {
+  void getPortfolioReturns_valueAndInvestedCapitalZero_returnRelativeZero() throws Exception {
     when(clock.instant()).thenReturn(Instant.parse("2024-01-03T12:00:00Z")); // the day after the free BUY 304
 
     MvcResult mvcResult = getPortfolioReturns(Set.of(VALUE_ZERO_PORTFOLIO)).andExpect(status().isOk()).andReturn();
@@ -259,8 +259,8 @@ class GetPortfolioReturnsTest {
     assertThat(portfolioValueDto.getDate()).isEqualTo(LocalDate.of(2024, JANUARY, 2));
     assertThat(portfolioValueDto.getInvestedCapital()).isEqualByComparingTo(ZERO);
     assertThat(portfolioValueDto.getAbsoluteValue()).isEqualByComparingTo(ZERO);
-    assertThat(portfolioValueDto.getPerformanceAbsolute()).isEqualByComparingTo(ZERO);
-    assertThat(portfolioValueDto.getPerformanceRelative()).isEqualByComparingTo(ZERO);
+    assertThat(portfolioValueDto.getReturnAbsolute()).isEqualByComparingTo(ZERO);
+    assertThat(portfolioValueDto.getReturnRelative()).isEqualByComparingTo(ZERO);
   }
 
   @Test
@@ -428,7 +428,8 @@ class GetPortfolioReturnsTest {
   }
 
   /**
-   * First and only transaction is on Saturday, June 1st 2024. When calculating performance on Sunday, June 2nd 2024, a valid result shall be
+   * First and only transaction is on Saturday, June 1st 2024. When calculating the returns on Sunday, June 2nd 2024, a valid result shall
+   * be
    */
   @Test
   void getPortfolioReturns_firstTransactionOnWeekendWithNoTradingDayYet_ok() throws Exception {
