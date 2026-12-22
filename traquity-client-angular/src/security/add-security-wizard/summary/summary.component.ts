@@ -25,7 +25,7 @@ import {SecurityTypeDisplayNamePipe} from '../../../common/pipe/security-type-di
 })
 export class SummaryComponent {
 
-  readonly masterData: InputSignal<SecurityCreate | null> = input.required<SecurityCreate | null>();
+  readonly details: InputSignal<SecurityCreate | null> = input.required<SecurityCreate | null>();
   readonly historicalSecurityPriceConfig: InputSignal<HistoricalSecurityPriceConfigCreate | undefined>
     = input<HistoricalSecurityPriceConfigCreate>();
   readonly dividendAnnouncementConfig: InputSignal<DividendAnnouncementConfigCreate | undefined> = input<DividendAnnouncementConfigCreate>();

@@ -8,14 +8,14 @@ import {HistoricalSecurityPriceConfigCreate} from '../../../../gen/api/historica
 import {DividendAnnouncementConfigCreate} from '../../../../gen/api/notification/dividend-announcement';
 
 export function persist(signalStore: ReadableSignalStore<AddSecurityWizardState, AddSecurityWizardComputed>, globalStore: Store<AppState>): void {
-  const masterData: SecurityCreate | null = signalStore.masterData();
+  const details: SecurityCreate | null = signalStore.details();
   const logo: File | null = signalStore.logo();
   const historicalSecurityPriceConfig: HistoricalSecurityPriceConfigCreate | null = signalStore.historicalSecurityPriceConfig();
   const dividendAnnouncementConfig: DividendAnnouncementConfigCreate | null = signalStore.dividendAnnouncementConfig();
 
-  if (masterData != null && signalStore.allStepsOk()) {
+  if (details != null && signalStore.allStepsOk()) {
     globalStore.dispatch(SecurityActions.createSecurity({
-      security: masterData,
+      security: details,
       logo: logo ?? undefined,
       historicalSecurityPriceConfig: historicalSecurityPriceConfig ?? undefined,
       dividendAnnouncementConfig: dividendAnnouncementConfig ?? undefined
