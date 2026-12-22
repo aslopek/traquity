@@ -242,22 +242,22 @@ components:
         - type: object
           nullable: false
           required:
-            - absoluteValueGross
-            - absoluteValueNet
-            - relativeValueGross
-            - relativeValueNet
+            - valueAbsoluteGross
+            - valueAbsoluteNet
+            - valueRelativeGross
+            - valueRelativeNet
           properties:
-            absoluteValueGross:
+            valueAbsoluteGross:
               type: number
               nullable: false
-            absoluteValueNet:
+            valueAbsoluteNet:
               type: number
               nullable: false
-            relativeValueGross:
+            valueRelativeGross:
               description: Percentage (e.g. 0.1 meaning 10%)
               type: number
               nullable: false
-            relativeValueNet:
+            valueRelativeNet:
               description: Percentage (e.g. 0.1 meaning 10%)
               type: number
               nullable: false
@@ -276,12 +276,12 @@ components:
           format: int32
           nullable: false
         sumGross:
-          description: Sum of all dividends.absoluteValueGross
+          description: Sum of all dividends.valueAbsoluteGross
           type: number
           nullable: false
           minimum: 0
         sumNet:
-          description: Sum of all dividends.absoluteValueNet
+          description: Sum of all dividends.valueAbsoluteNet
           type: number
           nullable: false
           minimum: 0

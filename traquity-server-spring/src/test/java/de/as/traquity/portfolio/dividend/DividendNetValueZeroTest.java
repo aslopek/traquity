@@ -126,14 +126,14 @@ class DividendNetValueZeroTest {
    * Verifies that {@code dividends} consist of a single Realty Income dividend with the given values. Being the only one, its
    * relative gross value is always 1.
    */
-  private void verifyOnlyRealtyIncomeDividend(List<DividendDto> dividends, String gross, String net, String relativeValueNet) {
+  private void verifyOnlyRealtyIncomeDividend(List<DividendDto> dividends, String gross, String net, String valueRelativeNet) {
     assertThat(dividends).hasSize(1);
     DividendDto dividend = dividends.getFirst();
     assertThat(dividend.getSecurityIds()).containsExactly(O);
     assertThat(dividend.getDisplayName()).isEqualTo("Realty Income");
-    assertThat(dividend.getAbsoluteValueGross()).isEqualByComparingTo(gross);
-    assertThat(dividend.getAbsoluteValueNet()).isEqualByComparingTo(net);
-    assertThat(dividend.getRelativeValueGross()).isEqualByComparingTo("1");
-    assertThat(dividend.getRelativeValueNet()).isEqualByComparingTo(relativeValueNet);
+    assertThat(dividend.getValueAbsoluteGross()).isEqualByComparingTo(gross);
+    assertThat(dividend.getValueAbsoluteNet()).isEqualByComparingTo(net);
+    assertThat(dividend.getValueRelativeGross()).isEqualByComparingTo("1");
+    assertThat(dividend.getValueRelativeNet()).isEqualByComparingTo(valueRelativeNet);
   }
 }

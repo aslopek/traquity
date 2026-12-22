@@ -170,12 +170,12 @@ export class SecurityBenchmarkComponent {
     });
 
     effect((): void => {
-      const oldestAbsoluteValue: number | null = this.portfolioValues()[0]?.absoluteValue ?? null;
+      const oldestValueAbsolute: number | null = this.portfolioValues()[0]?.valueAbsolute ?? null;
       untracked((): void => {
         if (!this.prefilled || this.formModel().initialInvestment !== null) {
           this.formModel.update((model: SecurityBenchmarkFormModel): SecurityBenchmarkFormModel => ({
             ...model,
-            initialInvestment: oldestAbsoluteValue
+            initialInvestment: oldestValueAbsolute
           }));
         }
         this.prefilled = true;

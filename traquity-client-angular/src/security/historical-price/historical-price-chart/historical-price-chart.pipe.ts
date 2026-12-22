@@ -44,8 +44,8 @@ export class HistoricalPriceChartPipe implements PipeTransform {
     const dates: string[] = [];
     const values: number[] = [];
     const rawPrices: { [date: string]: number } = {};
-    const absoluteChange: { [date: string]: number } = {};
-    const relativeChange: { [date: string]: number } = {};
+    const changeAbsolute: { [date: string]: number } = {};
+    const changeRelative: { [date: string]: number } = {};
     let formattedDate: string;
 
     for (const item of prices) {
@@ -53,8 +53,8 @@ export class HistoricalPriceChartPipe implements PipeTransform {
       dates.push(formattedDate);
       values.push(percent ? (item.price / basePrice - 1) * 100 : item.price);
       rawPrices[formattedDate] = item.price;
-      absoluteChange[formattedDate] = item.price - basePrice;
-      relativeChange[formattedDate] = item.price / basePrice - 1;
+      changeAbsolute[formattedDate] = item.price - basePrice;
+      changeRelative[formattedDate] = item.price / basePrice - 1;
     }
 
     return {
@@ -76,11 +76,11 @@ export class HistoricalPriceChartPipe implements PipeTransform {
           if (!Array.isArray(params) || params.length === 0) return '';
 
           const date: string = (params[0] as { name: string }).name;
-          const rawChange: number = absoluteChange[date] ?? 0;
+          const rawChange: number = changeAbsolute[date] ?? 0;
           const changeColor: string = rawChange >= 0 ? this.positiveColor : this.negativeColor;
 
-          const absoluteLabel: string = `${rawChange >= 0 ? '+' : ''}${this.formatCurrency(rawChange, currency)}`;
-          const relativeLabel: string = `${rawChange >= 0 ? '+' : ''}${this.formatPercent(relativeChange[date] ?? 0)}`;
+          const formattedChangeAbsolute: string = `${rawChange >= 0 ? '+' : ''}${this.formatCurrency(rawChange, currency)}`;
+          const formattedChangeRelative: string = `${rawChange >= 0 ? '+' : ''}${this.formatPercent(changeRelative[date] ?? 0)}`;
 
           return `
             <div style="font-weight: 500; margin-bottom: 6px; font-size: 11px;
@@ -96,11 +96,11 @@ export class HistoricalPriceChartPipe implements PipeTransform {
             <div style="display: flex; justify-content: space-between; gap: 24px; margin-top: 6px;
                         border-top: 1px dashed ${this.borderColor}; padding-top: 4px;">
               <span style="color: ${this.mutedTextColor};">${rawChange >= 0 ? 'Growth' : 'Decline'}:</span>
-              <strong style="color: ${changeColor}; font-variant-numeric: tabular-nums;">${absoluteLabel}</strong>
+              <strong style="color: ${changeColor}; font-variant-numeric: tabular-nums;">${formattedChangeAbsolute}</strong>
             </div>
             <div style="display: flex; justify-content: space-between; gap: 24px;">
               <span></span>
-              <strong style="color: ${changeColor}; font-variant-numeric: tabular-nums;">${relativeLabel}</strong>
+              <strong style="color: ${changeColor}; font-variant-numeric: tabular-nums;">${formattedChangeRelative}</strong>
             </div>
           `;
         }

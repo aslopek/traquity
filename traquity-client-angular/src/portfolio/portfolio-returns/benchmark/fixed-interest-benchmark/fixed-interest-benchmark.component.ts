@@ -124,7 +124,7 @@ export class FixedInterestBenchmarkComponent {
     });
 
     effect((): void => {
-      this.updateFormValue('initialInvestment', this.portfolioValues()[0].absoluteValue);
+      this.updateFormValue('initialInvestment', this.portfolioValues()[0].valueAbsolute);
     });
   }
 
