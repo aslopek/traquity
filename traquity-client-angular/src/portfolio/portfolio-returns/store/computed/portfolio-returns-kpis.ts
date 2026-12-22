@@ -7,16 +7,16 @@ import {DateRangeGrowth, dateRangeGrowth} from './date-range-growth';
 export type PortfolioReturnsKpis = {
   investedCapital: number
   cashPosition: number
-  cashPositionRelativeToAbsoluteValue: MonetaryRatio
-  absoluteValue: number
+  cashPositionRelative: MonetaryRatio
+  valueAbsolute: number
   dateRange: DateRangeGrowth
 };
 
 const emptyKpis: PortfolioReturnsKpis = {
   investedCapital: 0,
   cashPosition: 0,
-  cashPositionRelativeToAbsoluteValue: 0,
-  absoluteValue: 0,
+  cashPositionRelative: 0,
+  valueAbsolute: 0,
   dateRange: {
     growthAbsolute: 0,
     growthRelative: 0
@@ -38,9 +38,9 @@ export function portfolioReturnsKpis(portfolioValuesSignal: Signal<RebasedPortfo
     return {
       investedCapital: isRebased ? last.investedCapital - first.investedCapital : last.investedCapital,
       cashPosition: last.cashPosition,
-      cashPositionRelativeToAbsoluteValue: relativeTo(last.cashPosition, last.absoluteValue),
-      absoluteValue: last.absoluteValue,
-      dateRange: dateRangeGrowth(portfolioValues, isRebased, last.absoluteValue)
+      cashPositionRelative: relativeTo(last.cashPosition, last.valueAbsolute),
+      valueAbsolute: last.valueAbsolute,
+      dateRange: dateRangeGrowth(portfolioValues, isRebased, last.valueAbsolute)
     };
   });
 }

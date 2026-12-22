@@ -57,8 +57,8 @@ class GetIncomeTest {
 
     IncomeDto hag = incomeOf(responseBody, SecurityIds.HAG);
     assertThat(hag.getSecurityIds()).containsExactlyInAnyOrder(SecurityIds.HAG);
-    assertThat(hag.getAbsoluteValueGross()).isEqualByComparingTo(BigDecimal.valueOf(150.5));
-    assertThat(hag.getAbsoluteValueNet()).isEqualByComparingTo(BigDecimal.valueOf(150.5));
+    assertThat(hag.getValueAbsoluteGross()).isEqualByComparingTo(BigDecimal.valueOf(150.5));
+    assertThat(hag.getValueAbsoluteNet()).isEqualByComparingTo(BigDecimal.valueOf(150.5));
     List<TransactionReferenceDto> transactions = hag.getTransactions();
     assertThat(transactions).hasSize(3);
     assertThat(transactions.get(0).getPortfolioId()).isEqualTo(2);
@@ -70,8 +70,8 @@ class GetIncomeTest {
 
     IncomeDto nvda = incomeOf(responseBody, SecurityIds.NVDA);
     assertThat(nvda.getSecurityIds()).containsExactlyInAnyOrder(SecurityIds.NVDA);
-    assertThat(nvda.getAbsoluteValueGross()).isEqualByComparingTo(BigDecimal.valueOf(12.18));
-    assertThat(nvda.getAbsoluteValueNet()).isEqualByComparingTo(BigDecimal.valueOf(9.06));
+    assertThat(nvda.getValueAbsoluteGross()).isEqualByComparingTo(BigDecimal.valueOf(12.18));
+    assertThat(nvda.getValueAbsoluteNet()).isEqualByComparingTo(BigDecimal.valueOf(9.06));
     transactions = nvda.getTransactions();
     assertThat(transactions).hasSize(9);
     assertThat(transactions.get(0).getPortfolioId()).isEqualTo(1);
@@ -108,8 +108,8 @@ class GetIncomeTest {
 
     IncomeDto hag = incomeOf(responseBody, SecurityIds.HAG);
     assertThat(hag.getSecurityIds()).containsExactlyInAnyOrder(SecurityIds.HAG);
-    assertThat(hag.getAbsoluteValueGross()).isEqualByComparingTo(BigDecimal.valueOf(1764.0));
-    assertThat(hag.getAbsoluteValueNet()).isEqualByComparingTo(BigDecimal.valueOf(1747.58));
+    assertThat(hag.getValueAbsoluteGross()).isEqualByComparingTo(BigDecimal.valueOf(1764.0));
+    assertThat(hag.getValueAbsoluteNet()).isEqualByComparingTo(BigDecimal.valueOf(1747.58));
     List<TransactionReferenceDto> transactions = hag.getTransactions();
     assertThat(transactions).hasSize(1);
     assertThat(transactions.get(0).getPortfolioId()).isEqualTo(1);
@@ -117,8 +117,8 @@ class GetIncomeTest {
 
     IncomeDto nvda = incomeOf(responseBody, SecurityIds.NVDA);
     assertThat(nvda.getSecurityIds()).containsExactlyInAnyOrder(SecurityIds.NVDA);
-    assertThat(nvda.getAbsoluteValueGross()).isEqualByComparingTo(BigDecimal.valueOf(1051.83));
-    assertThat(nvda.getAbsoluteValueNet()).isEqualByComparingTo(BigDecimal.valueOf(1015.42));
+    assertThat(nvda.getValueAbsoluteGross()).isEqualByComparingTo(BigDecimal.valueOf(1051.83));
+    assertThat(nvda.getValueAbsoluteNet()).isEqualByComparingTo(BigDecimal.valueOf(1015.42));
     transactions = nvda.getTransactions();
     assertThat(transactions).hasSize(8);
     assertThat(transactions.get(0).getPortfolioId()).isEqualTo(1);
@@ -140,8 +140,8 @@ class GetIncomeTest {
 
     IncomeDto amzn = incomeOf(responseBody, SecurityIds.AMZN);
     assertThat(amzn.getSecurityIds()).containsExactlyInAnyOrder(SecurityIds.AMZN);
-    assertThat(amzn.getAbsoluteValueGross()).isEqualByComparingTo(BigDecimal.valueOf(3842.78));
-    assertThat(amzn.getAbsoluteValueNet()).isEqualByComparingTo(BigDecimal.valueOf(3832.78));
+    assertThat(amzn.getValueAbsoluteGross()).isEqualByComparingTo(BigDecimal.valueOf(3842.78));
+    assertThat(amzn.getValueAbsoluteNet()).isEqualByComparingTo(BigDecimal.valueOf(3832.78));
     transactions = amzn.getTransactions();
     assertThat(transactions).hasSize(1);
     assertThat(transactions.get(0).getPortfolioId()).isEqualTo(1);
@@ -168,8 +168,8 @@ class GetIncomeTest {
 
     assertThat(responseBody).hasSize(1);
     IncomeDto vnggf = incomeOf(responseBody, SecurityIds.VNGGF);
-    assertThat(vnggf.getAbsoluteValueGross()).isEqualByComparingTo(BigDecimal.valueOf(-7.89));
-    assertThat(vnggf.getAbsoluteValueNet()).isEqualByComparingTo(BigDecimal.valueOf(-7.89));
+    assertThat(vnggf.getValueAbsoluteGross()).isEqualByComparingTo(BigDecimal.valueOf(-7.89));
+    assertThat(vnggf.getValueAbsoluteNet()).isEqualByComparingTo(BigDecimal.valueOf(-7.89));
     List<TransactionReferenceDto> transactions = vnggf.getTransactions();
     assertThat(transactions).hasSize(1);
     assertThat(transactions.get(0).getPortfolioId()).isEqualTo(4);
@@ -189,8 +189,8 @@ class GetIncomeTest {
 
     IncomeDto googl = incomeOf(responseBody, SecurityIds.GOOGL);
     assertThat(googl.getSecurityIds()).containsExactlyInAnyOrder(SecurityIds.GOOGL);
-    assertThat(googl.getAbsoluteValueGross()).isEqualByComparingTo(BigDecimal.valueOf(2105.64));
-    assertThat(googl.getAbsoluteValueNet()).isEqualByComparingTo(BigDecimal.valueOf(1809.85));
+    assertThat(googl.getValueAbsoluteGross()).isEqualByComparingTo(BigDecimal.valueOf(2105.64));
+    assertThat(googl.getValueAbsoluteNet()).isEqualByComparingTo(BigDecimal.valueOf(1809.85));
     List<TransactionReferenceDto> transactions = googl.getTransactions();
     assertThat(transactions).hasSize(1);
     assertThat(transactions.get(0).getPortfolioId()).isEqualTo(7);
@@ -198,8 +198,8 @@ class GetIncomeTest {
 
     IncomeDto volkswagen = incomeOf(responseBody, SecurityIds.VW_VZ);
     assertThat(volkswagen.getSecurityIds()).containsExactlyInAnyOrder(SecurityIds.VW_VZ, SecurityIds.VW_STAMM);
-    assertThat(volkswagen.getAbsoluteValueGross()).isEqualByComparingTo(BigDecimal.valueOf(935.64));
-    assertThat(volkswagen.getAbsoluteValueNet()).isEqualByComparingTo(BigDecimal.valueOf(701.7));
+    assertThat(volkswagen.getValueAbsoluteGross()).isEqualByComparingTo(BigDecimal.valueOf(935.64));
+    assertThat(volkswagen.getValueAbsoluteNet()).isEqualByComparingTo(BigDecimal.valueOf(701.7));
     transactions = volkswagen.getTransactions();
     assertThat(transactions).hasSize(12);
     assertThat(transactions.get(0).getPortfolioId()).isEqualTo(7);
@@ -288,8 +288,8 @@ class GetIncomeTest {
   private void verifyPortfolio1_dividend_nvda(List<IncomeDto> responseBody) {
     IncomeDto nvda = incomeOf(responseBody, SecurityIds.NVDA);
     assertThat(nvda.getSecurityIds()).containsExactlyInAnyOrder(SecurityIds.NVDA);
-    assertThat(nvda.getAbsoluteValueGross()).isEqualByComparingTo(BigDecimal.valueOf(11.79));
-    assertThat(nvda.getAbsoluteValueNet()).isEqualByComparingTo(BigDecimal.valueOf(8.73));
+    assertThat(nvda.getValueAbsoluteGross()).isEqualByComparingTo(BigDecimal.valueOf(11.79));
+    assertThat(nvda.getValueAbsoluteNet()).isEqualByComparingTo(BigDecimal.valueOf(8.73));
     List<TransactionReferenceDto> transactions = nvda.getTransactions();
     assertThat(transactions).hasSize(7);
     assertThat(transactions.get(0).getPortfolioId()).isEqualTo(1);
@@ -311,8 +311,8 @@ class GetIncomeTest {
   private void verifyPortfolio1_dividend_lvmh(List<IncomeDto> responseBody) {
     IncomeDto lvmh = incomeOf(responseBody, SecurityIds.LVMH);
     assertThat(lvmh.getSecurityIds()).containsExactlyInAnyOrder(SecurityIds.LVMH);
-    assertThat(lvmh.getAbsoluteValueGross()).isEqualByComparingTo(BigDecimal.valueOf(45.06));
-    assertThat(lvmh.getAbsoluteValueNet()).isEqualByComparingTo(BigDecimal.valueOf(33.49));
+    assertThat(lvmh.getValueAbsoluteGross()).isEqualByComparingTo(BigDecimal.valueOf(45.06));
+    assertThat(lvmh.getValueAbsoluteNet()).isEqualByComparingTo(BigDecimal.valueOf(33.49));
     List<TransactionReferenceDto> transactions = lvmh.getTransactions();
     assertThat(transactions).hasSize(2);
     assertThat(transactions.get(0).getPortfolioId()).isEqualTo(1);

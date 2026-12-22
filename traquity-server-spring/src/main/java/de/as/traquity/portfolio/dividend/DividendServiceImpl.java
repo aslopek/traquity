@@ -169,8 +169,8 @@ class DividendServiceImpl implements DividendService {
   private Dividend getDividend(Transaction transaction, Map<Long, SecurityGroup> securityGroups) {
     Dividend dividend = new Dividend();
     dividend.getSecurityIds().add(transaction.getSecurityId());
-    dividend.setAbsoluteValueGross(transaction.getGrossValue());
-    dividend.setAbsoluteValueNet(transaction.getNetValue(mathContext));
+    dividend.setValueAbsoluteGross(transaction.getGrossValue());
+    dividend.setValueAbsoluteNet(transaction.getNetValue(mathContext));
 
     SecurityGroup securityGroup = securityGroups.get(transaction.getSecurityId());
     if (securityGroup != null) {
@@ -207,8 +207,8 @@ class DividendServiceImpl implements DividendService {
       Dividend dividend = new Dividend();
       dividend.setSecurityIds(value.getSecurityIds());
       dividend.setSecurityGroupId(value.getSecurityGroupId());
-      dividend.setAbsoluteValueGross(value.getGrossSum());
-      dividend.setAbsoluteValueNet(value.getNetSum());
+      dividend.setValueAbsoluteGross(value.getGrossSum());
+      dividend.setValueAbsoluteNet(value.getNetSum());
       result.add(dividend);
     };
     dividendsBySecurity.forEach(consumer);
@@ -224,8 +224,8 @@ class DividendServiceImpl implements DividendService {
     List<DividendDto> dividendDtos = new ArrayList<>(consolidatedDividends.size());
 
     for (Dividend dividend : consolidatedDividends) {
-      dividend.setRelativeValueGross(ratioOf(dividend.getAbsoluteValueGross(), sums.getGrossSum(), mathContext));
-      dividend.setRelativeValueNet(ratioOf(dividend.getAbsoluteValueNet(), sums.getNetSum(), mathContext));
+      dividend.setValueRelativeGross(ratioOf(dividend.getValueAbsoluteGross(), sums.getGrossSum(), mathContext));
+      dividend.setValueRelativeNet(ratioOf(dividend.getValueAbsoluteNet(), sums.getNetSum(), mathContext));
       dividendDtos.add(dividendMapper.toDto(dividend));
     }
 
@@ -485,8 +485,8 @@ class DividendServiceImpl implements DividendService {
       }
     }
 
-    base.setAbsoluteValueGross(base.getAbsoluteValueGross().add(summand.getAbsoluteValueGross(), mathContext));
-    base.setAbsoluteValueNet(base.getAbsoluteValueNet().add(summand.getAbsoluteValueNet(), mathContext));
+    base.setValueAbsoluteGross(base.getValueAbsoluteGross().add(summand.getValueAbsoluteGross(), mathContext));
+    base.setValueAbsoluteNet(base.getValueAbsoluteNet().add(summand.getValueAbsoluteNet(), mathContext));
   }
 
   private void setDisplayNames(DividendsDto dividends) {
@@ -554,8 +554,8 @@ class DividendServiceImpl implements DividendService {
 
     void add(Dividend dividend) {
       securityGroupId = dividend.getSecurityGroupId();
-      grossSum = grossSum.add(dividend.getAbsoluteValueGross(), mathContext);
-      netSum = netSum.add(dividend.getAbsoluteValueNet(), mathContext);
+      grossSum = grossSum.add(dividend.getValueAbsoluteGross(), mathContext);
+      netSum = netSum.add(dividend.getValueAbsoluteNet(), mathContext);
 
       for (Long securityId : dividend.getSecurityIds()) {
         if (!securityIds.contains(securityId)) {

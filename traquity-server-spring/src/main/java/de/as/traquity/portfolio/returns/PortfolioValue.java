@@ -14,7 +14,7 @@ public class PortfolioValue {
   private final LocalDate date;
   private BigDecimal investedCapital = ZERO;
   private BigDecimal cashPosition = ZERO;
-  private BigDecimal absoluteValue = ZERO;
+  private BigDecimal valueAbsolute = ZERO;
   private BigDecimal returnAbsolute = ZERO;
   private BigDecimal returnRelative = ZERO;
   private BigDecimal xirr = ZERO;

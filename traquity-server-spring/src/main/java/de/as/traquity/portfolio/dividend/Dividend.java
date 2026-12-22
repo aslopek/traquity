@@ -11,10 +11,10 @@ class Dividend {
   private List<Long> securityIds;
   private String displayName;
   private Long securityGroupId;
-  private BigDecimal absoluteValueGross;
-  private BigDecimal absoluteValueNet;
-  private BigDecimal relativeValueGross;
-  private BigDecimal relativeValueNet;
+  private BigDecimal valueAbsoluteGross;
+  private BigDecimal valueAbsoluteNet;
+  private BigDecimal valueRelativeGross;
+  private BigDecimal valueRelativeNet;
 
   Dividend() {
     securityIds = new LinkedList<>();

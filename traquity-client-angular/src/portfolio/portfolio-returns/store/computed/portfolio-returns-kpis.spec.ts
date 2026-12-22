@@ -22,7 +22,7 @@ describe('portfolioReturnsKpis', (): void => {
       date: '2026-01-01',
       investedCapital: 100,
       cashPosition: 25,
-      absoluteValue: 125,
+      valueAbsolute: 125,
       growthAbsolute: 25,
       growthRelative: 0.25
     };
@@ -40,8 +40,8 @@ describe('portfolioReturnsKpis', (): void => {
     expect(result()()).toEqual({
       investedCapital: 100,
       cashPosition: 25,
-      cashPositionRelativeToAbsoluteValue: 0.2,
-      absoluteValue: 125,
+      cashPositionRelative: 0.2,
+      valueAbsolute: 125,
       dateRange: {growthAbsolute: 15, growthRelative: 0.15}
     });
     expect(dateRangeGrowthMock.mock.calls).toEqual([[expectedPortfolioValues, false, 125]]);
@@ -56,8 +56,8 @@ describe('portfolioReturnsKpis', (): void => {
     expect(result()()).toEqual({
       investedCapital: 40,
       cashPosition: 25,
-      cashPositionRelativeToAbsoluteValue: 0.2,
-      absoluteValue: 125,
+      cashPositionRelative: 0.2,
+      valueAbsolute: 125,
       dateRange: {growthAbsolute: 15, growthRelative: 0.15}
     });
     expect(dateRangeGrowthMock.mock.calls).toEqual([[expectedPortfolioValues, true, 125]]);
@@ -69,39 +69,39 @@ describe('portfolioReturnsKpis', (): void => {
     expect(result()()).toEqual({
       investedCapital: 0,
       cashPosition: 0,
-      cashPositionRelativeToAbsoluteValue: 0,
-      absoluteValue: 0,
+      cashPositionRelative: 0,
+      valueAbsolute: 0,
       dateRange: {growthAbsolute: 0, growthRelative: 0}
     });
     expect(dateRangeGrowthMock).not.toHaveBeenCalled();
   });
 
   it('relates the cash position to the absolute value shown beside it', (): void => {
-    expect(result()().cashPositionRelativeToAbsoluteValue).toBe(0.2);
-    expect(result()().absoluteValue).toBe(125);
+    expect(result()().cashPositionRelative).toBe(0.2);
+    expect(result()().valueAbsolute).toBe(125);
   });
 
   it('reports a full share for a portfolio holding only cash', (): void => {
-    portfolioValues.set([{...last, cashPosition: 1485.81, absoluteValue: 1485.81}]);
+    portfolioValues.set([{...last, cashPosition: 1485.81, valueAbsolute: 1485.81}]);
 
-    expect(result()().cashPositionRelativeToAbsoluteValue).toBe(1);
+    expect(result()().cashPositionRelative).toBe(1);
   });
 
   it('reports an unbounded share for a portfolio whose displayed value is 0 but which holds cash', (): void => {
-    portfolioValues.set([{...last, cashPosition: 1485.81, absoluteValue: 0}]);
+    portfolioValues.set([{...last, cashPosition: 1485.81, valueAbsolute: 0}]);
 
-    expect(result()().cashPositionRelativeToAbsoluteValue).toBe('infinity');
+    expect(result()().cashPositionRelative).toBe('infinity');
   });
 
   it('reports a zero share for an empty portfolio', (): void => {
-    portfolioValues.set([{...last, cashPosition: 0, absoluteValue: 0}]);
+    portfolioValues.set([{...last, cashPosition: 0, valueAbsolute: 0}]);
 
-    expect(result()().cashPositionRelativeToAbsoluteValue).toBe(0);
+    expect(result()().cashPositionRelative).toBe(0);
   });
 
   it('reports a zero share for a portfolio without cash', (): void => {
-    portfolioValues.set([{...last, cashPosition: 0, absoluteValue: 50}]);
+    portfolioValues.set([{...last, cashPosition: 0, valueAbsolute: 50}]);
 
-    expect(result()().cashPositionRelativeToAbsoluteValue).toBe(0);
+    expect(result()().cashPositionRelative).toBe(0);
   });
 });

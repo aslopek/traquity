@@ -77,8 +77,8 @@ class IncomeServiceImpl implements IncomeService {
 
     incomes.addAll(incomeBySecurityGroup.values());
     Collections.sort(incomes);
-    incomes = incomes.stream().filter(e -> e.getAbsoluteValueGross().compareTo(BigDecimal.ZERO) != 0
-        && e.getAbsoluteValueNet().compareTo(BigDecimal.ZERO) != 0).toList();
+    incomes = incomes.stream().filter(e -> e.getValueAbsoluteGross().compareTo(BigDecimal.ZERO) != 0
+        && e.getValueAbsoluteNet().compareTo(BigDecimal.ZERO) != 0).toList();
     return incomes;
   }
 
@@ -96,8 +96,8 @@ class IncomeServiceImpl implements IncomeService {
         grossValue = grossValue.negate();
         netValue = netValue.negate();
       }
-      income.setAbsoluteValueGross(income.getAbsoluteValueGross().add(grossValue, mathContext));
-      income.setAbsoluteValueNet(income.getAbsoluteValueNet().add(netValue, mathContext));
+      income.setValueAbsoluteGross(income.getValueAbsoluteGross().add(grossValue, mathContext));
+      income.setValueAbsoluteNet(income.getValueAbsoluteNet().add(netValue, mathContext));
     }
 
     return income;

@@ -17,7 +17,7 @@
             @if (hideAbsoluteValues()) {
                 <app-obfuscated-value class="tq-value"></app-obfuscated-value>
             } @else {
-                <span class="tq-value">{{ data.absoluteValue | tqCurrency:currency() }}</span>
+                <span class="tq-value">{{ data.valueAbsolute | tqCurrency:currency() }}</span>
             }
             <span class="kpi__caption tq-numeric">
                 On {{ dataRanges().lastDateInDataRange | tqDate }}
@@ -77,12 +77,12 @@
                 <span class="tq-value">{{ data.cashPosition | tqCurrency:currency() }}</span>
             }
             <span class="kpi__caption tq-numeric">
-                @if (data.cashPositionRelativeToAbsoluteValue === 'infinity') {
+                @if (data.cashPositionRelative === 'infinity') {
                     ∞
-                } @else if (data.cashPositionRelativeToAbsoluteValue === 'none') {
+                } @else if (data.cashPositionRelative === 'none') {
                     &ndash;
                 } @else {
-                    {{ data.cashPositionRelativeToAbsoluteValue | tqPercent }} of portfolio value
+                    {{ data.cashPositionRelative | tqPercent }} of portfolio value
                 }
             </span>
         </article>
