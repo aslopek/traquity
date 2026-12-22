@@ -97,7 +97,7 @@ describe('benchmarkResult', (): void => {
       cashFlowBasedMock.mockReturnValue(securityResult);
     });
 
-    it('hands a cashflow based benchmark, the portfolio values, its prices and the name pipe to the cashflow based benchmark', (): void => {
+    it('hands a cash-flow-based benchmark, the portfolio values, its prices and the name pipe to the cash-flow-based benchmark', (): void => {
       const prices: HistoricalSecurityPrice[] = benchmarkPrices();
 
       expect(result()).toBe(securityResult);

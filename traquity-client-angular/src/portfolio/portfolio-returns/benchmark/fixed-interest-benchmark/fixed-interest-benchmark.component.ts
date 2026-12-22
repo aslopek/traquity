@@ -19,7 +19,7 @@ type BenchmarkFormModel = {
   yieldInterval: 'monthly' | 'quarterly' | 'annually';
   initialInvestment: number | null;
   depositDay: number;
-  isReinvestCashflow: boolean;
+  isReinvestCashFlow: boolean;
   investmentAmount: number | null;
 }
 
@@ -53,7 +53,7 @@ export class FixedInterestBenchmarkComponent {
     yieldInterval: 'quarterly',
     initialInvestment: null,
     depositDay: 1,
-    isReinvestCashflow: true,
+    isReinvestCashFlow: true,
     investmentAmount: 100
   });
 
@@ -73,7 +73,7 @@ export class FixedInterestBenchmarkComponent {
           min(schemaPath.initialInvestment, 0);
         }
 
-        if (!this.formModel().isReinvestCashflow) {
+        if (!this.formModel().isReinvestCashFlow) {
           required(schemaPath.investmentAmount);
           min(schemaPath.investmentAmount, 0);
         }
@@ -110,7 +110,7 @@ export class FixedInterestBenchmarkComponent {
         mode: 'intervalBased',
         depositInterval: 'monthly',
         depositDay: current.depositDay,
-        investmentPerInterval: current.isReinvestCashflow ? 'reinvestCashFlow' : (current.investmentAmount ?? 0),
+        investmentPerInterval: current.isReinvestCashFlow ? 'reinvestCashFlow' : (current.investmentAmount ?? 0),
       } satisfies FixedInterestBenchmark;
     }
   });

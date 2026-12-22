@@ -3,7 +3,7 @@ import {signal, Signal} from '@angular/core';
 import {Action, Store} from '@ngrx/store';
 import {format} from 'date-fns';
 import {Observable, of, throwError} from 'rxjs';
-import {DataRange, fromDateRange} from '../../../common/types/data-range';
+import {DateRange, fromDateRange} from '../../../common/types/date-range';
 import {ConfigApi} from '../../../gen/api/configuration';
 import {HistoricalSecurityPrice, HistoricalSecurityPriceApi} from '../../../gen/api/historical-security-price';
 import {AppState} from '../../../store/app.state';
@@ -12,11 +12,11 @@ import {NotificationActions} from '../../../store/notification/notification.acti
 import {HistoricalPriceChartComponent} from './historical-price-chart.component';
 
 jest.mock('date-fns', (): unknown => ({format: jest.fn()}));
-jest.mock('../../../common/types/data-range', (): unknown => ({fromDateRange: jest.fn()}));
+jest.mock('../../../common/types/date-range', (): unknown => ({fromDateRange: jest.fn()}));
 
 type Format = (date: Date, formatString: string) => string;
 
-type FromDateRange = (dataRange: DataRange) => Date;
+type FromDateRange = (dateRange: DateRange) => Date;
 
 type GetHistoricalSecurityPrices =
   (securityId: number, startDate?: string, currency?: string) => Observable<HistoricalSecurityPrice[]>;
@@ -69,7 +69,7 @@ describe('HistoricalPriceChartComponent', (): void => {
   });
 
   it('holds the arrived prices under the selected range', async (): Promise<void> => {
-    await component['changeDataRange']('max');
+    await component['changeDateRange']('max');
 
     expect(fromDateRangeMock).toHaveBeenCalledTimes(1);
     expect(fromDateRangeMock).toHaveBeenCalledWith('max');
@@ -78,7 +78,7 @@ describe('HistoricalPriceChartComponent', (): void => {
     expect(getHistoricalSecurityPrices).toHaveBeenCalledTimes(1);
     expect(getHistoricalSecurityPrices).toHaveBeenCalledWith(securityId, '2022-11-22', 'CHF');
     expect(component['prices']()).toBe(prices);
-    expect(component['dataRange']()).toBe('max');
+    expect(component['dateRange']()).toBe('max');
     expect(dispatch).not.toHaveBeenCalled();
   });
 
@@ -120,7 +120,7 @@ describe('HistoricalPriceChartComponent', (): void => {
     });
 
     it('pushes an error notification', async (): Promise<void> => {
-      await component['changeDataRange']('max');
+      await component['changeDateRange']('max');
 
       expect(dispatch).toHaveBeenCalledTimes(1);
       expect(dispatch).toHaveBeenCalledWith(
@@ -128,9 +128,9 @@ describe('HistoricalPriceChartComponent', (): void => {
     });
 
     it('selects the range that was showing before', async (): Promise<void> => {
-      await component['changeDataRange']('max');
+      await component['changeDateRange']('max');
 
-      expect(component['dataRange']()).toBe('1y');
+      expect(component['dateRange']()).toBe('1y');
     });
 
     it('selects the currency that was showing before', async (): Promise<void> => {

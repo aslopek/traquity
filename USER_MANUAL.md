@@ -1138,7 +1138,7 @@ ones.
 
 This compares the portfolio against a fixed-interest alternative. There are two variants:
 
-- **Cashflow-based** — "what if I had put the same money into a fixed-interest account instead?"
+- **Cash-flow-based** — "what if I had put the same money into a fixed-interest account instead?"
 - **Regular Investments** — a monthly savings plan, either with a fixed monthly contribution or reinvesting whatever you actually invested
   into the portfolio that month. You can configure the day of deposit; a day falling on a weekend is carried out on the next Monday.
 
@@ -1147,12 +1147,12 @@ XIRR is an effective annual rate. A nominal 16.5% compounded quarterly works out
 that visually matches your portfolio curve can differ from your XIRR by about a percentage point. Neither number is wrong; they are
 different conventions.
 
-### Security Benchmark (Cashflow based)
+### Security Benchmark (Cash-flow-based)
 
 This answers: "what would the money I put into the portfolio be worth if I had invested all of it into one security instead?" Pick the
 **Security** from the list, and press **Start benchmark**.
 
-The **Initial Investment** buys shares on the oldest shown day. It starts out as the portfolio value of that day and follows the data range
+The **Initial Investment** buys shares on the oldest shown day. It starts out as the portfolio value of that day and follows the date range
 you select. Leave it empty to start the line at `0`. Every later increase of the invested capital buys shares on the day it happens. Shares
 may be fractional. The line shows what the shares are worth at each shown day's price. A day without a price of its own is valued at the
 latest price before it.
@@ -1166,25 +1166,25 @@ the price only: dividends of the security are not part of it. Only a security wh
 picked. A price counts only where it can be converted into the currency of the selected portfolios. Any other security is listed greyed out,
 with the day its prices start beside it, or **No prices** if it has none.
 
-![A running Security (Cashflow based) benchmark (orange) with its summary, next to the portfolio value curve](./doc-assets/portfolio-performance-benchmark.png)
+![A running Security (Cash-flow-based) benchmark (orange) with its summary, next to the portfolio value curve](./doc-assets/portfolio-performance-benchmark.png)
 
 ### Security Benchmark (Regular Investments)
 
 This answers: "what would a monthly savings plan in one security be worth?" Pick the **Security** from the list, and press **Start
 benchmark**.
 
-The savings plan invests on the same days and the same amounts as the Regular Investments variant of the
-[Fixed Interest Benchmark](#fixed-interest-benchmark). Set the **Deposit Day (1 - 28)**, then either keep **Automatically reinvest real
-cashflows** on to invest what the invested capital grew by in each month, or switch it off and enter a fixed **Investment Amount**. An
-increase of the invested capital buys nothing on its own day: the savings plan decides what goes in and when.
+The savings plan invests on the same days and the same amounts as the Regular Investments variant of the [Fixed Interest
+Benchmark](#fixed-interest-benchmark). Set the **Deposit Day (1 - 28)**, then either keep **Automatically reinvest real cash flows** on to
+invest what the invested capital grew by in each month, or switch it off and enter a fixed **Investment Amount**. An increase of the
+invested capital buys nothing on its own day: the savings plan decides what goes in and when.
 
 The **Initial Investment** goes in on the oldest shown day, on top of any installment due that day. It starts out as the portfolio value of
-that day, follows the data range you select, and may be left empty.
+that day, follows the date range you select, and may be left empty.
 
 Each installment buys shares at the price of the day it is deposited. The line shows what the shares are worth at each shown day's price.
 
-Prices, prices of `0`, currency and the securities you can pick work as for the [Security Benchmark (Cashflow
-based)](#security-benchmark-cashflow-based).
+Prices, prices of `0`, currency and the securities you can pick work as for the [Security Benchmark
+(Cash-flow-based)](#security-benchmark-cash-flow-based).
 
 ### Security Benchmark (Lucky Investor)
 
@@ -1192,7 +1192,7 @@ This answers: "what is the best and the worst my money could have done in one se
 **Start benchmark**. The chart draws two lines, named after the security with **(lucky)** and **(unlucky)** added.
 
 The money is grouped by calendar year. A year's money is what the invested capital grew by during that year. The oldest shown year also
-gets the **Initial Investment**. It starts out as the portfolio value of the oldest shown day, follows the data range you select, and may be
+gets the **Initial Investment**. It starts out as the portfolio value of the oldest shown day, follows the date range you select, and may be
 left empty.
 
 Each line invests a year's money in one go:
@@ -1200,39 +1200,40 @@ Each line invests a year's money in one go:
 - The lucky line buys on the year's shown day with the lowest price. If several days share that price, it buys on the latest of them.
 - The unlucky line buys on the year's shown day with the highest price. If several days share that price, it buys on the earliest of them.
 
-A line reads `0` until it has bought for the first time. Prices of `0` count as for the [Security Benchmark (Cashflow
-based)](#security-benchmark-cashflow-based): a wrong price of `0` takes the latest price above `0` before it, so a line can buy on that day.
-Neither line buys on any other day priced `0`. A year whose invested capital did not grow, or that has no price above `0`, buys nothing. If
-that year comes after a total loss, both lines keep its money as cash from the year's first shown day on.
+A line reads `0` until it has bought for the first time. Prices of `0` count as for the [Security Benchmark
+(Cash-flow-based)](#security-benchmark-cash-flow-based): a wrong price of `0` takes the latest price above `0` before it, so a line can buy
+on that day. Neither line buys on any other day priced `0`. A year whose invested capital did not grow, or that has no price above `0`, buys
+nothing. If that year comes after a total loss, both lines keep its money as cash from the year's first shown day on.
 
 Both lines know the whole year in advance: money gained in December can buy at the January low. This is what makes the lucky line a best
-case. The calendar year limits how far ahead it can look. Only the shown days count, so another data range can move both purchases.
+case. The calendar year limits how far ahead it can look. Only the shown days count, so another date range can move both purchases.
 Between the two purchases of a year, the unlucky line can be above the lucky one. By the end of the year, the lucky line is back on top.
 
-Prices, currency and the securities you can pick work as for the [Security Benchmark (Cashflow based)](#security-benchmark-cashflow-based).
+Prices, currency and the securities you can pick work as for the [Security Benchmark
+(Cash-flow-based)](#security-benchmark-cash-flow-based).
 
 ### Benchmark summary
 
 While a benchmark line is drawn, the header of the benchmark panel, next to **Stop benchmark**, shows how the line ended on the last shown
 day:
 
-| Figure                  | Shows                                                                                                |
-|-------------------------|------------------------------------------------------------------------------------------------------|
-| name                    | the line's name as the chart tooltip shows it, marked in the line's color                            |
-| **Valued on**           | the last shown day                                                                                   |
-| **Portfolio lead abs.** | how far the portfolio value of that day is above or below the line                                   |
-| **Portfolio lead rel.** | the same, relative to the line's value of that day                                                   |
-| **Growth abs.**         | what the portfolio's **Growth abs.** tile would show, were the portfolio worth the line's last value |
-| **Growth rel.**         | what the portfolio's **Growth rel.** tile would show, were the portfolio worth the line's last value |
+| Figure              | Shows                                                                                                |
+|---------------------|------------------------------------------------------------------------------------------------------|
+| name                | the line's name as the chart tooltip shows it, marked in the line's color                            |
+| **Valued on**       | the last shown day                                                                                   |
+| **Difference abs.** | how far the portfolio value of that day is above or below the line                                   |
+| **Difference rel.** | the same, relative to the line's value of that day                                                   |
+| **Growth abs.**     | what the portfolio's **Growth abs.** tile would show, were the portfolio worth the line's last value |
+| **Growth rel.**     | what the portfolio's **Growth rel.** tile would show, were the portfolio worth the line's last value |
 
 Growth is measured the way the [KPI tiles](#growth-abs--rel) measure it, so the portfolio's **Growth abs.** minus the benchmark's equals
-**Portfolio lead abs.**. A data range showing a single day has no growth: both growth figures show `0`. Figures are signed and colored like
-the KPI tiles, so the portfolio being ahead shows positive. **Portfolio lead rel.** shows `∞` for a line ending at `0` and `–` for one
-ending below `0`.
+**Difference abs.**. A date range showing a single day has no growth: both growth figures show `0`. Figures are signed and colored like the
+KPI tiles, so the portfolio being ahead shows positive. **Difference rel.** shows `∞` for a line ending at `0` and `–` for one ending below
+`0`.
 
 The [Security Benchmark (Lucky Investor)](#security-benchmark-lucky-investor) shows one outcome per line. Every other benchmark shows one.
 
-With **Hide Absolute Values** on, the outcome masks **Portfolio lead abs.** and **Growth abs.**, and the benchmark masks the amounts in
+With **Hide Absolute Values** on, the outcome masks **Difference abs.** and **Growth abs.**, and the benchmark masks the amounts in
 **Initial Investment** and **Investment Amount**. Benchmarks stay fully usable: every one can be configured, started and stopped as before.
 
 ### Holding-level returns
