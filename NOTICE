@@ -3,8 +3,9 @@ Copyright (c) 2023 – 2026 Armin Slopek
 
 TraQuity is licensed under the MIT License (see LICENSE), with the following exception.
 
-Name and logo exception: the MIT License does not cover the "TraQuity" name or these logo/icon files:
+Name and logo exception: the MIT License does not cover the "TraQuity" name or these logo, icon and branding files:
 
+- doc-assets/social-preview.png
 - traquity-client-angular/src/favicon.ico
 - traquity-client-angular/src/assets/icon.ico
 - traquity-client-angular/src/assets/icon.icns
