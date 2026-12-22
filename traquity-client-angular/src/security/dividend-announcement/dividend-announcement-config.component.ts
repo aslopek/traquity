@@ -1,4 +1,17 @@
-import {Component, DestroyRef, effect, inject, input, InputSignal, output, OutputEmitterRef, signal, Signal, WritableSignal,} from '@angular/core';
+import {
+  Component,
+  DestroyRef,
+  effect,
+  inject,
+  input,
+  InputSignal,
+  linkedSignal,
+  output,
+  OutputEmitterRef,
+  Signal,
+  untracked,
+  WritableSignal,
+} from '@angular/core';
 import {Store} from '@ngrx/store';
 import {AppState} from '../../store/app.state';
 import {getAllDataSources} from '../../store/dividend-announcement/dividend-announcement.selector';
@@ -14,7 +27,6 @@ import {MatFormField, MatHint, MatInput, MatLabel} from '@angular/material/input
 import {MatOption, MatSelect} from '@angular/material/select';
 import {MatSlideToggle} from '@angular/material/slide-toggle';
 import {MatIcon} from '@angular/material/icon';
-import {skip, tap} from 'rxjs';
 
 export type DividendAnnouncementConfigChangedEvent = DividendAnnouncementConfigCreate & { version: number | null };
 
@@ -69,24 +81,8 @@ export class DividendAnnouncementConfigComponent {
         }
       });
 
-    this.formModel = signal<DividendAnnouncementConfigParams>({
-      ...this.dividendAnnouncementConfigStore.newConfigValues(),
-    });
-
-    toObservable(this.dividendAnnouncementConfigStore.newConfigValues)
-      .pipe(
-        tap((newConfigValues: DividendAnnouncementConfigParams): void =>
-          this.formModel.set(newConfigValues),
-        ),
-        skip(2),
-        takeUntilDestroyed(destroyRef),
-      ).subscribe((newConfigValues: DividendAnnouncementConfigParams): void => {
-        if (this.dividendAnnouncementConfigStore.newConfigValuesValid()) {
-          this.configChanged.emit(this.configChangedEvent(newConfigValues));
-        } else {
-          this.configChanged.emit(null);
-        }
-      });
+    this.formModel = linkedSignal<DividendAnnouncementConfigParams>(
+      (): DividendAnnouncementConfigParams => this.dividendAnnouncementConfigStore.newConfigValues());
 
     this.dividendAnnouncementConfigForm = form(
       this.formModel,
@@ -103,7 +99,15 @@ export class DividendAnnouncementConfigComponent {
     });
 
     effect((): void => {
-      this.dividendAnnouncementConfigStore.setNewConfigValues(this.formModel());
+      const formValues: DividendAnnouncementConfigParams = this.formModel();
+      untracked((): void => {
+        // The form holds the stored values themselves until the user changes one
+        if (formValues === this.dividendAnnouncementConfigStore.newConfigValues()) {
+          return;
+        }
+        this.dividendAnnouncementConfigStore.setNewConfigValues(formValues);
+        this.configChanged.emit(this.dividendAnnouncementConfigStore.newConfigValuesValid() ? this.configChangedEvent(formValues) : null);
+      });
     });
   }
 

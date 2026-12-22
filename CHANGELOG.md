@@ -26,6 +26,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Days with a buy or sell no longer stay without a price once the price a data source delivered for them is deleted, e.g. by saving with
   *Delete Stored Prices on Save* on. Every start prices such days by their trades again. This also prices the days of trades entered before
   version 1.5.0.
+- The *Add Security* wizard now correctly shows the status of the dividend announcement config.
 
 ## [1.7.1] - 2026-12-14
 
