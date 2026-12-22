@@ -15,9 +15,9 @@ import de.as.traquity.portfolio.dividend.api.model.DividendsByMonthDto;
 import de.as.traquity.portfolio.dividend.api.model.DividendsByQuarterDto;
 import de.as.traquity.portfolio.dividend.api.model.DividendsByYearDto;
 import de.as.traquity.portfolio.dividend.api.model.DividendsDto;
-import de.as.traquity.portfolio.position.PortfolioPosition;
-import de.as.traquity.portfolio.position.PortfolioPositionService;
-import de.as.traquity.portfolio.position.PositionKey;
+import de.as.traquity.portfolio.holding.HoldingKey;
+import de.as.traquity.portfolio.holding.PortfolioHolding;
+import de.as.traquity.portfolio.holding.PortfolioHoldingService;
 import de.as.traquity.portfolio.transaction.Transaction;
 import de.as.traquity.portfolio.transaction.TransactionService;
 import de.as.traquity.portfolio.transaction.api.model.TransactionTypeDto;
@@ -54,7 +54,7 @@ class DividendServiceImpl implements DividendService {
 
   private final Clock clock;
   private final PortfolioService portfolioService;
-  private final PortfolioPositionService portfolioPositionService;
+  private final PortfolioHoldingService portfolioHoldingService;
   private final TransactionService transactionService;
   private final SecurityGroupService securityGroupService;
   private final SecurityService securityService;
@@ -179,7 +179,7 @@ class DividendServiceImpl implements DividendService {
     return dividend;
   }
 
-  private List<Dividend> consolidateDividendsByPosition(List<Dividend> dividends) {
+  private List<Dividend> consolidateDividendsByHolding(List<Dividend> dividends) {
     Map<Long, Sums> dividendsBySecurity = new HashMap<>();
     Map<Long, Sums> dividendsBySecurityGroup = new HashMap<>();
     long dividendId;
@@ -217,7 +217,7 @@ class DividendServiceImpl implements DividendService {
   }
 
   private DividendsByYearDto getDividendsByYear(int year, List<Dividend> dividends) {
-    List<Dividend> consolidatedDividends = consolidateDividendsByPosition(dividends);
+    List<Dividend> consolidatedDividends = consolidateDividendsByHolding(dividends);
     DividendsByYearDto byYear = new DividendsByYearDto();
     Sums sums = getSums(consolidatedDividends);
 
@@ -261,40 +261,40 @@ class DividendServiceImpl implements DividendService {
   private List<DividendYieldDto> calculateDividendYields(Set<Long> portfolioIds,
                                                          Map<Long, List<Transaction>> dividendsBySecurityId) {
     Map<Long, SecurityGroup> securityGroups = securityGroupService.getSecurityGroupsBySecurityId();
-    Map<PositionKey, DividendYieldDto> dividendYields = new HashMap<>(dividendsBySecurityId.size());
-    Map<PositionKey, PortfolioPosition> portfolioPositions = new HashMap<>();
+    Map<HoldingKey, DividendYieldDto> dividendYields = new HashMap<>(dividendsBySecurityId.size());
+    Map<HoldingKey, PortfolioHolding> portfolioHoldings = new HashMap<>();
     LocalDate today = LocalDate.now(clock);
     DividendYieldDto dividendYield;
     List<Transaction> regularDividends;
     Integer regularPaymentsPerYear;
     long securityId;
-    PositionKey positionKey;
+    HoldingKey holdingKey;
 
-    for (PortfolioPosition portfolioPosition : portfolioPositionService.getPortfolioPositions(portfolioIds, true).getPositions()) {
-      portfolioPositions.put(portfolioPosition.getPositionKey(), portfolioPosition);
+    for (PortfolioHolding portfolioHolding : portfolioHoldingService.getPortfolioHoldings(portfolioIds, true).getHoldings()) {
+      portfolioHoldings.put(portfolioHolding.getHoldingKey(), portfolioHolding);
     }
 
     for (Map.Entry<Long, List<Transaction>> entry : dividendsBySecurityId.entrySet()) {
       securityId = entry.getKey();
-      positionKey = PositionKey.ofSecurity(securityId);
+      holdingKey = HoldingKey.ofSecurity(securityId);
 
-      // If the respective portfolio position was consolidated by security group, also consolidate the dividend payment.
-      if (securityGroups.containsKey(securityId) && !portfolioPositions.containsKey(positionKey)) {
-        positionKey = PositionKey.ofSecurityGroup(securityGroups.get(securityId).getId());
+      // If the respective portfolio holding was consolidated by security group, also consolidate the dividend payment.
+      if (securityGroups.containsKey(securityId) && !portfolioHoldings.containsKey(holdingKey)) {
+        holdingKey = HoldingKey.ofSecurityGroup(securityGroups.get(securityId).getId());
       }
 
-      if (!portfolioPositions.containsKey(positionKey)) {
+      if (!portfolioHoldings.containsKey(holdingKey)) {
         continue;
       }
 
-      dividendYield = dividendYields.get(positionKey);
+      dividendYield = dividendYields.get(holdingKey);
       if (dividendYield == null) {
         dividendYield = new DividendYieldDto();
         dividendYield.setSecurityIds(new LinkedList<>());
-        dividendYield.setSecurityGroupId(portfolioPositions.get(positionKey).getSecurityGroupId());
+        dividendYield.setSecurityGroupId(portfolioHoldings.get(holdingKey).getSecurityGroupId());
         dividendYield.setTtmIncomeGross(ZERO);
         dividendYield.setTtmIncomeNet(ZERO);
-        dividendYields.put(positionKey, dividendYield);
+        dividendYields.put(holdingKey, dividendYield);
       }
       dividendYield.getSecurityIds().add(securityId);
       addTrailingTwelveMonthsIncome(dividendYield, entry.getValue(), today);
@@ -306,8 +306,8 @@ class DividendServiceImpl implements DividendService {
       }
     }
 
-    for (Map.Entry<PositionKey, DividendYieldDto> entry : dividendYields.entrySet()) {
-      setYields(entry.getValue(), portfolioPositions.get(entry.getKey()));
+    for (Map.Entry<HoldingKey, DividendYieldDto> entry : dividendYields.entrySet()) {
+      setYields(entry.getValue(), portfolioHoldings.get(entry.getKey()));
     }
 
     List<DividendYieldDto> result = new ArrayList<>(dividendYields.values());
@@ -381,9 +381,9 @@ class DividendServiceImpl implements DividendService {
         paymentsPerYear.multiply(latestPayment.getNetValue(mathContext), mathContext), mathContext));
   }
 
-  private void setYields(DividendYieldDto dividendYield, PortfolioPosition portfolioPosition) {
-    BigDecimal marketValue = portfolioPosition.getMarketValueAbsolute();
-    BigDecimal purchaseValue = portfolioPosition.getPurchaseValueAbsolute();
+  private void setYields(DividendYieldDto dividendYield, PortfolioHolding portfolioHolding) {
+    BigDecimal marketValue = portfolioHolding.getMarketValueAbsolute();
+    BigDecimal purchaseValue = portfolioHolding.getPurchaseValueAbsolute();
 
     if (dividendYield.getRegularDividendPaymentsPerYear() != null) {
       dividendYield.setCurrentYieldGross(ratioOf(dividendYield.getEstimatedPaymentGross(), marketValue, mathContext));

@@ -12,16 +12,16 @@ import {
   dividendSelectedView,
   dividendUseGrossValues,
   portfolioConfigPrefix,
-  positionGroupBy,
-  positionSelectedView,
-  positionUsePurchaseValues,
+  holdingGroupBy,
+  holdingSelectedView,
+  holdingUsePurchaseValues,
   selectedPortfolioIds,
   selectedTabIndex
 } from '../portfolio-config-keys';
-import {DividendView, PortfolioState, PositionView} from '../portfolio.state';
+import {DividendView, PortfolioState, HoldingView} from '../portfolio.state';
 import {Timespan} from '../../../common/types/timespan';
-import {positionGroupByValues} from '../position-grouping/position-group-attributes';
-import {PositionGroupBy} from '../position-grouping/position-group.type';
+import {holdingGroupByValues} from '../holding-grouping/holding-group-attributes';
+import {HoldingGroupBy} from '../holding-grouping/holding-group.type';
 
 export type InitializePortfoliosSliceEffectArgs = {
   actions$: Actions,
@@ -56,7 +56,7 @@ async function initializePortfoliosSliceHelper(effectArgs: InitializePortfoliosS
       selectedPortfolioIds: selectedPortfolioIdsValue,
       selectedTabIndex: selectedTabIndexValue,
       ...parseDividendConfig(config),
-      ...parsePositionConfig(config),
+      ...parseHoldingConfig(config),
       returns: {
         returns: null
       }
@@ -67,7 +67,7 @@ async function initializePortfoliosSliceHelper(effectArgs: InitializePortfoliosS
       selectedPortfolioIds: selectedPortfolioIds.default,
       selectedTabIndex: selectedTabIndex.default,
       ...parseDividendConfig({}),
-      ...parsePositionConfig({}),
+      ...parseHoldingConfig({}),
       returns: {
         returns: null
       }
@@ -103,14 +103,14 @@ function parseDividendConfig(config: { [key: string]: string }): Pick<PortfolioS
   };
 }
 
-function parsePositionConfig(config: { [key: string]: string }): Pick<PortfolioState, 'position'> {
+function parseHoldingConfig(config: { [key: string]: string }): Pick<PortfolioState, 'holding'> {
   return {
-    position: {
-      positions: null,
-      incomeByPosition: {},
-      selectedView: parseEnum<PositionView>(config[positionSelectedView.key], ['donut', 'list'], positionSelectedView.default),
-      usePurchaseValues: parseBoolean(config[positionUsePurchaseValues.key], positionUsePurchaseValues.default),
-      groupBy: parseEnum<PositionGroupBy>(config[positionGroupBy.key], positionGroupByValues, positionGroupBy.default)
+    holding: {
+      holdings: null,
+      incomeByHolding: {},
+      selectedView: parseEnum<HoldingView>(config[holdingSelectedView.key], ['donut', 'list'], holdingSelectedView.default),
+      usePurchaseValues: parseBoolean(config[holdingUsePurchaseValues.key], holdingUsePurchaseValues.default),
+      groupBy: parseEnum<HoldingGroupBy>(config[holdingGroupBy.key], holdingGroupByValues, holdingGroupBy.default)
     }
   };
 }

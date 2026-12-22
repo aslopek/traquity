@@ -25,7 +25,7 @@ portfolio performs over time.](./doc-assets/social-preview.png)
 - A selection of several what-if benchmarks that replay your real deposits into a savings account or any security you choose.
 - Portfolio value over time, invested capital and XIRR, for one portfolio or several combined.
 - Returns per holding down to each purchase lot, an allocation chart by sector, and a breakdown of the performance per holding.
-- Dual Listings (such as Alphabet A and C share classes), or an ADR and its ordinary share, can be grouped into one position. This helps you
+- Dual Listings (such as Alphabet A and C share classes), or an ADR and its ordinary share, can be grouped into one holding. This helps you
   better understand your allocations.
 - Dividends:
   - Upcoming dividends calendar
@@ -41,12 +41,12 @@ portfolio performs over time.](./doc-assets/social-preview.png)
 - Your data stays on your computer in one encrypted file. There's no account, no cloud, no telemetry.
 
 <p>
-  <img src="./doc-assets/portfolio-position-details-lots.png" alt="Purchase lots of a position next to the Sell Simulation" width="49%">
+  <img src="./doc-assets/portfolio-holding-details-lots.png" alt="Purchase lots of a holding next to the Sell Simulation" width="49%">
   <img src="./doc-assets/portfolio-performance-benchmark.png" alt="A benchmark line next to the portfolio value curve" width="49%">
 </p>
 <p>
-  <img src="./doc-assets/portfolio-positions-list.png" alt="Positions with per-holding returns and income" width="49%">
-  <img src="./doc-assets/portfolio-positions-allocation.png" alt="Allocation donut chart" width="49%">
+  <img src="./doc-assets/portfolio-holdings-list.png" alt="Holdings with their returns and income" width="49%">
+  <img src="./doc-assets/portfolio-holdings-allocation.png" alt="Allocation donut chart" width="49%">
 </p>
 
 ## Getting started

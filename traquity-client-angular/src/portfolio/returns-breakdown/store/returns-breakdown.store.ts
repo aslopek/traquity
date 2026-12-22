@@ -4,13 +4,13 @@ import {Store} from '@ngrx/store';
 import {AppState} from '../../../store/app.state';
 import {inject, Signal} from '@angular/core';
 import {RxMethod} from '@ngrx/signals/rxjs-interop';
-import {PortfolioReturnsPositionApi, PositionReturns} from '../../../gen/api/portfolio-returns';
+import {PortfolioReturnsHoldingApi, HoldingReturns} from '../../../gen/api/portfolio-returns';
 import {returnRelative} from './computed/return-relative';
 import {loadReturnsBreakdown, LoadReturnsBreakdownArgs} from './effects/load-returns-breakdown';
 import {MonetaryRatio} from '../../../common/types/monetary-ratio';
 
 export type ReturnsBreakdownState = {
-  returns: PositionReturns | null
+  returns: HoldingReturns | null
   loadFailed: boolean
 };
 
@@ -38,7 +38,7 @@ export const ReturnsBreakdownStore = signalStore(
     };
   }),
   withMethods((signalStore: WritableSignalStore<ReturnsBreakdownState, ReturnsBreakdownComputed>): ReturnsBreakdownMethods => {
-    const api: PortfolioReturnsPositionApi = inject(PortfolioReturnsPositionApi);
+    const api: PortfolioReturnsHoldingApi = inject(PortfolioReturnsHoldingApi);
     const globalStore: Store<AppState> = inject(Store);
     return {
       load: loadReturnsBreakdown(signalStore, api, globalStore)

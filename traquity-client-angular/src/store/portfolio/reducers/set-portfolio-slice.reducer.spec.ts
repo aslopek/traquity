@@ -18,7 +18,7 @@ describe('setPortfolioSliceReducer', (): void => {
       selectedPortfolioIds: [],
       selectedTabIndex: initialState.selectedTabIndex,
       dividend: initialState.dividend,
-      position: initialState.position,
+      holding: initialState.holding,
       returns: initialState.returns
     };
   });

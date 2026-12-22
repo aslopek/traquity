@@ -110,7 +110,7 @@ class GetPortfolioReturnsTest {
     // so it's treated as a duplicate "today" with no fresh closing price yet, and 2023-12-29 (Friday) becomes the new last entry
     assertThat(values).hasSize(726);
 
-    // check first entry - no historical price exists yet for Hensoldt, so the BUY's own price (1269 / 100 shares) values the position
+    // check first entry - no historical price exists yet for Hensoldt, so the BUY's own price (1269 / 100 shares) values the holding
     PortfolioValueDto portfolioValueDto = values.getFirst();
     assertThat(portfolioValueDto.getDate()).isEqualTo(LocalDate.of(2021, MARCH, 19));
     assertThat(portfolioValueDto.getInvestedCapital()).isCloseTo(new BigDecimal("1269"), ACCURACY_ONE_THOUSANDTH);
@@ -119,7 +119,7 @@ class GetPortfolioReturnsTest {
     assertThat(portfolioValueDto.getReturnAbsolute()).isCloseTo(ZERO, ACCURACY_ONE_THOUSANDTH);
     assertThat(portfolioValueDto.getReturnRelative()).isCloseTo(ZERO, ACCURACY_ONE_THOUSANDTH);
 
-    // check last entry - still no real historical price for Hensoldt/Nvidia, so both positions are valued at their latest BUY's implied price
+    // check last entry - still no real historical price for Hensoldt/Nvidia, so both holdings are valued at their latest BUY's implied price
     portfolioValueDto = values.getLast();
     assertThat(portfolioValueDto.getDate()).isEqualTo(LocalDate.of(2023, DECEMBER, 29));
     assertThat(portfolioValueDto.getInvestedCapital()).isCloseTo(new BigDecimal("4130.12"), ACCURACY_ONE_THOUSANDTH);
@@ -152,8 +152,8 @@ class GetPortfolioReturnsTest {
     // check length
     assertThat(values).hasSize(906);
 
-    // check first entry - no historical price exists yet for Amazon, so the BUY's own price (3789.45 / 1.35 shares) values the position;
-    // the fee (10) isn't part of that price, but is part of investedCapital, hence the small negative return on the purchase day itself
+    // check first entry - no historical price exists yet for Amazon, so the BUY's own price (3789.45 / 1.35 shares) values the holding; the
+    // fee (10) isn't part of that price, but is part of investedCapital, hence the small negative return on the purchase day itself
     PortfolioValueDto portfolioValueDto = values.getFirst();
     assertThat(portfolioValueDto.getDate()).isEqualTo(LocalDate.of(2020, JULY, 13));
     assertThat(portfolioValueDto.getInvestedCapital()).isCloseTo(new BigDecimal("3799.45"), ACCURACY_ONE_THOUSANDTH);
@@ -217,7 +217,7 @@ class GetPortfolioReturnsTest {
         .isCloseTo(new BigDecimal("2400"), ACCURACY_ONE_THOUSANDTH);
 
     // the 2022-01-19 Hensoldt BUY (150 @ 1890, i.e. 12.6/share) has no real quote of its own, but is more recent than the 2021-06-01
-    // real quote, so it now values the whole Hensoldt position: 250 * 12.6 (Hensoldt) + 5.5 * 200.00 (Nvidia, unchanged) = 4250
+    // real quote, so it now values the whole Hensoldt holding: 250 * 12.6 (Hensoldt) + 5.5 * 200.00 (Nvidia, unchanged) = 4250
     assertThat(findByDate(values, LocalDate.of(2022, FEBRUARY, 1)).getAbsoluteValue())
         .isCloseTo(new BigDecimal("4250"), ACCURACY_ONE_THOUSANDTH);
   }

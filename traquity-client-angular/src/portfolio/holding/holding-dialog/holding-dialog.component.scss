@@ -1,0 +1,38 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+
+.holding-dialog__tabs {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 0 var(--tq-space-5);
+}
+
+.holding-dialog__tab-body {
+  height: 100%;
+  min-height: 0;
+  padding: var(--tq-space-5) 0;
+  overflow-y: auto;
+}
+
+.holding-dialog__body {
+  display: flex;
+  flex-direction: row;
+  gap: var(--tq-space-5);
+  align-items: flex-start;
+}
+
+.holding-dialog__column {
+  flex: 1 1 0;
+  min-width: 0;
+
+  &:last-child {
+    border-left: 0.0625rem solid var(--tq-border);
+    padding-left: var(--tq-space-5);
+    position: sticky;
+    top: 0;
+  }
+}

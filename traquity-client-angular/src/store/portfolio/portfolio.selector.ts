@@ -1,6 +1,6 @@
 import {createFeatureSelector, createSelector, MemoizedSelector} from '@ngrx/store';
 import {AppState, portfolioSlice} from '../app.state';
-import {DividendView, IncomeByPosition, PortfolioState, Positions, PositionView} from './portfolio.state';
+import {DividendView, IncomeByHolding, PortfolioState, Holdings, HoldingView} from './portfolio.state';
 import {getSelectedPortfolioIds} from './selectors/get-selected-portfolio-ids';
 import {multipleSelectionAllowed} from './selectors/multiple-selection-allowed.selector';
 import {getSelectedPortfolioTab} from './selectors/get-selected-portfolio-tab';
@@ -19,15 +19,15 @@ import {Timespan} from '../../common/types/timespan';
 import {getDividendAggregationTimespan} from './selectors/dividend/get-dividend-aggregation-timespan.selector';
 import {getUseDividendGrossValues} from './selectors/dividend/get-use-dividend-gross-values.selector';
 import {getSelectedDividendView} from './selectors/dividend/get-selected-dividend-view.selector';
-import {getUsePurchaseValues} from './selectors/position/get-use-purchase-values.selector';
-import {getSelectedPositionView} from './selectors/position/get-selected-position-view.selector';
-import {getPositions} from './selectors/position/get-positions.selector';
-import {getIncomeByPosition} from './selectors/position/get-income-by-position.selector';
+import {getUsePurchaseValues} from './selectors/holding/get-use-purchase-values.selector';
+import {getSelectedHoldingView} from './selectors/holding/get-selected-holding-view.selector';
+import {getHoldings} from './selectors/holding/get-holdings.selector';
+import {getIncomeByHolding} from './selectors/holding/get-income-by-holding.selector';
 import {PortfolioReturns} from '../../gen/api/portfolio-returns';
 import {getPortfolioReturns} from './selectors/returns/get-portfolio-returns.selector';
-import {getPositionGroupBy} from './selectors/position/get-position-group-by.selector';
-import {GroupedPositions, PositionGroupBy} from './position-grouping/position-group.type';
-import {getGroupedPositions} from './selectors/position/get-grouped-positions.selector';
+import {getHoldingGroupBy} from './selectors/holding/get-holding-group-by.selector';
+import {GroupedHoldings, HoldingGroupBy} from './holding-grouping/holding-group.type';
+import {getGroupedHoldings} from './selectors/holding/get-grouped-holdings.selector';
 import {securitiesById} from '../security/security.selector';
 
 const portfolioSelector: MemoizedSelector<AppState, PortfolioState>
@@ -84,25 +84,25 @@ export const selectedDividendView: MemoizedSelector<AppState, DividendView>
 export const useDividendGrossValues: MemoizedSelector<AppState, boolean>
   = createSelector(portfolioSelector, getUseDividendGrossValues);
 
-// state.position selectors
+// state.holding selectors
 
-export const positions: MemoizedSelector<AppState, Positions>
-  = createSelector(portfolioSelector, getPositions);
+export const holdings: MemoizedSelector<AppState, Holdings>
+  = createSelector(portfolioSelector, getHoldings);
 
-export const incomeByPosition: MemoizedSelector<AppState, IncomeByPosition>
-  = createSelector(portfolioSelector, getIncomeByPosition);
+export const incomeByHolding: MemoizedSelector<AppState, IncomeByHolding>
+  = createSelector(portfolioSelector, getIncomeByHolding);
 
-export const usePositionPurchaseValues: MemoizedSelector<AppState, boolean>
+export const useHoldingPurchaseValues: MemoizedSelector<AppState, boolean>
   = createSelector(portfolioSelector, getUsePurchaseValues);
 
-export const selectedPositionView: MemoizedSelector<AppState, PositionView>
-  = createSelector(portfolioSelector, getSelectedPositionView);
+export const selectedHoldingView: MemoizedSelector<AppState, HoldingView>
+  = createSelector(portfolioSelector, getSelectedHoldingView);
 
-export const positionGroupBy: MemoizedSelector<AppState, PositionGroupBy>
-  = createSelector(portfolioSelector, getPositionGroupBy);
+export const holdingGroupBy: MemoizedSelector<AppState, HoldingGroupBy>
+  = createSelector(portfolioSelector, getHoldingGroupBy);
 
-export const groupedPositions: MemoizedSelector<AppState, GroupedPositions>
-  = createSelector(positions, securitiesById, positionGroupBy, usePositionPurchaseValues, getGroupedPositions);
+export const groupedHoldings: MemoizedSelector<AppState, GroupedHoldings>
+  = createSelector(holdings, securitiesById, holdingGroupBy, useHoldingPurchaseValues, getGroupedHoldings);
 
 // state.returns selectors
 

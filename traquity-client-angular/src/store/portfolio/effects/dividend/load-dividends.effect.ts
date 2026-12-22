@@ -25,10 +25,10 @@ export function loadDividends(effectArgs: LoadDividendsEffectArgs): Observable<A
       [, portfolioIds, includeSpecialDividends]: [SetIncludeSpecialDividendsActionArgs, number[], boolean]
     ): Observable<Action> => {
       return dividendApi.getDividends(portfolioIds, includeSpecialDividends).pipe(
-        map((dividends: Dividends) => PortfolioActions.loadDividendsPositionsSuccess({
+        map((dividends: Dividends) => PortfolioActions.loadDividendsHoldingsSuccess({
           dividends
         })),
-        catchError(() => of(PortfolioActions.loadDividendsPositionsSuccess({})))
+        catchError(() => of(PortfolioActions.loadDividendsHoldingsSuccess({})))
       )
     }))
   );

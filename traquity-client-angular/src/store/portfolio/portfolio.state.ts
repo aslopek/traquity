@@ -1,15 +1,15 @@
 import {PortfolioRead} from '../../gen/api/portfolio';
 import {Timespan} from '../../common/types/timespan';
 import {Dividends} from '../../gen/api/portfolio-dividend';
-import {PortfolioComposition} from '../../gen/api/portfolio-position';
+import {PortfolioComposition} from '../../gen/api/portfolio-holding';
 import {Income, PortfolioReturns} from '../../gen/api/portfolio-returns';
-import {PositionGroupBy} from './position-grouping/position-group.type';
+import {HoldingGroupBy} from './holding-grouping/holding-group.type';
 
 export type DividendView = 'barchart' | 'table';
-export type PositionView = 'donut' | 'list';
+export type HoldingView = 'donut' | 'list';
 
-export type Positions = Omit<PortfolioComposition, 'currency'>;
-export type IncomeByPosition = { [id: number]: Income };
+export type Holdings = Omit<PortfolioComposition, 'currency'>;
+export type IncomeByHolding = { [id: number]: Income };
 
 export type PortfolioState = {
   portfolios: PortfolioRead[]
@@ -24,12 +24,12 @@ export type PortfolioState = {
     selectedView: DividendView
     useGrossValues: boolean
   }
-  position: {
-    positions: Positions | null
-    selectedView: PositionView
+  holding: {
+    holdings: Holdings | null
+    selectedView: HoldingView
     usePurchaseValues: boolean
-    incomeByPosition: IncomeByPosition
-    groupBy: PositionGroupBy
+    incomeByHolding: IncomeByHolding
+    groupBy: HoldingGroupBy
   },
   returns: {
     returns: PortfolioReturns | null

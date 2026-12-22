@@ -207,7 +207,7 @@ New spec file — before step 2:
 
 ```
 **AC2: A sale the oldest lot covers takes its cost basis from that lot alone**
-**GIVEN:** a position of a single security with lots `L1 … Ln`, `n >= 1`
+**GIVEN:** a holding of a single security with lots `L1 … Ln`, `n >= 1`
 **AND:** its opened `Sell Simulation` with `Fees Reduce the Taxable Gain` and `Buy Taxes Reduce the Taxable Gain` on
 **WHEN:** the user enters `s <= c1` shares, a price of `p`, `t` tax-free gains, a tax rate of `r` and a fee of `f`
 **THEN:** `Gross Value` shows `s × p`

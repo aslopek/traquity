@@ -1,0 +1,65 @@
+<div class="holding-page">
+    <div class="holding-page__toolbar">
+        <mat-button-toggle-group hideSingleSelectionIndicator="true">
+            <mat-button-toggle (click)="selectView('donut')"
+                               [checked]="selectedView() === 'donut'"
+                               aria-label="Donut Chart"
+                               matTooltip="Donut Chart">
+                <mat-icon fontIcon="donut_large"></mat-icon>
+            </mat-button-toggle>
+
+            <mat-button-toggle (click)="selectView('list')"
+                               [checked]="selectedView() === 'list'"
+                               aria-label="List"
+                               matTooltip="List">
+                <mat-icon fontIcon="format_list_bulleted"></mat-icon>
+            </mat-button-toggle>
+        </mat-button-toggle-group>
+
+        <mat-form-field class="holding-page__group-by"
+                        subscriptSizing="dynamic">
+            <mat-label>Group by</mat-label>
+            <mat-select (selectionChange)="selectGroupBy($event.value)"
+                        [disabled]="selectedPortfolios().length === 0"
+                        [value]="groupBy()">
+                <mat-option value="none">None</mat-option>
+                @for (attribute of holdingGroupAttributes; track attribute.id) {
+                    <mat-option [value]="attribute.id">{{ attribute.label }}</mat-option>
+                }
+            </mat-select>
+        </mat-form-field>
+
+        <mat-slide-toggle (click)="toggleUsePurchaseValues()"
+                          [checked]="usePurchaseValues()">
+            Use Purchase Values
+        </mat-slide-toggle>
+
+        <span class="tq-spacer"></span>
+
+        <button (click)="downloadImage()"
+                [disabled]="selectedPortfolios().length === 0"
+                mat-icon-button
+                aria-label="Download Chart as Image"
+                matTooltip="Download Chart as Image">
+            <mat-icon fontIcon="file_download"></mat-icon>
+        </button>
+    </div>
+
+    @if (selectedPortfolios().length > 0) {
+        <div id="holding-view-container"
+             class="holding-page__view">
+            @if (selectedView() === 'donut') {
+                <app-holding-pie-chart></app-holding-pie-chart>
+            } @else if (selectedView() === 'list') {
+                <app-holding-list></app-holding-list>
+            }
+        </div>
+    } @else {
+        <div class="tq-empty">
+            <mat-icon class="tq-empty__icon"
+                      fontIcon="pie_chart"></mat-icon>
+            <span class="tq-empty__title">No portfolio selected</span>
+            <span class="tq-empty__hint">Pick a portfolio in the header to see its holdings.</span>
+        </div>
+    }
+</div>
