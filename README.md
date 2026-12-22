@@ -1,7 +1,6 @@
 # TraQuity
 
-![TraQuity — free and open source portfolio tracking app. It records your portfolios, transactions and dividends, and shows how your
-portfolio performs over time.](./doc-assets/social-preview.png)
+![TraQuity — free and open source portfolio tracking app. See what your investments really earned!](./doc-assets/social-preview.png)
 
 <p align="center">
   <a href="https://github.com/aslopek/traquity/releases/latest">
@@ -47,6 +46,11 @@ portfolio performs over time.](./doc-assets/social-preview.png)
 <p>
   <img src="./doc-assets/portfolio-holdings-list.png" alt="Holdings with their returns and income" width="49%">
   <img src="./doc-assets/portfolio-holdings-allocation.png" alt="Allocation donut chart" width="49%">
+</p>
+<p>
+  <img src="./doc-assets/portfolio-holdings-allocation-grouped-by-sector.png" alt="Allocation donut with an outer ring of sectors"
+    width="57%">
+  <img src="./doc-assets/portfolio-sector-performance-breakdown.png" alt="Performance breakdown of the Technology sector" width="40%">
 </p>
 
 ## Getting started

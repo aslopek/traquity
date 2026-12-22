@@ -1282,6 +1282,8 @@ for that group, and clicking the total above the list or the center of the alloc
 whole portfolio selection's breakdown shows no rates of return: they would leave out cash, and the **Performance** tab shows the portfolio's
 XIRR with cash included. Also see [Why these numbers differ from each other](#why-these-numbers-differ-from-each-other).
 
+![Performance breakdown of the Technology sector](doc-assets/portfolio-sector-performance-breakdown.png)
+
 #### Sell Simulation
 
 Enter **Shares to Sell** — the hint below the field states how many you hold, and more than that is refused — and a **Price per Share**,
