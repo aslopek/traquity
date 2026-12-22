@@ -48,7 +48,7 @@ class TradePriceFailureTest {
     requestBody.setTime("16:10:38");
     requestBody.setSecurityId(SecurityIds.AAPL);
     requestBody.setTransactionType(TransactionTypeDto.BUY);
-    requestBody.setSecurityCountOriginal(BigDecimal.valueOf(20.0));
+    requestBody.setQuantityOriginal(BigDecimal.valueOf(20.0));
     requestBody.setGrossValue(BigDecimal.valueOf(3351.6));
   }
 

@@ -12,8 +12,8 @@ describe('saleResult', (): void => {
   let simulationInputs: WritableSignal<SellSimulationInputs | null>;
 
   beforeEach((): void => {
-    lot1 = lotFactory({date: '2024-01-15', holdingPeriodInDays: 365, count: 20, purchaseValueAbsolute: 200, fee: 6, tax: 3});
-    lot2 = lotFactory({date: '2024-07-15', holdingPeriodInDays: 183, count: 25, purchaseValueAbsolute: 300, fee: 5, tax: 9});
+    lot1 = lotFactory({date: '2024-01-15', holdingPeriodInDays: 365, quantity: 20, purchaseValueAbsolute: 200, fee: 6, tax: 3});
+    lot2 = lotFactory({date: '2024-07-15', holdingPeriodInDays: 183, quantity: 25, purchaseValueAbsolute: 300, fee: 5, tax: 9});
     lots = signal<Lot[]>([lot1, lot2]);
     simulationInputs = signal<SellSimulationInputs | null>({
       sharesToSell: 10,
@@ -31,7 +31,7 @@ describe('saleResult', (): void => {
   }
 
   it('takes the cost basis from the oldest lot alone while the sale stays inside it', (): void => {
-    const costBasis: number = (lot1.purchaseValueAbsolute + lot1.fee + lot1.tax) * (10 / lot1.count);
+    const costBasis: number = (lot1.purchaseValueAbsolute + lot1.fee + lot1.tax) * (10 / lot1.quantity);
     const grossValue: number = 10 * 15;
     const taxableGain: number = (grossValue - 2 - costBasis) * (1 - 0 / 100);
 
@@ -47,7 +47,7 @@ describe('saleResult', (): void => {
     simulationInputs.set({...simulationInputs()!, sharesToSell: 30});
 
     const costBasis: number = (lot1.purchaseValueAbsolute + lot1.fee + lot1.tax)
-      + (lot2.purchaseValueAbsolute + lot2.fee + lot2.tax) * (10 / lot2.count);
+      + (lot2.purchaseValueAbsolute + lot2.fee + lot2.tax) * (10 / lot2.quantity);
     const grossValue: number = 30 * 15;
     const taxableGain: number = (grossValue - 2 - costBasis) * (1 - 0 / 100);
 
@@ -60,7 +60,7 @@ describe('saleResult', (): void => {
   });
 
   it('takes every lot fully once the whole position is sold', (): void => {
-    const wholePosition: number = lot1.count + lot2.count;
+    const wholePosition: number = lot1.quantity + lot2.quantity;
     simulationInputs.set({...simulationInputs()!, sharesToSell: wholePosition});
 
     const costBasis: number = (lot1.purchaseValueAbsolute + lot1.fee + lot1.tax) + (lot2.purchaseValueAbsolute + lot2.fee + lot2.tax);
@@ -75,11 +75,11 @@ describe('saleResult', (): void => {
     });
   });
 
-  it('takes every lot fully for a fractional share count matching the whole position', (): void => {
-    lot1 = lotFactory({date: '2024-01-15', holdingPeriodInDays: 365, count: 20.5, purchaseValueAbsolute: 200, fee: 6, tax: 3});
-    lot2 = lotFactory({date: '2024-07-15', holdingPeriodInDays: 183, count: 24.75, purchaseValueAbsolute: 300, fee: 5, tax: 9});
+  it('takes every lot fully for a fractional quantity matching the whole position', (): void => {
+    lot1 = lotFactory({date: '2024-01-15', holdingPeriodInDays: 365, quantity: 20.5, purchaseValueAbsolute: 200, fee: 6, tax: 3});
+    lot2 = lotFactory({date: '2024-07-15', holdingPeriodInDays: 183, quantity: 24.75, purchaseValueAbsolute: 300, fee: 5, tax: 9});
     lots.set([lot1, lot2]);
-    const wholePosition: number = lot1.count + lot2.count;
+    const wholePosition: number = lot1.quantity + lot2.quantity;
     simulationInputs.set({...simulationInputs()!, sharesToSell: wholePosition});
 
     const costBasis: number = (lot1.purchaseValueAbsolute + lot1.fee + lot1.tax) + (lot2.purchaseValueAbsolute + lot2.fee + lot2.tax);
@@ -94,9 +94,9 @@ describe('saleResult', (): void => {
     });
   });
 
-  it('takes every lot fully for a decimal total that the summed lot counts miss by representation error', (): void => {
-    lot1 = lotFactory({date: '2024-01-15', holdingPeriodInDays: 365, count: 0.7, purchaseValueAbsolute: 2, fee: 0.1, tax: 0.02});
-    lot2 = lotFactory({date: '2024-07-15', holdingPeriodInDays: 183, count: 0.1, purchaseValueAbsolute: 1, fee: 0.05, tax: 0.01});
+  it('takes every lot fully for a decimal total that the summed lot quantities miss by representation error', (): void => {
+    lot1 = lotFactory({date: '2024-01-15', holdingPeriodInDays: 365, quantity: 0.7, purchaseValueAbsolute: 2, fee: 0.1, tax: 0.02});
+    lot2 = lotFactory({date: '2024-07-15', holdingPeriodInDays: 183, quantity: 0.1, purchaseValueAbsolute: 1, fee: 0.05, tax: 0.01});
     lots.set([lot1, lot2]);
     const wholePosition: number = 0.8;
     simulationInputs.set({...simulationInputs()!, sharesToSell: wholePosition});
@@ -111,13 +111,13 @@ describe('saleResult', (): void => {
       taxes: taxableGain * (25 / 100),
       netValue: grossValue - 2 - taxableGain * (25 / 100)
     });
-    expect(lot1.count + lot2.count).not.toBe(wholePosition); // rounding error for the chosen lot sizes
+    expect(lot1.quantity + lot2.quantity).not.toBe(wholePosition); // rounding error for the chosen lot quantities
   });
 
   it('drops the fees out of the taxable gain, but not the net value, while the switch is off', (): void => {
     simulationInputs.set({...simulationInputs()!, feesReduceTaxableGain: false});
 
-    const costBasis: number = (lot1.purchaseValueAbsolute + lot1.tax) * (10 / lot1.count); // no buy fee added to the cost basis
+    const costBasis: number = (lot1.purchaseValueAbsolute + lot1.tax) * (10 / lot1.quantity); // no buy fee added to the cost basis
     const grossValue: number = 10 * 15;
     const taxableGain: number = (grossValue - costBasis) * (1 - 0 / 100); // no sell fee deducted from gross value
 
@@ -132,7 +132,7 @@ describe('saleResult', (): void => {
   it('drops the buy taxes out of the taxable gain while the switch is off', (): void => {
     simulationInputs.set({...simulationInputs()!, buyTaxesReduceTaxableGain: false});
 
-    const costBasis: number = (lot1.purchaseValueAbsolute + lot1.fee) * (10 / lot1.count); // no buy tax added to the cost basis
+    const costBasis: number = (lot1.purchaseValueAbsolute + lot1.fee) * (10 / lot1.quantity); // no buy tax added to the cost basis
     const grossValue: number = 10 * 15;
     const taxableGain: number = (grossValue - 2 - costBasis) * (1 - 0 / 100);
 
@@ -147,7 +147,7 @@ describe('saleResult', (): void => {
   it('takes the plain purchase value as the cost basis while both switches are off', (): void => {
     simulationInputs.set({...simulationInputs()!, feesReduceTaxableGain: false, buyTaxesReduceTaxableGain: false});
 
-    const costBasis: number = lot1.purchaseValueAbsolute * (10 / lot1.count); // neither buy tax nor buy fee added to cost basis
+    const costBasis: number = lot1.purchaseValueAbsolute * (10 / lot1.quantity); // neither buy tax nor buy fee added to cost basis
     const grossValue: number = 10 * 15;
     const taxableGain: number = (grossValue - costBasis) * (1 - 0 / 100); // neither tax nor fee deducted from gross value
 
@@ -162,7 +162,7 @@ describe('saleResult', (): void => {
   it('taxes a loss with exactly 0 while the taxable gain stays negative', (): void => {
     simulationInputs.set({...simulationInputs()!, pricePerShare: 1});
 
-    const costBasis: number = (lot1.purchaseValueAbsolute + lot1.fee + lot1.tax) * (10 / lot1.count);
+    const costBasis: number = (lot1.purchaseValueAbsolute + lot1.fee + lot1.tax) * (10 / lot1.quantity);
     const grossValue: number = 10;
     const taxableGain: number = (grossValue - 2 - costBasis) * (1 - 0 / 100);
 
@@ -181,19 +181,19 @@ describe('saleResult', (): void => {
     expect(result()()).toBeNull();
   });
 
-  it('is null while the share count to sell exceeds the loaded lots', (): void => {
-    simulationInputs.set({...simulationInputs()!, sharesToSell: lot1.count + lot2.count + 1});
+  it('is null while the quantity to sell exceeds the loaded lots', (): void => {
+    simulationInputs.set({...simulationInputs()!, sharesToSell: lot1.quantity + lot2.quantity + 1});
 
     expect(result()()).toBeNull();
   });
 
-  it('skips a lot with a share count of 0', (): void => {
+  it('skips a lot with a quantity of 0', (): void => {
     lots.set([
-      lotFactory({date: '2023-05-02', holdingPeriodInDays: 622, count: 0}),
+      lotFactory({date: '2023-05-02', holdingPeriodInDays: 622, quantity: 0}),
       lot1
     ]);
 
-    const costBasis: number = (lot1.purchaseValueAbsolute + lot1.fee + lot1.tax) * (10 / lot1.count);
+    const costBasis: number = (lot1.purchaseValueAbsolute + lot1.fee + lot1.tax) * (10 / lot1.quantity);
     const grossValue: number = 10 * 15;
     const taxableGain: number = (grossValue - 2 - costBasis) * (1 - 0 / 100);
 

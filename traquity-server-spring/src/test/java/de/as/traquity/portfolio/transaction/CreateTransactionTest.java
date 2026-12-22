@@ -61,8 +61,8 @@ class CreateTransactionTest {
     requestBody.setTime("16:10:38");
     requestBody.setSecurityId(AAPL);
     requestBody.setTransactionType(TransactionTypeDto.BUY);
-    requestBody.setSecurityCountOriginal(BigDecimal.valueOf(20.0));
-    requestBody.setSecurityCountSplitAdjusted(null);
+    requestBody.setQuantityOriginal(BigDecimal.valueOf(20.0));
+    requestBody.setQuantitySplitAdjusted(null);
     requestBody.setGrossValue(BigDecimal.valueOf(3351.6));
     requestBody.setTax(null);
     requestBody.setFee(BigDecimal.valueOf(0.99));
@@ -75,7 +75,7 @@ class CreateTransactionTest {
 
   @Test
   void addTransaction_fractionalShares_ok() throws Exception {
-    requestBody.setSecurityCountOriginal(BigDecimal.valueOf(19.908));
+    requestBody.setQuantityOriginal(BigDecimal.valueOf(19.908));
     runPositiveTestCase(1);
   }
 
@@ -85,8 +85,8 @@ class CreateTransactionTest {
     requestBody.setTime(null);
     requestBody.setSecurityId(HAG);
     requestBody.setTransactionType(SELL);
-    requestBody.setSecurityCountOriginal(BigDecimal.valueOf(150.0));
-    requestBody.setSecurityCountSplitAdjusted(null);
+    requestBody.setQuantityOriginal(BigDecimal.valueOf(150.0));
+    requestBody.setQuantitySplitAdjusted(null);
     requestBody.setGrossValue(BigDecimal.valueOf(4264.5));
     requestBody.setTax(BigDecimal.valueOf(584.63));
     requestBody.setFee(BigDecimal.valueOf(0.99));
@@ -99,8 +99,8 @@ class CreateTransactionTest {
     requestBody.setTime(null);
     requestBody.setSecurityId(NVDA);
     requestBody.setTransactionType(DIVIDEND);
-    requestBody.setSecurityCountOriginal(BigDecimal.valueOf(30.0));
-    requestBody.setSecurityCountSplitAdjusted(null);
+    requestBody.setQuantityOriginal(BigDecimal.valueOf(30.0));
+    requestBody.setQuantitySplitAdjusted(null);
     requestBody.setGrossValue(BigDecimal.valueOf(1.2));
     requestBody.setTax(BigDecimal.valueOf(0.32));
     requestBody.setFee(null);
@@ -113,8 +113,8 @@ class CreateTransactionTest {
     requestBody.setTime(null);
     requestBody.setSecurityId(NVDA);
     requestBody.setTransactionType(SPECIAL_DIVIDEND);
-    requestBody.setSecurityCountOriginal(BigDecimal.valueOf(30.0));
-    requestBody.setSecurityCountSplitAdjusted(null);
+    requestBody.setQuantityOriginal(BigDecimal.valueOf(30.0));
+    requestBody.setQuantitySplitAdjusted(null);
     requestBody.setGrossValue(BigDecimal.valueOf(1.2));
     requestBody.setTax(BigDecimal.valueOf(0.32));
     requestBody.setFee(null);
@@ -127,8 +127,8 @@ class CreateTransactionTest {
     requestBody.setTime(null);
     requestBody.setSecurityId(AMZN);
     requestBody.setTransactionType(TAX);
-    requestBody.setSecurityCountOriginal(BigDecimal.valueOf(40.0));
-    requestBody.setSecurityCountSplitAdjusted(null);
+    requestBody.setQuantityOriginal(BigDecimal.valueOf(40.0));
+    requestBody.setQuantitySplitAdjusted(null);
     requestBody.setGrossValue(BigDecimal.valueOf(82.19));
     requestBody.setTax(null);
     requestBody.setFee(null);
@@ -165,8 +165,8 @@ class CreateTransactionTest {
   }
 
   @Test
-  void addTransaction_securityCountOriginalIsNull() throws Exception {
-    requestBody.setSecurityCountOriginal(null);
+  void addTransaction_quantityOriginalIsNull() throws Exception {
+    requestBody.setQuantityOriginal(null);
     runNegativeTestCase(1, BAD_REQUEST);
   }
 
@@ -188,7 +188,7 @@ class CreateTransactionTest {
   void addTransaction_sell_storesPriceFromTrade() throws Exception {
     requestBody.setSecurityId(HAG);
     requestBody.setTransactionType(SELL);
-    requestBody.setSecurityCountOriginal(BigDecimal.valueOf(150.0));
+    requestBody.setQuantityOriginal(BigDecimal.valueOf(150.0));
     requestBody.setGrossValue(BigDecimal.valueOf(4264.5));
     postTransaction(1).andExpect(status().isCreated());
     assertPrice(HAG, "28.43", "EUR");
@@ -203,7 +203,7 @@ class CreateTransactionTest {
   @Test
   @SqlMergeMode(MERGE)
   @Sql(statements = """
-      INSERT INTO TRANSACTION(ID, DATE, TIME, PORTFOLIO_ID, SECURITY_ID, TRANSACTION_TYPE, SECURITY_COUNT_ORIGINAL, GROSS_VALUE,
+      INSERT INTO TRANSACTION(ID, DATE, TIME, PORTFOLIO_ID, SECURITY_ID, TRANSACTION_TYPE, QUANTITY_ORIGINAL, GROSS_VALUE,
                               CREATED_AT, UPDATED_AT, VERSION)
       VALUES (9001, '2024-01-17', '10:00:00', 1, (SELECT ID FROM SECURITY WHERE NAME = 'Hensoldt'), 'BUY', 10, 100,
               CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 0);
@@ -221,7 +221,7 @@ class CreateTransactionTest {
   @Test
   @SqlMergeMode(MERGE)
   @Sql(statements = """
-      INSERT INTO TRANSACTION(ID, DATE, TIME, PORTFOLIO_ID, SECURITY_ID, TRANSACTION_TYPE, SECURITY_COUNT_ORIGINAL, GROSS_VALUE,
+      INSERT INTO TRANSACTION(ID, DATE, TIME, PORTFOLIO_ID, SECURITY_ID, TRANSACTION_TYPE, QUANTITY_ORIGINAL, GROSS_VALUE,
                               CREATED_AT, UPDATED_AT, VERSION)
       VALUES (9001, '2024-01-17', '18:00:00', 1, (SELECT ID FROM SECURITY WHERE NAME = 'Hensoldt'), 'BUY', 10, 100,
               CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 0);
@@ -237,7 +237,7 @@ class CreateTransactionTest {
   @Test
   @SqlMergeMode(MERGE)
   @Sql(statements = """
-      INSERT INTO TRANSACTION(ID, DATE, TIME, PORTFOLIO_ID, SECURITY_ID, TRANSACTION_TYPE, SECURITY_COUNT_ORIGINAL, GROSS_VALUE,
+      INSERT INTO TRANSACTION(ID, DATE, TIME, PORTFOLIO_ID, SECURITY_ID, TRANSACTION_TYPE, QUANTITY_ORIGINAL, GROSS_VALUE,
                               CREATED_AT, UPDATED_AT, VERSION)
       VALUES (0, '2024-01-17', '16:10:38', 1, (SELECT ID FROM SECURITY WHERE NAME = 'Hensoldt'), 'BUY', 10, 100,
               CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 0);
@@ -253,7 +253,7 @@ class CreateTransactionTest {
   @Test
   @SqlMergeMode(MERGE)
   @Sql(statements = """
-      INSERT INTO TRANSACTION(ID, DATE, TIME, PORTFOLIO_ID, SECURITY_ID, TRANSACTION_TYPE, SECURITY_COUNT_ORIGINAL, GROSS_VALUE,
+      INSERT INTO TRANSACTION(ID, DATE, TIME, PORTFOLIO_ID, SECURITY_ID, TRANSACTION_TYPE, QUANTITY_ORIGINAL, GROSS_VALUE,
                               CREATED_AT, UPDATED_AT, VERSION)
       VALUES (9001, '2024-01-17', '10:00:00', 1, (SELECT ID FROM SECURITY WHERE NAME = 'Hensoldt'), 'BUY', 10, 100,
               CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 0);
@@ -270,7 +270,7 @@ class CreateTransactionTest {
   @Test
   @SqlMergeMode(MERGE)
   @Sql(statements = """
-      INSERT INTO TRANSACTION(ID, DATE, TIME, PORTFOLIO_ID, SECURITY_ID, TRANSACTION_TYPE, SECURITY_COUNT_ORIGINAL, GROSS_VALUE,
+      INSERT INTO TRANSACTION(ID, DATE, TIME, PORTFOLIO_ID, SECURITY_ID, TRANSACTION_TYPE, QUANTITY_ORIGINAL, GROSS_VALUE,
                               CREATED_AT, UPDATED_AT, VERSION)
       VALUES (9001, '2024-01-17', NULL, 1, (SELECT ID FROM SECURITY WHERE NAME = 'Hensoldt'), 'BUY', 10, 100,
               CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 0);
@@ -317,27 +317,27 @@ class CreateTransactionTest {
   }
 
   @Test
-  void addTransaction_securityCountOriginalIsZero_badRequest() throws Exception {
-    requestBody.setSecurityCountOriginal(ZERO);
-    runInvalidCountTestCase();
+  void addTransaction_quantityOriginalIsZero_badRequest() throws Exception {
+    requestBody.setQuantityOriginal(ZERO);
+    runInvalidQuantityTestCase();
   }
 
   @Test
-  void addTransaction_securityCountOriginalIsNegative_badRequest() throws Exception {
-    requestBody.setSecurityCountOriginal(BigDecimal.valueOf(-20.0));
-    runInvalidCountTestCase();
+  void addTransaction_quantityOriginalIsNegative_badRequest() throws Exception {
+    requestBody.setQuantityOriginal(BigDecimal.valueOf(-20.0));
+    runInvalidQuantityTestCase();
   }
 
   @Test
-  void addTransaction_securityCountSplitAdjustedIsZero_badRequest() throws Exception {
-    requestBody.setSecurityCountSplitAdjusted(ZERO);
-    runInvalidCountTestCase();
+  void addTransaction_quantitySplitAdjustedIsZero_badRequest() throws Exception {
+    requestBody.setQuantitySplitAdjusted(ZERO);
+    runInvalidQuantityTestCase();
   }
 
   @Test
-  void addTransaction_securityCountSplitAdjustedIsNegative_badRequest() throws Exception {
-    requestBody.setSecurityCountSplitAdjusted(BigDecimal.valueOf(-40.0));
-    runInvalidCountTestCase();
+  void addTransaction_quantitySplitAdjustedIsNegative_badRequest() throws Exception {
+    requestBody.setQuantitySplitAdjusted(BigDecimal.valueOf(-40.0));
+    runInvalidQuantityTestCase();
   }
 
   @Test
@@ -385,7 +385,7 @@ class CreateTransactionTest {
   @Test
   @SqlMergeMode(MERGE)
   @Sql(statements = """
-      INSERT INTO TRANSACTION(ID, DATE, TIME, PORTFOLIO_ID, SECURITY_ID, TRANSACTION_TYPE, SECURITY_COUNT_ORIGINAL, GROSS_VALUE,
+      INSERT INTO TRANSACTION(ID, DATE, TIME, PORTFOLIO_ID, SECURITY_ID, TRANSACTION_TYPE, QUANTITY_ORIGINAL, GROSS_VALUE,
                               CREATED_AT, UPDATED_AT, VERSION)
       VALUES (9001, '2024-01-17', '10:00:00', 1, (SELECT ID FROM SECURITY WHERE NAME = 'Hensoldt'), 'BUY', 10, 0,
               CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 0);
@@ -401,7 +401,7 @@ class CreateTransactionTest {
   @Test
   @SqlMergeMode(MERGE)
   @Sql(statements = """
-      INSERT INTO TRANSACTION(ID, DATE, TIME, PORTFOLIO_ID, SECURITY_ID, TRANSACTION_TYPE, SECURITY_COUNT_ORIGINAL, GROSS_VALUE,
+      INSERT INTO TRANSACTION(ID, DATE, TIME, PORTFOLIO_ID, SECURITY_ID, TRANSACTION_TYPE, QUANTITY_ORIGINAL, GROSS_VALUE,
                               CREATED_AT, UPDATED_AT, VERSION)
       VALUES (9001, '2024-01-17', '10:00:00', 1, (SELECT ID FROM SECURITY WHERE NAME = 'Hensoldt'), 'BUY', 10, 100,
               CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 0);
@@ -420,7 +420,7 @@ class CreateTransactionTest {
   @Test
   @SqlMergeMode(MERGE)
   @Sql(statements = """
-      INSERT INTO TRANSACTION(ID, DATE, TIME, PORTFOLIO_ID, SECURITY_ID, TRANSACTION_TYPE, SECURITY_COUNT_ORIGINAL, GROSS_VALUE,
+      INSERT INTO TRANSACTION(ID, DATE, TIME, PORTFOLIO_ID, SECURITY_ID, TRANSACTION_TYPE, QUANTITY_ORIGINAL, GROSS_VALUE,
                               CREATED_AT, UPDATED_AT, VERSION)
       VALUES (9001, '2024-01-17', '10:00:00', 1, (SELECT ID FROM SECURITY WHERE NAME = 'Hensoldt'), 'BUY', 10, 100,
               CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 0),
@@ -439,7 +439,7 @@ class CreateTransactionTest {
 
   private void useHag() {
     requestBody.setSecurityId(HAG);
-    requestBody.setSecurityCountOriginal(BigDecimal.valueOf(20.0));
+    requestBody.setQuantityOriginal(BigDecimal.valueOf(20.0));
     requestBody.setGrossValue(BigDecimal.valueOf(450.0));
   }
 
@@ -479,7 +479,7 @@ class CreateTransactionTest {
     assertThat(TestDataQuery.getPortfolioCount()).isEqualTo(numberOfPortfolios);
   }
 
-  private void runInvalidCountTestCase() throws Exception {
+  private void runInvalidQuantityTestCase() throws Exception {
     long priceCount = TestDataQuery.getHistoricalSecurityPriceCount();
     long transactionCountOfPortfolio = TestDataQuery.getTransactionCountByPortfolioId(1);
     runNegativeTestCase(1, BAD_REQUEST);
@@ -508,8 +508,8 @@ class CreateTransactionTest {
     assertThat(entity.getPortfolioId()).isEqualTo(portfolioId);
     assertThat(entity.getSecurityId()).isEqualTo(requestBody.getSecurityId());
     assertThat(entity.getTransactionType()).isEqualTo(requestBody.getTransactionType());
-    verifyBigDecimal(entity.getSecurityCountOriginal(), requestBody.getSecurityCountOriginal());
-    verifyBigDecimal(entity.getSecurityCountSplitAdjusted(), requestBody.getSecurityCountSplitAdjusted());
+    verifyBigDecimal(entity.getQuantityOriginal(), requestBody.getQuantityOriginal());
+    verifyBigDecimal(entity.getQuantitySplitAdjusted(), requestBody.getQuantitySplitAdjusted());
     verifyBigDecimal(entity.getGrossValue(), requestBody.getGrossValue());
     verifyBigDecimal(entity.getTax(), requestBody.getTax());
     verifyBigDecimal(entity.getFee(), requestBody.getFee());
@@ -522,8 +522,8 @@ class CreateTransactionTest {
     assertThat(responseBody.getTime()).isEqualTo(requestBody.getTime());
     assertThat(responseBody.getSecurityId()).isEqualTo(requestBody.getSecurityId());
     assertThat(responseBody.getTransactionType()).isEqualTo(requestBody.getTransactionType());
-    assertThat(responseBody.getSecurityCountOriginal()).isEqualTo(requestBody.getSecurityCountOriginal());
-    assertThat(responseBody.getSecurityCountSplitAdjusted()).isEqualTo(requestBody.getSecurityCountSplitAdjusted());
+    assertThat(responseBody.getQuantityOriginal()).isEqualTo(requestBody.getQuantityOriginal());
+    assertThat(responseBody.getQuantitySplitAdjusted()).isEqualTo(requestBody.getQuantitySplitAdjusted());
     assertThat(responseBody.getGrossValue()).isEqualTo(requestBody.getGrossValue());
     assertThat(responseBody.getTax()).isEqualTo(requestBody.getTax());
     assertThat(responseBody.getFee()).isEqualTo(requestBody.getFee());

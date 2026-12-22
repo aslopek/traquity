@@ -22,14 +22,14 @@ public class Transaction {
   private Long portfolioId;
   private Long securityId;
   private TransactionTypeDto transactionType;
-  private BigDecimal securityCountOriginal;
-  private BigDecimal securityCountSplitAdjusted;
+  private BigDecimal quantityOriginal;
+  private BigDecimal quantitySplitAdjusted;
   private BigDecimal grossValue;
   private BigDecimal tax;
   private BigDecimal fee;
 
-  public BigDecimal getCountForArithmeticOperations() {
-    return securityCountSplitAdjusted != null ? securityCountSplitAdjusted : securityCountOriginal;
+  public BigDecimal getQuantityForArithmeticOperations() {
+    return quantitySplitAdjusted != null ? quantitySplitAdjusted : quantityOriginal;
   }
 
   public BigDecimal getNetValue(MathContext mathContext) {

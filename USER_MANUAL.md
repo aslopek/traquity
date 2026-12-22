@@ -859,8 +859,8 @@ TraQuity picks among them by how much history it is missing for that security:
   the newest price stored from this data source, then it stops. A daily start therefore only ever calls the smallest URL — which is what
   keeps a free plan's request budget intact.
 
-A `BUY` or `SELL` prices its security on its date (gross value / split-adjusted share count, in the portfolio's currency). A buy with a
-gross value of zero does not count, a sell at zero does. The last trade of the day decides. Changing or deleting trades updates the price;
+A `BUY` or `SELL` prices its security on its date (gross value / split-adjusted quantity, in the portfolio's currency). A buy with a gross
+value of zero does not count, a sell at zero does. The last trade of the day decides. Changing or deleting trades updates the price;
 deleting a portfolio leaves it. A data source overwrites such prices, and a trade never changes a price from a data source. On every start,
 after fetching from the data sources, each day with a trade but without a price is priced by its trades.
 
@@ -1290,8 +1290,8 @@ against: **Fees Reduce the Taxable Gain** subtracts the buy fees of the lots bei
 Gain** subtracts the taxes paid on those purchases. Switched off, a fee or tax still lowers the net value, just not the taxable gain.
 
 Lots are consumed oldest first (FIFO). The lots on the left shade over to show how far the sale eats into each one, so you can see which
-purchases a given share count would sell. The four figures update while you type: **Gross Value** (shares × price), **Taxable Gain**,
-**Taxes** and **Net Value**, which is the gross value minus the full fee and the taxes.
+purchases a given quantity would sell. The four figures update while you type: **Gross Value** (shares × price), **Taxable Gain**, **Taxes**
+and **Net Value**, which is the gross value minus the full fee and the taxes.
 
 The simulation needs a position of a single security, and it needs absolute values to be visible — with **Hide Absolute Values** on, or
 for a position that merges several securities, it shows a notice instead of the form.

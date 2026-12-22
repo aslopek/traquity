@@ -4,7 +4,7 @@ import {ReadableSignalStore} from '../../../../../common/types/signal-store.type
 import {TransactionImportState} from '../transaction-import.store';
 import {MappableField} from '../csv/csv.type';
 
-const requiredFields: readonly MappableField[] = ['date', 'transactionType', 'securityCountOriginal', 'grossValue'] as const;
+const requiredFields: readonly MappableField[] = ['date', 'transactionType', 'quantityOriginal', 'grossValue'] as const;
 
 export function mappingOk(signalStore: ReadableSignalStore<TransactionImportState>,
                           distinctTypeValuesSignal: Signal<string[]>): Signal<boolean> {

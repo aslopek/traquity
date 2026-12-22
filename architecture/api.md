@@ -83,7 +83,7 @@ The split has to be looked up rather than derived, which is why it is written do
 writing a generic "delete any resource" helper has to treat `404` as success for entities if it wants uniform behavior, and the API
 does not do that for it.
 
-## ADR-005: Naming conventions for paths, parameters and quantity properties
+## ADR-005: Naming conventions for paths, parameters and figure properties
 
 **Status:** ACCEPTED
 
@@ -93,7 +93,7 @@ does not do that for it.
 - **Portfolio-scoped aggregate collections** are prefixed with the resource they aggregate over: `/portfolio-positions`,
   `/portfolio-returns`, `/portfolio-dividends`.
 - **Query parameters holding identifiers** are named `<resource>Ids`: `portfolioIds`, `securityIds` — never the bare plural resource name.
-- **A quantity qualified as absolute or relative** puts the quantity first and the qualifier last: `purchaseValueAbsolute`,
+- **A figure qualified as absolute or relative** puts the figure first and the qualifier last: `purchaseValueAbsolute`,
   `marketValueRelative`, `returnAbsolute`, `returnRelative`.
 - **Operation IDs** are `get*` / `create*` / `update*` / `delete*`, with `set*` reserved for `PUT` on a value resource that carries
   no version (a logo, a config scalar). A `GET` is never named `is*`.

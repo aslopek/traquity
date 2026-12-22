@@ -81,7 +81,7 @@ describe('createTransactionExtractor', () => {
     transaction = {
       transactionType: 'SELL',
       date: '2024-02-02',
-      securityCountOriginal: 10,
+      quantityOriginal: 10,
       grossValue: 1700,
       tax: 25.32
     };
@@ -234,7 +234,7 @@ describe('createTransactionExtractor', () => {
         .resolves.toEqual({status: 'failed', message: 'The model did not answer with a transaction.'});
     });
 
-    it('refuses an answer the sorting leaves without a date, a count or a gross', async () => {
+    it('refuses an answer the sorting leaves without a date, a quantity or a gross', async () => {
       transactionOfAnswerMock.mockReturnValue(null);
 
       await expect(subjectUnderTest.extract(MODEL_KEY, DOCUMENT, tokens, CURRENCY))

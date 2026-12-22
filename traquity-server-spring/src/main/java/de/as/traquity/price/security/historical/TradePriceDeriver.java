@@ -91,13 +91,13 @@ class TradePriceDeriver {
 
   private void storePriceOf(Trade trade) {
     BigDecimal multiplier = stockSplitService.getSplitMultiplierAfter(trade.securityId(), trade.date());
-    // split-adjusted from the original count, which works for trades entered after the stock split, too
-    BigDecimal shareCount = trade.securityCountOriginal().multiply(multiplier, mathContext);
+    // split-adjusted from the original quantity, which works for trades entered after the stock split, too
+    BigDecimal splitAdjustedQuantity = trade.quantityOriginal().multiply(multiplier, mathContext);
 
     HistoricalSecurityPrice price = new HistoricalSecurityPrice();
     price.setSecurityId(trade.securityId());
     price.setDate(trade.date());
-    price.setPrice(trade.grossValue().divide(shareCount, mathContext));
+    price.setPrice(trade.grossValue().divide(splitAdjustedQuantity, mathContext));
     price.setCurrency(portfolioService.getPortfolio(trade.portfolioId()).getCurrency());
     priceService.storeTradePrice(price);
   }

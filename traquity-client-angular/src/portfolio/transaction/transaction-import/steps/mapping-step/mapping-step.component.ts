@@ -38,7 +38,7 @@ const fieldConfigs: readonly MappingFieldConfig[] = [
   {field: 'name', label: 'Name', required: false},
   {field: 'symbol', label: 'Symbol', required: false},
   {field: 'wkn', label: 'WKN', required: false},
-  {field: 'securityCountOriginal', label: 'Quantity', required: true},
+  {field: 'quantityOriginal', label: 'Quantity', required: true},
   {field: 'grossValue', label: 'Gross Value', required: true},
   {field: 'tax', label: 'Tax', required: false},
   {field: 'fee', label: 'Fee', required: false}

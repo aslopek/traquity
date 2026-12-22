@@ -27,7 +27,7 @@ export function lotsWithSoldFraction(
     }
 
     return lots.map((lot: Lot, index: number): LotWithSoldFraction =>
-      lot.count === 0 ? unsold(lot) : {lot, soldFraction: takenPerLot[index] / lot.count});
+      lot.quantity === 0 ? unsold(lot) : {lot, soldFraction: takenPerLot[index] / lot.quantity});
   });
 }
 

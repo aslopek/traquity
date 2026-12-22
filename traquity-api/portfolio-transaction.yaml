@@ -277,7 +277,7 @@ components:
         - date
         - securityId
         - transactionType
-        - securityCountOriginal
+        - quantityOriginal
         - grossValue
       properties:
         date:
@@ -291,13 +291,13 @@ components:
           $ref: '#/components/schemas/Id'
         transactionType:
           $ref: '#/components/schemas/TransactionType'
-        securityCountOriginal:
+        quantityOriginal:
           description: The number of shares as recorded on the statement, before any stock split was applied
           type: number
           nullable: false
           minimum: 0
           exclusiveMinimum: true
-        securityCountSplitAdjusted:
+        quantitySplitAdjusted:
           description: The number of shares after applying every stock split that took effect since the transaction date
           type: number
           nullable: false

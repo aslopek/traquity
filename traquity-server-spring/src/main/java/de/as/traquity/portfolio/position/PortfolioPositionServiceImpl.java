@@ -71,7 +71,7 @@ class PortfolioPositionServiceImpl implements PortfolioPositionService {
       for (PortfolioPosition position : portfolioPositions) {
         if (positionsById.containsKey(position.getPositionKey())) {
           existing = positionsById.get(position.getPositionKey());
-          existing.setCount(existing.getCount().add(position.getCount(), mathContext));
+          existing.setQuantity(existing.getQuantity().add(position.getQuantity(), mathContext));
           existing.setPurchaseValueAbsolute(existing.getPurchaseValueAbsolute().add(position.getPurchaseValueAbsolute(), mathContext));
           existing.setMarketValueAbsolute(existing.getMarketValueAbsolute().add(position.getMarketValueAbsolute(),
               mathContext));
@@ -138,7 +138,7 @@ class PortfolioPositionServiceImpl implements PortfolioPositionService {
       }
 
       shareBatches = fractionalSharesBySecurityId.get(transaction.getSecurityId());
-      shares = transaction.getCountForArithmeticOperations();
+      shares = transaction.getQuantityForArithmeticOperations();
       pricePerShare = transaction.getGrossValue().divide(shares, mathContext);
 
       if (transaction.getTransactionType() == BUY) {
@@ -235,7 +235,7 @@ class PortfolioPositionServiceImpl implements PortfolioPositionService {
 
   private PortfolioPosition getPosition(Deque<ShareBatch> fractionalShares, long portfolioId, long securityId,
                                     BigDecimal currentPrice) {
-    BigDecimal count = ZERO;
+    BigDecimal quantity = ZERO;
     BigDecimal purchaseValue = ZERO;
     ShareBatch shareBatch;
     BigDecimal partialSum;
@@ -245,13 +245,13 @@ class PortfolioPositionServiceImpl implements PortfolioPositionService {
 
       partialSum = shareBatch.remainingShares.multiply(shareBatch.pricePerShare, mathContext);
       purchaseValue = purchaseValue.add(partialSum, mathContext);
-      count = count.add(shareBatch.remainingShares, mathContext);
+      quantity = quantity.add(shareBatch.remainingShares, mathContext);
     }
 
     BigDecimal marketValue;
 
     if (currentPrice != null) {
-      marketValue = count.multiply(currentPrice, mathContext);
+      marketValue = quantity.multiply(currentPrice, mathContext);
     } else {
       marketValue = purchaseValue;
     }
@@ -259,7 +259,7 @@ class PortfolioPositionServiceImpl implements PortfolioPositionService {
     BigDecimal returnAbsolute = marketValue.subtract(purchaseValue, mathContext);
     PortfolioPosition portfolioPosition = new PortfolioPosition();
     portfolioPosition.setSecurityIds(List.of(securityId));
-    portfolioPosition.setCount(count);
+    portfolioPosition.setQuantity(quantity);
     portfolioPosition.setPurchaseValueAbsolute(purchaseValue);
     portfolioPosition.setMarketValueAbsolute(marketValue);
     portfolioPosition.setReturnAbsolute(returnAbsolute);
@@ -338,7 +338,7 @@ class PortfolioPositionServiceImpl implements PortfolioPositionService {
       return targetNotNull.add(sourceNotNull, mathContext);
     };
 
-    target.setCount(add.apply(target.getCount(), source.getCount()));
+    target.setQuantity(add.apply(target.getQuantity(), source.getQuantity()));
     target.setPurchaseValueAbsolute(add.apply(target.getPurchaseValueAbsolute(), source.getPurchaseValueAbsolute()));
     target.setPurchaseValueRelative(add.apply(target.getPurchaseValueRelative(), source.getPurchaseValueRelative()));
     target.setMarketValueAbsolute(add.apply(target.getMarketValueAbsolute(), source.getMarketValueAbsolute()));

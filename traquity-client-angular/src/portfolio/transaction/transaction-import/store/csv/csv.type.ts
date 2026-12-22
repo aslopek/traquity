@@ -12,7 +12,7 @@ export type MappableField =
   | 'symbol'
   | 'wkn'
   | 'transactionType'
-  | 'securityCountOriginal'
+  | 'quantityOriginal'
   | 'grossValue'
   | 'tax'
   | 'fee';

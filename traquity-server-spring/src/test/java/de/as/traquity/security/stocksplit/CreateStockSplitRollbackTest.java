@@ -44,9 +44,9 @@ class CreateStockSplitRollbackTest {
   /**
    * GIVEN: A security {@code S}<br>
    * AND: A transaction {@code T1} of {@code S} dated before a day {@code d}<br>
-   * AND: {@code T1} has a split-adjusted count<br>
+   * AND: {@code T1} has a split-adjusted quantity<br>
    * AND: A transaction {@code T2} of {@code S} dated before {@code d}<br>
-   * AND: {@code T2} has no split-adjusted count<br>
+   * AND: {@code T2} has no split-adjusted quantity<br>
    * AND: Adjusting the historical prices of {@code S} fails<br>
    * WHEN: Creating a stock split for {@code S} with ex-date {@code d}, updating transactions and historical prices<br>
    * THEN: The response is {@code 500 Internal Server Error}<br>
@@ -64,12 +64,12 @@ class CreateStockSplitRollbackTest {
     // preconditions: both transactions belong to the security and lie before the ex-date, so the split would adjust them
     assertThat(firstTransaction.getSecurityId()).isEqualTo(NVDA);
     assertThat(firstTransaction.getDate()).isBefore(exDate);
-    assertThat(firstTransaction.getSecurityCountOriginal()).isEqualByComparingTo("2.16");
-    assertThat(firstTransaction.getSecurityCountSplitAdjusted()).isEqualByComparingTo("8.64");
+    assertThat(firstTransaction.getQuantityOriginal()).isEqualByComparingTo("2.16");
+    assertThat(firstTransaction.getQuantitySplitAdjusted()).isEqualByComparingTo("8.64");
     assertThat(secondTransaction.getSecurityId()).isEqualTo(NVDA);
     assertThat(secondTransaction.getDate()).isBefore(exDate);
-    assertThat(secondTransaction.getSecurityCountOriginal()).isEqualByComparingTo("12.96");
-    assertThat(secondTransaction.getSecurityCountSplitAdjusted()).isNull();
+    assertThat(secondTransaction.getQuantityOriginal()).isEqualByComparingTo("12.96");
+    assertThat(secondTransaction.getQuantitySplitAdjusted()).isNull();
 
     StockSplitDto requestBody = new StockSplitDto();
     requestBody.setExDate(exDate);
