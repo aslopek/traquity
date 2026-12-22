@@ -75,7 +75,7 @@ describe('createTransactionExtractor', () => {
       gross: [1],
       tax: [],
       fee: [],
-      netProceedings: [],
+      settlementAmount: [],
       taxBase: []
     };
     transaction = {

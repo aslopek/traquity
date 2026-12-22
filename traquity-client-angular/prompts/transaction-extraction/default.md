@@ -94,9 +94,9 @@ Given `EUR`, `gross` is `[19]`. The row prints its label first and its `USD` col
 the word in front of it looks.
 
 So go through the list once before you name anything monetary and read what stands after each value. **Every id you name for `gross`, `tax`,
-`fee`, `netProceedings` or `taxBase` has to carry the requested code** — and an id carrying none is another currency's figure as readily as
-it is a rate, a quantity or a reference number, however well it is labelled. Where a page carries no amount with the requested code at all,
-it states its currency somewhere else entirely; then the code decides nothing and the labels decide alone.
+`fee`, `settlementAmount` or `taxBase` has to carry the requested code** — and an id carrying none is another currency's figure as readily
+as it is a rate, a quantity or a reference number, however well it is labelled. Where a page carries no amount with the requested code at
+all, it states its currency somewhere else entirely; then the code decides nothing and the labels decide alone.
 
 **A code makes nothing an amount, though.** A price per share, a limit and a per-share distribution are quoted in a currency and carry its
 code exactly as a settlement line does, so a value reading `number 4.15 EUR — Dividende pro Stück` is a price and no money that moved. The
@@ -108,14 +108,14 @@ You name **the numbers in front of the values**, never the values themselves.
 
 ```json
 {"transactionType": "BUY", "date": 1, "time": 4, "quantity": 5,
- "gross": [7], "tax": [9, 10], "fee": [8], "netProceedings": [11], "taxBase": []}
+ "gross": [7], "tax": [9, 10], "fee": [8], "settlementAmount": [11], "taxBase": []}
 ```
 
 `date`, `time` and `quantity` each take **one** id. `gross`, `tax` and `fee` take **a list**, because a page states as many lines for
-them as it likes. `netProceedings` and `taxBase` name **one amount each**, in a list of one. A field the page states nothing for takes
+them as it likes. `settlementAmount` and `taxBase` name **one amount each**, in a list of one. A field the page states nothing for takes
 the empty list.
 
-**One check before you write any of the five monetary fields: every id you put in `gross`, `tax`, `fee`, `netProceedings` or `taxBase` has
+**One check before you write any of the five monetary fields: every id you put in `gross`, `tax`, `fee`, `settlementAmount` or `taxBase` has
 to be one whose value is followed by the requested currency code in the list.** An id carrying none is another currency's figure, a rate, a
 quantity or a reference number, and a good label on it changes nothing.
 
@@ -146,7 +146,7 @@ available here, and a page invites it three ways:
   the other printed twice.** Keep the first and drop the second.
 
 Then add up what you named, **every time, before you answer**: take the `gross`, subtract every `tax` and `fee` for money received, add them
-for money paid, and compare the result with the `netProceedings` you named. The two must come out equal. Where your deductions overshoot,
+for money paid, and compare the result with the `settlementAmount` you named. The two must come out equal. Where your deductions overshoot,
 one of them is the total of the others, a tax credited back, or a base — drop it and check again.
 
 # transactionType
@@ -156,18 +156,18 @@ Ask three questions of the page, in this order, and stop at the first one that a
 1. **Did shares change hands?** A quantity, a price per share and an execution venue or a trade time say they did, and the heading says
    which way: `Kauf` / `Wertpapierkauf` / `Buy` / `Purchase` → `BUY`; `Verkauf` / `Sell` / `Sale` → `SELL`. A trade stays a trade however
    much tax it deducts.
-2. **Did the holder receive money?** A payment on a holding, with the settlement total **credited** to the account: `Dividende`,
+2. **Did the holder receive money?** A payment on a holding, with the settlement amount **credited** to the account: `Dividende`,
    `Dividendengutschrift`, `Dividend`, `Ausschüttung`, `Fondsausschüttung`, `Erträgnisgutschrift` → `DIVIDEND`, a payment called special or
    extraordinary included.
 3. **Otherwise the page only takes tax, and the answer is `TAX`.** A `Vorabpauschale`, a `Steuermitteilung`, a `Steuerliche Meldung`, a
-   `Kapitalertragsteuerabzug`, an advance lump-sum taxation: a taxable amount, the tax computed on it, and a settlement total **taken from**
-   the account, with nothing bought, nothing sold and nothing paid out. The printed sign settles it — an `Ausmachender Betrag` of `10,27-`
-   is money leaving — and so does the sentence booking it (`zu Lasten des Kontos`). A `Vorabpauschale` is no distribution: it is a tax on a
-   holding that distributed too little, which is why `Ausschüttung` or `Ertrag` can run all through its arithmetic while nothing was ever
-   paid out.
+   `Kapitalertragsteuerabzug`, an advance lump-sum taxation: a taxable amount, the tax computed on it, and a settlement amount **taken
+   from** the account, with nothing bought, nothing sold and nothing paid out. The printed sign settles it — an `Ausmachender Betrag` of
+   `10,27-` is money leaving — and so does the sentence booking it (`zu Lasten des Kontos`). A `Vorabpauschale` is no distribution: it is a
+   tax on a holding that distributed too little, which is why `Ausschüttung` or `Ertrag` can run all through its arithmetic while nothing
+   was ever paid out.
 
-   **On a `TAX` page the charge is the transaction.** Find the settlement total — the one line the page books, `Ausmachender Betrag`,
-   `Abzubuchender Steuerbetrag`, `Zu Ihren Lasten` — and name **that one id twice**: `"gross": [n], "netProceedings": [n]`, with `tax` and
+   **On a `TAX` page the charge is the transaction.** Find the settlement amount — the one line the page books, `Ausmachender Betrag`,
+   `Abzubuchender Steuerbetrag`, `Zu Ihren Lasten` — and name **that one id twice**: `"gross": [n], "settlementAmount": [n]`, with `tax` and
    `fee` empty. The taxable amount the charge was computed from is much larger and is not the gross; it goes in `taxBase`, where it belongs.
    No other type does this: every one of the others deducts its tax from something.
 
@@ -226,18 +226,18 @@ A number inside the security's name is part of that name and never the quantity:
 **`gross`** — the amount before tax and fee: `Kurswert`, `Kurswert Verkauf`, `Ausführungswert`, `Dividendengutschrift`, `Bruttobetrag`,
 `Ausschüttung`, `Gross dividend`, `Gross amount`.
 
-It is **never the settlement total**, which already has tax and fee applied — that is `netProceedings`. Telling the two apart is what this
-answer most often gets wrong, so use the arithmetic above. It is never a price per share either: a page states a quantity, the price one
-share cost and the amount all of them came to, and only the last of the three is the gross. Where the page states no gross line at all,
-leave `gross` empty — a `netProceedings` and the deductions are enough to recover it.
+It is **never the `settlementAmount`**, which already has tax and fee applied. Telling the two apart is what this answer most often gets
+wrong, so use the arithmetic above. It is never a price per share either: a page states a quantity, the price one share cost and the amount
+all of them came to, and only the last of the three is the gross. Where the page states no gross line at all, leave `gross` empty — a
+`settlementAmount` and the deductions are enough to recover it.
 
 **A payment converted for you stands twice on one row**, and the gross is the half carrying your code. Given `EUR`, the row
 `Ausschüttung | 17,40 | USD | 15,05+ EUR` reads as `17.40` with no code and `15.05 EUR` in the list, so the gross is `15,05` and never
 `17,40`, however plainly the word `Ausschüttung` stands in front of the latter.
 
-**`netProceedings`** — the settlement total, what actually reached or left the account, once: `Ausmachender Betrag`, `Endbetrag`,
-`Nettobetrag`, `Zu Ihren Lasten`, `Zu Ihren Gunsten`, `Zu Lasten Konto`, `Zu Gunsten Konto`, `Net amount`. Where a page states a total
-before tax and another after it, the one **after** every deduction is this field, and the one before it is a gross.
+**`settlementAmount`** — what actually reached or left the account, once: `Ausmachender Betrag`, `Endbetrag`, `Nettobetrag`,
+`Zu Ihren Lasten`, `Zu Ihren Gunsten`, `Zu Lasten Konto`, `Zu Gunsten Konto`, `Net amount`. Where a page states a total before tax and
+another after it, the one **after** every deduction is this field, and the one before it is a gross.
 
 **`tax`** — what an authority takes out of this transaction: an amount withheld or levied, owed to a state and not to the broker, and
 deducted from what was settled. The names below are examples and never the whole of it. **Anything whose label says tax, Steuer,
@@ -275,8 +275,8 @@ nothing else.
 # The tax notice is the one document whose tax is its gross
 
 A `Vorabpauschale` or a `Steuermitteilung` settles no trade and pays out nothing: the tax it raises *is* the transaction. So its `gross` is
-the amount charged — the settlement total, or the withholding lines that add up to it — and `tax` and `fee` stay empty. Every other document
-type deducts its tax from something, and there `tax` is where those lines go.
+the amount charged — the settlement amount, or the withholding lines that add up to it — and `tax` and `fee` stay empty. Every other
+document type deducts its tax from something, and there `tax` is where those lines go.
 
 # What belongs to no field
 
@@ -321,11 +321,11 @@ the answer is
 
 ```json
 {"transactionType": "BUY", "date": 3, "time": 4, "quantity": 5,
- "gross": [7], "tax": [], "fee": [8], "netProceedings": [9], "taxBase": []}
+ "gross": [7], "tax": [], "fee": [8], "settlementAmount": [9], "taxBase": []}
 ```
 
 Id 1 is the letter's own date and 3 is the trade's. Id 6 is the price one share cost and 7 the amount 24 of them came to. Id 9 is what was
-charged once the fee was added: `1134.00 + 8.75`, so it is the settlement total and never the gross.
+charged once the fee was added: `1134.00 + 8.75`, so it is the settlement amount and never the gross.
 
 ## A payment converted out of another currency
 
@@ -375,7 +375,7 @@ so the answer is
     8
   ],
   "fee": [],
-  "netProceedings": [
+  "settlementAmount": [
     13
   ],
   "taxBase": [
@@ -408,7 +408,7 @@ Kirchensteuer 9 % auf 8,97 EUR  |  0,81- EUR
 Ausmachender Betrag  |  10,27- EUR
 ```
 
-Nothing was bought, nothing sold and nothing paid out, and the one total is money leaving the account, so this is a `TAX`. With
+Nothing was bought, nothing sold and nothing paid out, and the settlement amount is money leaving the account, so this is a `TAX`. With
 `1` the `Zahlbarkeitstag`, `2` the `Stück 120`, `3` the `52,40`, `4`/`6`/`8` the three withholdings and `9` the `10,27`:
 
 ```json
@@ -421,7 +421,7 @@ Nothing was bought, nothing sold and nothing paid out, and the one total is mone
   ],
   "tax": [],
   "fee": [],
-  "netProceedings": [
+  "settlementAmount": [
     9
   ],
   "taxBase": [
@@ -430,6 +430,6 @@ Nothing was bought, nothing sold and nothing paid out, and the one total is mone
 }
 ```
 
-The charge **is** the transaction, so the `10,27` is the gross and the same id is the settlement total. The `52,40` is what the tax was
+The charge **is** the transaction, so the `10,27` is the gross and the same id is the settlement amount. The `52,40` is what the tax was
 computed from and belongs in `taxBase`. The three withholdings add up to the `10,27` already named, so naming them as well would charge it
 twice: `tax` stays empty.

@@ -10,7 +10,7 @@ const {z} = require('zod');
  */
 
 /** The fields a page states as many lines of as it likes. */
-const MONETARY = ['gross', 'tax', 'fee', 'netProceedings', 'taxBase'];
+const MONETARY = ['gross', 'tax', 'fee', 'settlementAmount', 'taxBase'];
 
 /** The token ids a field takes, each id an amount the page states. */
 const amountIds = z.array(z.int().positive());
@@ -29,7 +29,7 @@ const extractedAnswerSchema = z.strictObject({
   gross: amountIds,
   tax: amountIds,
   fee: amountIds,
-  netProceedings: amountIds,
+  settlementAmount: amountIds,
   taxBase: amountIds
 });
 
@@ -73,7 +73,7 @@ function sumOf(values) {
 }
 
 /**
- * Whether the transaction's total is what was paid instead of what was received. A purchase settles at the gross
+ * Whether the settlement amount is what was paid instead of what was received. A purchase settles at the gross
  * plus everything taken on top of it; a sale and a payment on a holding settle at the gross less the same.
  *
  * @param {ExtractedAnswer['transactionType']} transactionType
@@ -84,18 +84,18 @@ function isCharge(transactionType) {
 }
 
 /**
- * What the page's own settlement total says is missing from the lines the answer carries — a foreign withholding
+ * What the page's own settlement amount says is missing from the lines the answer carries — a foreign withholding
  * the page deducts without printing it, say.
  *
  * @param {ExtractedAnswer['transactionType']} transactionType
  * @param {number} grossValue
  * @param {number} deductions `tax` and `fee` together
- * @param {number | undefined} settled the total the page states, absent where it states none
+ * @param {number | undefined} settlementAmount as the page states it, absent where it states none
  * @returns {number} the unaccounted deduction, `0` where there is none to find
  */
-function unstatedDeduction(transactionType, grossValue, deductions, settled) {
+function unstatedDeduction(transactionType, grossValue, deductions, settlementAmount) {
   // A tax notice states one charge and settles at it; there is no gross and deduction to reconcile
-  if (settled == null || transactionType === 'TAX') {
+  if (settlementAmount == null || transactionType === 'TAX') {
     return 0;
   }
   // in whole hundredths of the currency unit throughout, since a gap is a difference of differences
@@ -106,32 +106,32 @@ function unstatedDeduction(transactionType, grossValue, deductions, settled) {
     ? gross + Math.round(deductions * 100)
     : gross - Math.round(deductions * 100);
   /** @type {number} */
-  const gap = isCharge(transactionType) ? Math.round(settled * 100) - accounted : accounted - Math.round(settled * 100);
+  const gap = isCharge(transactionType) ? Math.round(settlementAmount * 100) - accounted : accounted - Math.round(settlementAmount * 100);
   // A gap wider than the gross is a misread of one of the two figures and not a deduction anyone withheld
   return gap > 0 && gap <= gross ? gap / 100 : 0;
 }
 
 /**
- * The one line the answer counted that the page's own total says it should not have.
+ * The one line the answer counted that the page's own settlement amount says it should not have.
  *
  * A settlement prints entries that look like a deduction and move no money — a credit for tax paid abroad, an
- * offset against a loss pot — so a list that swept one in overshoots the total the document settles at.
+ * offset against a loss pot — so a list that swept one in overshoots the settlement amount.
  *
  * @param {ExtractedAnswer['transactionType']} transactionType
  * @param {number} grossValue
  * @param {number[]} deductions every `tax` and `fee` line together
- * @param {number | undefined} settled the total the page states, absent where it states none
+ * @param {number | undefined} settlementAmount as the page states it, absent where it states none
  * @returns {number | null} the line to drop, or `null` where no line equals the overshoot. Several that do carry
  *   the same value by construction, so which one is dropped cannot change the sum.
  */
-function overstatedLine(transactionType, grossValue, deductions, settled) {
-  if (settled == null || transactionType === 'TAX') {
+function overstatedLine(transactionType, grossValue, deductions, settlementAmount) {
+  if (settlementAmount == null || transactionType === 'TAX') {
     return null;
   }
-  /** @type {number} what the deductions have to come to for the page's own total to hold, in whole hundredths */
+  /** @type {number} what the deductions have to come to for the page's own settlement amount to hold, in whole hundredths */
   const target = isCharge(transactionType)
-    ? Math.round(settled * 100) - Math.round(grossValue * 100)
-    : Math.round(grossValue * 100) - Math.round(settled * 100);
+    ? Math.round(settlementAmount * 100) - Math.round(grossValue * 100)
+    : Math.round(grossValue * 100) - Math.round(settlementAmount * 100);
   /** @type {number} */
   const excess = deductions.reduce((total, line) => total + Math.round(line * 100), 0) - target;
   if (excess <= 0) {
@@ -215,7 +215,7 @@ function grossOfTaxableBase(sorted, gross) {
  * @property {number[]} gross
  * @property {number[]} tax
  * @property {number[]} fee
- * @property {number[]} netProceedings
+ * @property {number[]} settlementAmount
  * @property {number[]} taxBase
  */
 
@@ -247,7 +247,7 @@ function sortedTokensOf(answer, tokens) {
     gross: amountsOf(answer.gross),
     tax: amountsOf(answer.tax),
     fee: amountsOf(answer.fee),
-    netProceedings: amountsOf(answer.netProceedings),
+    settlementAmount: amountsOf(answer.settlementAmount),
     taxBase: amountsOf(answer.taxBase)
   };
 }
@@ -257,35 +257,35 @@ function sortedTokensOf(answer, tokens) {
  * with the deductions put back. Uses only figures the model itself pointed at.
  *
  * @param {ExtractedAnswer['transactionType']} transactionType
- * @param {number | undefined} settled
+ * @param {number | undefined} settlementAmount
  * @param {number} deductions
  * @returns {number | undefined}
  */
-function grossOfSettlement(transactionType, settled, deductions) {
-  if (settled == null) {
+function grossOfSettlement(transactionType, settlementAmount, deductions) {
+  if (settlementAmount == null) {
     return undefined;
   }
 
   /** @type {number} */
   const grossHundredths = isCharge(transactionType)
-    ? Math.round(settled * 100) - Math.round(deductions * 100)
-    : Math.round(settled * 100) + Math.round(deductions * 100);
+    ? Math.round(settlementAmount * 100) - Math.round(deductions * 100)
+    : Math.round(settlementAmount * 100) + Math.round(deductions * 100);
   return grossHundredths > 0 ? grossHundredths / 100 : undefined;
 }
 
 /**
  * The gross of a page stating no gross line of its own: the base a payment was taxed on where the page states one,
- * since a payment is taxed on its gross, and otherwise the settlement total with the deductions put back.
+ * since a payment is taxed on its gross, and otherwise the settlement amount with the deductions put back.
  *
  * @param {SortedTokens} sortedTokens
- * @param {number | undefined} settled
+ * @param {number | undefined} settlementAmount
  * @returns {number | undefined}
  */
-function grossWithNoLineOfItsOwn(sortedTokens, settled) {
+function grossWithNoLineOfItsOwn(sortedTokens, settlementAmount) {
   if (sortedTokens.transactionType === 'DIVIDEND' && sortedTokens.taxBase.length === 1) {
     return sumOf(sortedTokens.taxBase);
   }
-  return grossOfSettlement(sortedTokens.transactionType, settled, sumOf([...sortedTokens.tax, ...sortedTokens.fee]));
+  return grossOfSettlement(sortedTokens.transactionType, settlementAmount, sumOf([...sortedTokens.tax, ...sortedTokens.fee]));
 }
 
 /**
@@ -303,11 +303,11 @@ function transactionOfAnswer(answer, tokens) {
   }
 
   /** @type {number | undefined} */
-  const settled = sortedTokens.netProceedings.length > 0 ? sumOf(sortedTokens.netProceedings) : undefined;
+  const settlementAmount = sortedTokens.settlementAmount.length > 0 ? sumOf(sortedTokens.settlementAmount) : undefined;
   /** @type {number | undefined} */
   const stagedGross = sortedTokens.gross.length > 0
     ? sumOf(sortedTokens.gross)
-    : grossWithNoLineOfItsOwn(sortedTokens, settled);
+    : grossWithNoLineOfItsOwn(sortedTokens, settlementAmount);
   if (stagedGross == null) {
     return null;
   }
@@ -318,7 +318,7 @@ function transactionOfAnswer(answer, tokens) {
 
   // an overshoot is a value that should not be there and an undershoot a value not present on the PDF
   /** @type {number | null} */
-  const dropped = overstatedLine(sortedTokens.transactionType, gross, [...sortedTokens.tax, ...sortedTokens.fee], settled);
+  const dropped = overstatedLine(sortedTokens.transactionType, gross, [...sortedTokens.tax, ...sortedTokens.fee], settlementAmount);
   /** @type {number[]} */
   const keptTax = without(sortedTokens.tax, dropped);
   /** @type {number[]} */
@@ -333,7 +333,7 @@ function transactionOfAnswer(answer, tokens) {
   /** @type {number} */
   const fees = sumOf(feeLines);
   /** @type {number} */
-  const taxes = sumOf([...taxLines, unstatedDeduction(sortedTokens.transactionType, gross, sumOf(taxLines) + fees, settled)]);
+  const taxes = sumOf([...taxLines, unstatedDeduction(sortedTokens.transactionType, gross, sumOf(taxLines) + fees, settlementAmount)]);
 
   return {
     transactionType: sortedTokens.transactionType,
