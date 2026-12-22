@@ -1,4 +1,4 @@
-import {PickedPdfFile} from '../depot/transaction/transaction-pdf-import/store/transaction-pdf-import.type';
+import {PickedPdfFile} from '../portfolio/transaction/transaction-pdf-import/store/transaction-pdf-import.type';
 
 export function pickedPdfFileFactory(overrides: Partial<PickedPdfFile> = {}): PickedPdfFile {
   return {

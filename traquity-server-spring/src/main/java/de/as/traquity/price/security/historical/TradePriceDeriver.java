@@ -1,15 +1,15 @@
 package de.as.traquity.price.security.historical;
 
-import static de.as.traquity.depot.transaction.api.model.TransactionTypeDto.BUY;
-import static de.as.traquity.depot.transaction.api.model.TransactionTypeDto.SELL;
+import static de.as.traquity.portfolio.transaction.api.model.TransactionTypeDto.BUY;
+import static de.as.traquity.portfolio.transaction.api.model.TransactionTypeDto.SELL;
 import static org.springframework.transaction.TransactionDefinition.PROPAGATION_REQUIRES_NEW;
 import static org.springframework.transaction.annotation.Propagation.REQUIRES_NEW;
 
-import de.as.traquity.depot.DepotService;
-import de.as.traquity.depot.transaction.Trade;
-import de.as.traquity.depot.transaction.TransactionChangedEvent;
-import de.as.traquity.depot.transaction.TransactionService;
-import de.as.traquity.depot.transaction.api.model.TransactionTypeDto;
+import de.as.traquity.portfolio.PortfolioService;
+import de.as.traquity.portfolio.transaction.Trade;
+import de.as.traquity.portfolio.transaction.TransactionChangedEvent;
+import de.as.traquity.portfolio.transaction.TransactionService;
+import de.as.traquity.portfolio.transaction.api.model.TransactionTypeDto;
 import de.as.traquity.security.stocksplit.StockSplitService;
 import java.math.BigDecimal;
 import java.math.MathContext;
@@ -36,7 +36,7 @@ class TradePriceDeriver {
 
   private final TransactionService transactionService;
   private final StockSplitService stockSplitService;
-  private final DepotService depotService;
+  private final PortfolioService portfolioService;
   private final HistoricalSecurityPriceServiceImpl priceService;
   private final MathContext mathContext;
   private final PlatformTransactionManager transactionManager;
@@ -98,7 +98,7 @@ class TradePriceDeriver {
     price.setSecurityId(trade.securityId());
     price.setDate(trade.date());
     price.setPrice(trade.grossValue().divide(shareCount, mathContext));
-    price.setCurrency(depotService.getDepot(trade.depotId()).getCurrency());
+    price.setCurrency(portfolioService.getPortfolio(trade.portfolioId()).getCurrency());
     priceService.storeTradePrice(price);
   }
 }

@@ -6,7 +6,7 @@ import {patchState} from '@ngrx/signals';
 import {HttpErrorResponse} from '@angular/common/http';
 import {Store} from '@ngrx/store';
 import {AppState} from '../../../../store/app.state';
-import {DepotActions} from '../../../../store/depot/depot.actions';
+import {PortfolioActions} from '../../../../store/portfolio/portfolio.actions';
 
 export function updateSecurityGroup(signalStore: WritableSignalStore<SecurityGroupState>,
                                     securityGroupApi: SecurityGroupApi,
@@ -28,6 +28,6 @@ export function updateSecurityGroup(signalStore: WritableSignalStore<SecurityGro
       ),
       persistError: null
     });
-    globalStore.dispatch(DepotActions.reloadDepots());
+    globalStore.dispatch(PortfolioActions.reloadPortfolios());
   });
 }

@@ -5,7 +5,7 @@ import {catchError, EMPTY, Observable, take} from 'rxjs';
 import {patchState} from '@ngrx/signals';
 import {Store} from '@ngrx/store';
 import {AppState} from '../../../../store/app.state';
-import {DepotActions} from '../../../../store/depot/depot.actions';
+import {PortfolioActions} from '../../../../store/portfolio/portfolio.actions';
 
 export function deleteSecurityGroup(signalStore: WritableSignalStore<SecurityGroupState>,
                                     securityGroupApi: SecurityGroupApi,
@@ -20,6 +20,6 @@ export function deleteSecurityGroup(signalStore: WritableSignalStore<SecurityGro
       securityGroups: signalStore.securityGroups().filter((securityGroup): boolean => securityGroup.id !== id),
       selectedSecurityGroupId: selectedSecurityGroupId === id ? null : selectedSecurityGroupId
     });
-    globalStore.dispatch(DepotActions.reloadDepots());
+    globalStore.dispatch(PortfolioActions.reloadPortfolios());
   });
 }

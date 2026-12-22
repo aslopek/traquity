@@ -23,36 +23,6 @@
         "inputSpec": "../traquity-api/configuration-security-group.yaml",
         "config": "api/openapi-config.json"
       },
-      "traquity-depot": {
-        "generatorName": "typescript-angular",
-        "output": "src/gen/api/depot",
-        "inputSpec": "../traquity-api/depot.yaml",
-        "config": "api/openapi-config.json"
-      },
-      "traquity-depot-dividend": {
-        "generatorName": "typescript-angular",
-        "output": "src/gen/api/depot-dividend",
-        "inputSpec": "../traquity-api/depot-dividend.yaml",
-        "config": "api/openapi-config.json"
-      },
-      "traquity-depot-performance": {
-        "generatorName": "typescript-angular",
-        "output": "src/gen/api/depot-performance",
-        "inputSpec": "../traquity-api/depot-performance.yaml",
-        "config": "api/openapi-config.json"
-      },
-      "traquity-depot-position": {
-        "generatorName": "typescript-angular",
-        "output": "src/gen/api/depot-position",
-        "inputSpec": "../traquity-api/depot-position.yaml",
-        "config": "api/openapi-config.json"
-      },
-      "traquity-depot-transaction": {
-        "generatorName": "typescript-angular",
-        "output": "src/gen/api/depot-transaction",
-        "inputSpec": "../traquity-api/depot-transaction.yaml",
-        "config": "api/openapi-config.json"
-      },
       "traquity-historical-security-price": {
         "generatorName": "typescript-angular",
         "output": "src/gen/api/historical-security-price",
@@ -63,6 +33,36 @@
         "generatorName": "typescript-angular",
         "output": "src/gen/api/notification/dividend-announcement",
         "inputSpec": "../traquity-api/notification-dividend-announcement.yaml",
+        "config": "api/openapi-config.json"
+      },
+      "traquity-portfolio": {
+        "generatorName": "typescript-angular",
+        "output": "src/gen/api/portfolio",
+        "inputSpec": "../traquity-api/portfolio.yaml",
+        "config": "api/openapi-config.json"
+      },
+      "traquity-portfolio-dividend": {
+        "generatorName": "typescript-angular",
+        "output": "src/gen/api/portfolio-dividend",
+        "inputSpec": "../traquity-api/portfolio-dividend.yaml",
+        "config": "api/openapi-config.json"
+      },
+      "traquity-portfolio-position": {
+        "generatorName": "typescript-angular",
+        "output": "src/gen/api/portfolio-position",
+        "inputSpec": "../traquity-api/portfolio-position.yaml",
+        "config": "api/openapi-config.json"
+      },
+      "traquity-portfolio-returns": {
+        "generatorName": "typescript-angular",
+        "output": "src/gen/api/portfolio-returns",
+        "inputSpec": "../traquity-api/portfolio-returns.yaml",
+        "config": "api/openapi-config.json"
+      },
+      "traquity-portfolio-transaction": {
+        "generatorName": "typescript-angular",
+        "output": "src/gen/api/portfolio-transaction",
+        "inputSpec": "../traquity-api/portfolio-transaction.yaml",
         "config": "api/openapi-config.json"
       },
       "traquity-security": {

@@ -7,7 +7,7 @@ import {DataRange, fromDateRange} from '../../../common/types/data-range';
 import {ConfigApi} from '../../../gen/api/configuration';
 import {HistoricalSecurityPrice, HistoricalSecurityPriceApi} from '../../../gen/api/historical-security-price';
 import {AppState} from '../../../store/app.state';
-import {selectedDepotCurrency} from '../../../store/depot/depot.selector';
+import {selectedPortfolioCurrency} from '../../../store/portfolio/portfolio.selector';
 import {NotificationActions} from '../../../store/notification/notification.actions';
 import {HistoricalPriceChartComponent} from './historical-price-chart.component';
 
@@ -82,10 +82,10 @@ describe('HistoricalPriceChartComponent', (): void => {
     expect(dispatch).not.toHaveBeenCalled();
   });
 
-  it('starts in the currency of the selected depots', (): void => {
+  it('starts in the currency of the selected portfolios', (): void => {
     component.securityId = securityId;
 
-    expect(selectSignal.mock.calls).toEqual([[selectedDepotCurrency]]);
+    expect(selectSignal.mock.calls).toEqual([[selectedPortfolioCurrency]]);
     expect(getHistoricalSecurityPrices).toHaveBeenCalledTimes(1);
     expect(getHistoricalSecurityPrices).toHaveBeenCalledWith(securityId, '2022-11-22', 'CHF');
   });

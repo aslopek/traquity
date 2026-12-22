@@ -1,8 +1,8 @@
 export type Page = 'securities'
-  | 'depots'
+  | 'portfolios'
   | 'dividends'
   | 'settings';
 
 export function isPage(value: any): value is Page {
-  return ['securities', 'depots', 'dividends', 'settings'].includes(value);
+  return ['securities', 'portfolios', 'dividends', 'settings'].includes(value);
 }

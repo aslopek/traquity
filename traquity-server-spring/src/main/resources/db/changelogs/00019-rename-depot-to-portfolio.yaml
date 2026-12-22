@@ -1,0 +1,75 @@
+databaseChangeLog:
+  - changeSet:
+      id: 19
+      author: Armin Slopek
+      description: Rename depot to portfolio in the schema and in the stored client configuration
+      changes:
+        - dropForeignKeyConstraint:
+            baseTableName: DEPOT_LOGO
+            constraintName: FK_DEPOT_LOGO
+
+        - dropForeignKeyConstraint:
+            baseTableName: TRANSACTION
+            constraintName: FK_TRANSACTION_DEPOT
+
+        - dropPrimaryKey:
+            tableName: DEPOT_LOGO
+
+        - dropPrimaryKey:
+            tableName: DEPOT
+
+        - renameTable:
+            oldTableName: DEPOT
+            newTableName: PORTFOLIO
+
+        - renameTable:
+            oldTableName: DEPOT_LOGO
+            newTableName: PORTFOLIO_LOGO
+
+        - renameColumn:
+            tableName: TRANSACTION
+            oldColumnName: DEPOT_ID
+            newColumnName: PORTFOLIO_ID
+            columnDataType: BIGINT
+
+        - addPrimaryKey:
+            tableName: PORTFOLIO
+            constraintName: PK_PORTFOLIO
+            columnNames: ID
+
+        - addPrimaryKey:
+            tableName: PORTFOLIO_LOGO
+            constraintName: PK_PORTFOLIO_LOGO
+            columnNames: ID
+
+        - addForeignKeyConstraint:
+            constraintName: FK_PORTFOLIO_LOGO
+            baseTableName: PORTFOLIO_LOGO
+            baseColumnNames: ID
+            referencedTableName: PORTFOLIO
+            referencedColumnNames: ID
+            onDelete: CASCADE
+
+        - addForeignKeyConstraint:
+            constraintName: FK_TRANSACTION_PORTFOLIO
+            baseTableName: TRANSACTION
+            baseColumnNames: PORTFOLIO_ID
+            referencedTableName: PORTFOLIO
+            referencedColumnNames: ID
+            onDelete: CASCADE
+
+        - update:
+            tableName: CLIENT_CONFIGURATION
+            columns:
+              - column:
+                  name: CONFIG_KEY
+                  valueComputed: REPLACE(CONFIG_KEY, 'depot', 'portfolio')
+            where: CONFIG_KEY LIKE 'depot.%'
+
+        - update:
+            tableName: CLIENT_CONFIGURATION
+            columns:
+              - column:
+                  name: CONFIG_VALUE
+                  value: portfolios
+            where: CONFIG_KEY = 'app-config.open-page' AND CAST(CONFIG_VALUE AS VARCHAR(255)) = 'depots'

@@ -15,7 +15,7 @@ import {AboutButtonComponent} from '../info/about-button/about-button.component'
 import {NotificationsComponent} from './notifications/notifications.component';
 import {AppState} from '../../store/app.state';
 import {Page} from '../page.type';
-import {DepotControlsComponent} from '../../depot/depot-controls/depot-controls.component';
+import {PortfolioControlsComponent} from '../../portfolio/portfolio-controls/portfolio-controls.component';
 import {SecurityControlsComponent} from '../../security/security-controls/security-controls.component';
 import {DownloadIndicatorComponent} from './download-indicator/download-indicator.component';
 import {RestartToUpdateComponent} from './update-indicator/restart-to-update/restart-to-update.component';
@@ -30,7 +30,7 @@ import {UpdateIndicatorComponent} from './update-indicator/update-indicator.comp
     MatTooltipModule,
     NotificationsComponent,
     SecurityControlsComponent,
-    DepotControlsComponent,
+    PortfolioControlsComponent,
     DownloadIndicatorComponent,
     RestartToUpdateComponent,
     UpdateIndicatorComponent,

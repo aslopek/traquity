@@ -1,4 +1,4 @@
-import {Performance} from '../gen/api/depot-performance';
+import {Performance} from '../gen/api/portfolio-returns';
 
 export function performanceFactory(overrides?: Partial<Performance>): Performance {
   return {

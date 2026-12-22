@@ -1,4 +1,4 @@
-import {CollectedTransaction} from '../depot/transaction/transaction-pdf-import/store/transaction-pdf-import.type';
+import {CollectedTransaction} from '../portfolio/transaction/transaction-pdf-import/store/transaction-pdf-import.type';
 
 export function collectedTransactionFactory(overrides: Partial<CollectedTransaction> = {}): CollectedTransaction {
   return {

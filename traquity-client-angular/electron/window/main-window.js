@@ -50,7 +50,7 @@ function createMainWindow() {
       webviewTag: false,
       allowRunningInsecureContent: false,
       experimentalFeatures: false,
-      // the renderer displays security names, depot names and file contents a user imported: none of that goes to a
+      // the renderer displays security names, portfolio names and file contents a user imported: none of that goes to a
       // spell-check service, and the dictionary downloads that come with it are a fetch this app never asked for
       spellcheck: false
     }

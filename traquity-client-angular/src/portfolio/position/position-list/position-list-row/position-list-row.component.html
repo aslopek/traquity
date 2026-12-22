@@ -1,0 +1,101 @@
+@let pos = position();
+@let income = positionIncome();
+
+<div class="position-row"
+     (click)="openPositionDialog()">
+    <tq-icon [src]="pos.securityIds[0] | securityLogoUrl"></tq-icon>
+
+    <span class="position-row__name tq-truncate"
+          style="width: calc(30% - 4rem);">
+        {{ pos.displayName }}
+    </span>
+
+    <div class="position-row__column"
+         style="width: 20%;">
+        <span class="position-row__value tq-numeric">
+            {{ (useBuyIn() ? pos.buyInRelative : pos.currentSizeRelative) | tqPercent }}
+        </span>
+    </div>
+
+    @if (!hideAbsoluteValues()) {
+        @let absolute = useBuyIn() ? pos.buyInAbsolute : pos.currentSizeAbsolute;
+        <div class="position-row__column"
+             style="width: 20%;">
+            <span class="position-row__value tq-numeric">
+                {{ absolute | tqCurrency:portfolioCurrency() }}
+            </span>
+            <span class="position-row__sub-value tq-numeric">
+                {{ pos.count | tqDecimal:'1.0-10' }} × {{ absolute / pos.count | tqCurrency:portfolioCurrency() }}
+            </span>
+        </div>
+    }
+
+    <div class="position-row__column"
+         style="width: 15%;"
+         [matTooltip]="pos.performanceAbsolute >= 0 ? 'Unrealized gains' : 'Unrealized losses'">
+        @if (hideAbsoluteValues()) {
+            <span class="tq-pill"
+                  [class.tq-pill--positive]="pos.performanceAbsolute >= 0"
+                  [class.tq-pill--negative]="pos.performanceAbsolute < 0">
+                @if (pos.performanceRelative == null) {
+                    +&infin;
+                } @else {
+                    {{ pos.performanceRelative >= 0 ? '+' : '' }}{{ pos.performanceRelative | tqPercent }}
+                }
+            </span>
+        } @else {
+            <span class="tq-pill"
+                  [class.tq-pill--positive]="pos.performanceAbsolute >= 0"
+                  [class.tq-pill--negative]="pos.performanceAbsolute < 0">
+                {{ pos.performanceAbsolute >= 0 ? '+' : '' }}{{ pos.performanceAbsolute | tqCurrency:portfolioCurrency() }}
+            </span>
+            <span class="position-row__sub-pill"
+                  [class.position-row__sub-pill--positive]="pos.performanceAbsolute >= 0"
+                  [class.position-row__sub-pill--negative]="pos.performanceAbsolute < 0">
+                @if (pos.performanceRelative == null) {
+                    +&infin;
+                } @else {
+                    {{ pos.performanceRelative >= 0 ? '+' : '' }}{{ pos.performanceRelative | tqPercent }}
+                }
+            </span>
+        }
+    </div>
+
+    @if (income != null) {
+        @let netIncome = income.absoluteValueNet;
+        @let transactionCount = income.transactions.length;
+        <div class="position-row__column"
+             style="width: 15%"
+             [matTooltip]="'Net Income (' + (transactionCount | tqDecimal:'1.0')
+                           + ' transaction' + (transactionCount === 1 ? '' : 's') + ')'">
+            @if (hideAbsoluteValues()) {
+                <span class="tq-pill"
+                      [class.tq-pill--positive]="netIncome >= 0"
+                      [class.tq-pill--negative]="netIncome < 0">
+                    @if (pos.buyInAbsolute === 0) {
+                        +&infin;
+                    } @else {
+                        {{ netIncome >= 0 ? '+' : '' }}{{ (netIncome / pos.buyInAbsolute) | tqPercent }}
+                    }
+                </span>
+            } @else {
+                <span class="tq-pill"
+                      [class.tq-pill--positive]="netIncome >= 0"
+                      [class.tq-pill--negative]="netIncome < 0">
+                    {{ netIncome >= 0 ? '+' : '' }}{{ netIncome | tqCurrency:portfolioCurrency() }}
+                </span>
+                <span class="position-row__sub-pill"
+                      [class.position-row__sub-pill--positive]="netIncome >= 0"
+                      [class.position-row__sub-pill--negative]="netIncome < 0">
+                    @if (pos.buyInAbsolute === 0) {
+                        +&infin;
+                    } @else {
+                        {{ netIncome >= 0 ? '+' : '' }}{{ (netIncome / pos.buyInAbsolute) | tqPercent }}
+                    }
+                </span>
+            }
+        </div>
+    } @else {
+        <div style="width:15%"></div>
+    }
+</div>

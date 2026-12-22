@@ -1,0 +1,67 @@
+<div class="benchmark-outcomes">
+    <span></span>
+    <span class="tq-section-label">Valued on</span>
+    <span class="tq-section-label">Portfolio lead abs.</span>
+    <span class="tq-section-label">Portfolio lead rel.</span>
+    <span class="tq-section-label">Growth abs.</span>
+    <span class="tq-section-label">Growth rel.</span>
+
+    @for (outcome of outcomes(); track $index) {
+        <span class="benchmark-outcomes__name">
+            <span class="benchmark-outcomes__marker"
+                  [class.benchmark-outcomes__marker--second]="$odd">
+            </span>
+            {{ outcome.name }}
+        </span>
+
+        <span class="benchmark-outcomes__value tq-numeric">{{ outcome.valuedOn | tqDate }}</span>
+
+        @let portfolioLeadAbsolute = outcome.portfolioLeadAbsolute;
+        @if (hideAbsoluteValues()) {
+            <app-obfuscated-value class="benchmark-outcomes__value tq-numeric"></app-obfuscated-value>
+        } @else {
+            <span class="benchmark-outcomes__value tq-numeric"
+                  [class.benchmark-outcomes__value--positive]="portfolioLeadAbsolute > 0"
+                  [class.benchmark-outcomes__value--negative]="portfolioLeadAbsolute < 0">
+                {{ portfolioLeadAbsolute > 0 ? '+' : '' }}{{ portfolioLeadAbsolute | tqCurrency:currency() }}
+            </span>
+        }
+
+        @let portfolioLeadRelative = outcome.portfolioLeadRelative;
+        <span class="benchmark-outcomes__value tq-numeric"
+              [class.benchmark-outcomes__value--positive]="portfolioLeadRelative === 'infinity' || (portfolioLeadRelative !== 'none' && portfolioLeadRelative >= 0)"
+              [class.benchmark-outcomes__value--negative]="portfolioLeadRelative !== 'infinity' && portfolioLeadRelative !== 'none' && portfolioLeadRelative < 0">
+            @if (portfolioLeadRelative === 'infinity') {
+                ∞
+            } @else if (portfolioLeadRelative === 'none') {
+                &ndash;
+            } @else {
+                {{ portfolioLeadRelative >= 0 ? '+' : '' }}{{ portfolioLeadRelative | tqPercent }}
+            }
+        </span>
+
+        @let growthAbsolute = outcome.growthAbsolute;
+        @if (hideAbsoluteValues()) {
+            <app-obfuscated-value class="benchmark-outcomes__value tq-numeric"></app-obfuscated-value>
+        } @else {
+            <span class="benchmark-outcomes__value tq-numeric"
+                  [class.benchmark-outcomes__value--positive]="growthAbsolute > 0"
+                  [class.benchmark-outcomes__value--negative]="growthAbsolute < 0">
+                {{ growthAbsolute > 0 ? '+' : '' }}{{ growthAbsolute | tqCurrency:currency() }}
+            </span>
+        }
+
+        @let growthRelative = outcome.growthRelative;
+        <span class="benchmark-outcomes__value tq-numeric"
+              [class.benchmark-outcomes__value--positive]="growthRelative === 'infinity' || (growthRelative !== 'none' && growthRelative >= 0)"
+              [class.benchmark-outcomes__value--negative]="growthRelative !== 'infinity' && growthRelative !== 'none' && growthRelative < 0">
+            @if (growthRelative === 'infinity') {
+                ∞
+            } @else if (growthRelative === 'none') {
+                &ndash;
+            } @else {
+                {{ growthRelative >= 0 ? '+' : '' }}{{ growthRelative | tqPercent }}
+            }
+        </span>
+    }
+</div>

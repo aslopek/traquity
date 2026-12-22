@@ -33,8 +33,8 @@ Angular + NgRx frontend, packaged as the Electron desktop app. Root `LLM.md` cov
 - **Startup screens and the app shell**: `AppComponent` is a router outlet plus the trigger that starts the backend immediately for a
   passwordless database, or waits for the separately started one in browser dev mode. Shell chrome (header, side menu, splash) lives in
   `ShellComponent`, behind `startupPhaseGuard`.
-  - The shell shows header and pages only once the depot slice is initialized, so no page sends a request before the currency of the
-    selected depots is known. It never starts or orders loads.
+  - The shell shows header and pages only once the portfolio slice is initialized, so no page sends a request before the currency of the
+    selected portfolios is known. It never starts or orders loads.
   - Unlock, configure and an insecure-mode screen are sibling top-level routes with no chrome, shown instead of the shell while
     the startup mode calls for one.
   - The configure screen is a frame of independently titled sections (not a wizard) around a screen-scoped store. The frame owns
@@ -58,7 +58,7 @@ Angular + NgRx frontend, packaged as the Electron desktop app. Root `LLM.md` cov
 - **Error notifications**: dispatch an error action from the notification slice; the snackbar renders them as a dismissable
   stack. The message is the finished user-facing sentence, authored where the failure is caught — the slice stores it unchanged.
   Putting the screen back into a consistent state is the dispatcher's job, not the slice's.
-- **Custom `tq-*` pipes are mandatory over raw property access** for: country flags, a depot/security logo URL (with `<img>`),
+- **Custom `tq-*` pipes are mandatory over raw property access** for: country flags, a portfolio/security logo URL (with `<img>`),
   user-inserted file previews (treat as attacker-controlled content), security names, security symbols, security/transaction
   type display names and icons. Never render these fields raw.
 - **Generated API clients** (`src/gen/api/<domain>/`): one Angular service per spec, injected directly into
