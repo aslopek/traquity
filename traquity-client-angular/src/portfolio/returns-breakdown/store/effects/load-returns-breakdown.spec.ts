@@ -6,27 +6,27 @@ import {signalState, SignalState} from '@ngrx/signals';
 import {Store} from '@ngrx/store';
 import {AppState} from '../../../../store/app.state';
 import {NotificationActions} from '../../../../store/notification/notification.actions';
-import {PortfolioReturnsPositionApi, PositionReturns} from '../../../../gen/api/portfolio-returns';
-import {positionReturnsFactory} from '../../../../testing/position-returns.factory';
+import {PortfolioReturnsHoldingApi, HoldingReturns} from '../../../../gen/api/portfolio-returns';
+import {holdingReturnsFactory} from '../../../../testing/holding-returns.factory';
 import {initialState, ReturnsBreakdownState} from '../returns-breakdown.store';
 import {loadReturnsBreakdownPipe, LoadReturnsBreakdownArgs} from './load-returns-breakdown';
 
-type GetPositionReturns = (portfolioIds: number[], securityIds?: number[]) => Observable<PositionReturns>;
-type MockedApi = Pick<PortfolioReturnsPositionApi, 'getPositionReturns'>;
+type GetHoldingReturns = (portfolioIds: number[], securityIds?: number[]) => Observable<HoldingReturns>;
+type MockedApi = Pick<PortfolioReturnsHoldingApi, 'getHoldingReturns'>;
 type MockedStore = Pick<Store<AppState>, 'dispatch'>;
 
 describe('loadReturnsBreakdownPipe', (): void => {
   let scheduler: TestScheduler;
   let store: SignalState<ReturnsBreakdownState>;
-  let getPositionReturnsMock: jest.Mock<GetPositionReturns>;
+  let getHoldingReturnsMock: jest.Mock<GetHoldingReturns>;
   let api: MockedApi;
   let dispatchMock: jest.Mock<Store<AppState>['dispatch']>;
   let globalStore: MockedStore;
-  let response: PositionReturns;
+  let response: HoldingReturns;
   let inputMarbles: string;
   let inputValues: Record<string, LoadReturnsBreakdownArgs>;
   let responseMarbles: string;
-  let responseValues: Record<string, PositionReturns>;
+  let responseValues: Record<string, HoldingReturns>;
 
   beforeEach((): void => {
     scheduler = new TestScheduler((actual: unknown, expected: unknown): void => {
@@ -35,13 +35,13 @@ describe('loadReturnsBreakdownPipe', (): void => {
 
     store = signalState<ReturnsBreakdownState>({...initialState});
 
-    getPositionReturnsMock = jest.fn<GetPositionReturns>();
-    api = {getPositionReturns: getPositionReturnsMock as unknown as MockedApi['getPositionReturns']};
+    getHoldingReturnsMock = jest.fn<GetHoldingReturns>();
+    api = {getHoldingReturns: getHoldingReturnsMock as unknown as MockedApi['getHoldingReturns']};
 
     dispatchMock = jest.fn() as jest.Mock<Store<AppState>['dispatch']>;
     globalStore = {dispatch: dispatchMock as unknown as MockedStore['dispatch']};
 
-    response = positionReturnsFactory();
+    response = holdingReturnsFactory();
 
     inputMarbles = 'a';
     inputValues = {a: {portfolioIds: [1], securityIds: [2]}};
@@ -51,17 +51,17 @@ describe('loadReturnsBreakdownPipe', (): void => {
 
   function run(): void {
     scheduler.run(({cold, hot}: RunHelpers): void => {
-      getPositionReturnsMock.mockReturnValue(cold(responseMarbles, responseValues));
+      getHoldingReturnsMock.mockReturnValue(cold(responseMarbles, responseValues));
       const source$: HotObservable<LoadReturnsBreakdownArgs> = hot<LoadReturnsBreakdownArgs>(inputMarbles, inputValues);
       loadReturnsBreakdownPipe(store, api, globalStore as Store<AppState>)(source$).subscribe();
     });
   }
 
-  it('requests the position returns for the given ids and stores the response', (): void => {
+  it('requests the holding returns for the given ids and stores the response', (): void => {
     run();
 
-    expect(getPositionReturnsMock).toHaveBeenCalledTimes(1);
-    expect(getPositionReturnsMock).toHaveBeenCalledWith([1], [2]);
+    expect(getHoldingReturnsMock).toHaveBeenCalledTimes(1);
+    expect(getHoldingReturnsMock).toHaveBeenCalledWith([1], [2]);
     expect(store.returns()).toEqual(response);
     expect(store.loadFailed()).toBe(false);
   });
@@ -79,11 +79,11 @@ describe('loadReturnsBreakdownPipe', (): void => {
   });
 
   it('drops an in-flight request once a newer one arrives', (): void => {
-    const dropped: PositionReturns = positionReturnsFactory({costBasis: 1});
-    const latest: PositionReturns = positionReturnsFactory({costBasis: 2});
+    const dropped: HoldingReturns = holdingReturnsFactory({costBasis: 1});
+    const latest: HoldingReturns = holdingReturnsFactory({costBasis: 2});
 
     scheduler.run(({cold, hot}: RunHelpers): void => {
-      getPositionReturnsMock
+      getHoldingReturnsMock
         .mockReturnValueOnce(cold('-----(v|)', {v: dropped}))
         .mockReturnValueOnce(cold('-(w|)', {w: latest}));
 
@@ -94,7 +94,7 @@ describe('loadReturnsBreakdownPipe', (): void => {
       loadReturnsBreakdownPipe(store, api, globalStore as Store<AppState>)(source$).subscribe();
     });
 
-    expect(getPositionReturnsMock.mock.calls).toEqual([
+    expect(getHoldingReturnsMock.mock.calls).toEqual([
       [[1], [2]],
       [[3], undefined]
     ]);

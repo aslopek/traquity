@@ -2,11 +2,11 @@
                    (onClose)="close()">
 </app-title-toolbar>
 
-@if (dialogData.portfolioPositions.length > 0) {
+@if (dialogData.holdings.length > 0) {
     <div class="returns-breakdown-dialog__logos tq-scroll">
-        @for (position of dialogData.portfolioPositions; track position) {
-            <span [matTooltip]="position.displayName">
-                <security-logo [securityId]="position.securityIds[0]"></security-logo>
+        @for (holding of dialogData.holdings; track holding) {
+            <span [matTooltip]="holding.displayName">
+                <security-logo [securityId]="holding.securityIds[0]"></security-logo>
             </span>
         }
     </div>

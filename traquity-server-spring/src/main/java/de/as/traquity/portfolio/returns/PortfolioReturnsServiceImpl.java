@@ -166,7 +166,7 @@ public class PortfolioReturnsServiceImpl implements PortfolioReturnsService {
 
     BigDecimal investedCapital = previousDay.getInvestedCapital();
     BigDecimal cashPosition = previousDay.getCashPosition();
-    Map<Long, BigDecimal> positions = new HashMap<>(previousDay.getPositions());
+    Map<Long, BigDecimal> holdings = new HashMap<>(previousDay.getHoldings());
 
     TransactionTypeDto transactionType;
     BigDecimal quantity;
@@ -179,7 +179,7 @@ public class PortfolioReturnsServiceImpl implements PortfolioReturnsService {
 
       // adjust the quantity held
       if (transactionType == BUY || transactionType == SELL) {
-        quantity = positions.getOrDefault(securityId, ZERO);
+        quantity = holdings.getOrDefault(securityId, ZERO);
 
         if (transactionType == BUY) {
           quantity = quantity.add(transaction.getQuantityForArithmeticOperations(), mathContext);
@@ -188,9 +188,9 @@ public class PortfolioReturnsServiceImpl implements PortfolioReturnsService {
         }
 
         if (quantity.compareTo(ZERO) == 0) {
-          positions.remove(securityId);
+          holdings.remove(securityId);
         } else {
-          positions.put(securityId, quantity);
+          holdings.put(securityId, quantity);
         }
       }
 
@@ -212,7 +212,7 @@ public class PortfolioReturnsServiceImpl implements PortfolioReturnsService {
 
     dayToBeCalculated.setInvestedCapital(investedCapital);
     dayToBeCalculated.setCashPosition(cashPosition);
-    dayToBeCalculated.setPositions(positions);
+    dayToBeCalculated.setHoldings(holdings);
     return index;
   }
 
@@ -231,9 +231,9 @@ public class PortfolioReturnsServiceImpl implements PortfolioReturnsService {
       // iterate over the days
       date = current.getDate();
 
-      for (Map.Entry<Long, BigDecimal> position : current.getPositions().entrySet()) {
-        // iterate over each position of the given day
-        securityId = position.getKey();
+      for (Map.Entry<Long, BigDecimal> holding : current.getHoldings().entrySet()) {
+        // iterate over each holding of the given day
+        securityId = holding.getKey();
 
         if (!pricesBySecurity.containsKey(securityId)) {
           Map<LocalDate, BigDecimal> dailyPrices;
@@ -247,7 +247,7 @@ public class PortfolioReturnsServiceImpl implements PortfolioReturnsService {
 
         sharePrice = pricesBySecurity.get(securityId).getOrDefault(date, ZERO);
 
-        marketValue = sharePrice.multiply(position.getValue(), mathContext);
+        marketValue = sharePrice.multiply(holding.getValue(), mathContext);
         current.setAbsoluteValue(current.getAbsoluteValue().add(marketValue, mathContext));
       }
 

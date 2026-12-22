@@ -397,13 +397,13 @@ class DividendTest {
   }
 
   /**
-   * GIVEN: A position with a purchase value and a current value of zero<br>
+   * GIVEN: A holding with a purchase value and a current value of zero<br>
    * AND: Its three dividends paid in the trailing twelve months<br>
    * WHEN: Calling GET dividends endpoint<br>
    * THEN: Its estimated and trailing twelve months yields are absent, meaning infinite
    */
   @Test
-  void getDividends_positionPurchaseValueAndCurrentValueZero_yieldsInfinite() throws Exception {
+  void getDividends_holdingPurchaseValueAndCurrentValueZero_yieldsInfinite() throws Exception {
     todayIs("2024-04-30");
 
     MvcResult mvcResult = getDividends("14", true).andExpect(status().isOk()).andReturn();
@@ -430,13 +430,13 @@ class DividendTest {
   }
 
   /**
-   * GIVEN: A position with a purchase value and a current value of zero<br>
+   * GIVEN: A holding with a purchase value and a current value of zero<br>
    * AND: None of its dividends paid in the trailing twelve months<br>
    * WHEN: Calling GET dividends endpoint<br>
    * THEN: Its trailing twelve months income and yields are zero
    */
   @Test
-  void getDividends_positionPurchaseValueAndCurrentValueZero_noDividendsInTrailingTwelveMonths_ttmYieldsZero() throws Exception {
+  void getDividends_holdingPurchaseValueAndCurrentValueZero_noDividendsInTrailingTwelveMonths_ttmYieldsZero() throws Exception {
     MvcResult mvcResult = getDividends("14", true).andExpect(status().isOk()).andReturn();
     DividendsDto dividends = objectMapper.readValue(mvcResult.getResponse().getContentAsString(), DividendsDto.class);
 
@@ -736,7 +736,7 @@ class DividendTest {
               (1007, '2024-03-15', null, 101, (SELECT ID FROM SECURITY WHERE NAME = 'Realty Income'), 'DIVIDEND', '1', null, '1', null, null, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 0),
               (1008, '2024-04-15', null, 101, (SELECT ID FROM SECURITY WHERE NAME = 'Realty Income'), 'DIVIDEND', '1', null, '1', null, null, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 0);
       """)
-  void getDividends_positionPurchaseValueZeroAndPositionPurchaseValuePositive_bothYieldsReturned() throws Exception {
+  void getDividends_holdingPurchaseValueZeroAndHoldingPurchaseValuePositive_bothYieldsReturned() throws Exception {
     MvcResult mvcResult = getDividends("100,101", true).andExpect(status().isOk()).andReturn();
     DividendsDto dividends = objectMapper.readValue(mvcResult.getResponse().getContentAsString(), DividendsDto.class);
 

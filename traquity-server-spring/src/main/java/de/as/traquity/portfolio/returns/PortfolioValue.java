@@ -18,5 +18,5 @@ public class PortfolioValue {
   private BigDecimal returnAbsolute = ZERO;
   private BigDecimal returnRelative = ZERO;
   private BigDecimal xirr = ZERO;
-  private Map<Long, BigDecimal> positions = new HashMap<>();
+  private Map<Long, BigDecimal> holdings = new HashMap<>();
 }

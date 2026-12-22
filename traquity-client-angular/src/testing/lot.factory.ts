@@ -1,4 +1,4 @@
-import {Lot} from '../gen/api/portfolio-position';
+import {Lot} from '../gen/api/portfolio-holding';
 
 export function lotFactory(overrides?: Partial<Lot>): Lot {
   return {

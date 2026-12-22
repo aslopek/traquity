@@ -1,0 +1,61 @@
+@let composition = portfolioComposition();
+@let grouped = grouping();
+
+<div class="holding-list tq-scroll">
+    <div class="holding-list__header"
+         [class.holding-list__header--grouped]="grouped.groups.length > 0">
+        <div (click)="openPortfolioBreakdown()"
+             class="holding-list__total">
+            @if (!hideAbsoluteValues()) {
+                @let total = usePurchaseValues() ? composition.purchaseValueAbsolute : composition.marketValueAbsolute;
+                <span class="tq-value tq-numeric">
+                    {{ total | tqCurrency:portfolioCurrency() }}
+                </span>
+            }
+
+            <app-return-label [returnAbsolute]="composition.returnAbsolute"
+                              [returnRelative]="composition.returnRelative ?? 'infinity'"
+                              [currency]="portfolioCurrency()">
+            </app-return-label>
+        </div>
+
+        <div class="holding-list__columns">
+            <div class="holding-list__columns-spacer"></div>
+            @let basis = usePurchaseValues() ? 'Purchase Value' : 'Market Value';
+            <div class="holding-list__column-label" style="width: 20%;">{{ basis }} (%)</div>
+            @if (!hideAbsoluteValues()) {
+                <div class="holding-list__column-label" style="width: 20%;">{{ basis }}</div>
+            }
+            <div class="holding-list__column-label" style="width: 15%;">Return</div>
+            <div class="holding-list__column-label" style="width: 15%;">Income</div>
+        </div>
+    </div>
+
+    @if (grouped.groups.length > 0) {
+        @for (group of grouped.groups; track $index) {
+            @let label = group | holdingGroupText : usePurchaseValues() : hideAbsoluteValues() : false : portfolioCurrency();
+            @let tooltip = group | holdingGroupText : usePurchaseValues() : hideAbsoluteValues() : true : portfolioCurrency();
+            <div class="holding-list__group">
+                <div (click)="openGroupBreakdown(group)"
+                     class="holding-list__gutter">
+                    <span class="holding-list__group-label"
+                          [matTooltip]="tooltip">
+                        {{ label }}
+                    </span>
+                    <div class="holding-list__brace"></div>
+                </div>
+                <div class="holding-list__group-rows">
+                    @for (holding of group.holdings; track holding) {
+                        <app-holding-list-row [holding]="holding"></app-holding-list-row>
+                    }
+                </div>
+            </div>
+        }
+    } @else {
+        <div class="holding-list__rows">
+            @for (holding of grouped.holdings; track holding) {
+                <app-holding-list-row [holding]="holding"></app-holding-list-row>
+            }
+        </div>
+    }
+</div>

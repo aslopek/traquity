@@ -3,7 +3,7 @@ import {PortfolioState} from '../portfolio.state';
 export type GetSelectablePortfolioTabsStage = Pick<PortfolioState, 'selectedPortfolioIds' | 'selectedTabIndex'>;
 
 export type SelectablePortfolioTabs = {
-  positions: boolean
+  holdings: boolean
   dividends: boolean
   returns: boolean
   transactions: boolean
@@ -14,7 +14,7 @@ export function getSelectablePortfolioTabs(state: GetSelectablePortfolioTabsStag
 
   if (selectedPortfolioIds.length === 0) {
     return {
-      positions: false,
+      holdings: false,
       dividends: false,
       returns: false,
       transactions: false
@@ -22,7 +22,7 @@ export function getSelectablePortfolioTabs(state: GetSelectablePortfolioTabsStag
   }
 
   return {
-    positions: true,
+    holdings: true,
     dividends: true,
     returns: true,
     transactions: selectedPortfolioIds.length === 1

@@ -79,26 +79,26 @@ paths:
         '404':
           description: At least one of the specified portfolio IDs does not exist
 
-  /portfolio-returns/position:
+  /portfolio-returns/holding:
     get:
       parameters:
         - $ref: '#/components/parameters/PortfolioIds'
         - in: query
           name: securityIds
           required: false
-          description: Identifies the securities the position returns are reported for. If omitted, all securities/transactions count.
+          description: Identifies the securities the holding returns are reported for. If omitted, all securities/transactions count.
           schema:
             $ref: '#/components/schemas/SecurityIds'
       tags:
-        - PortfolioReturnsPosition
-      operationId: getPositionReturns
+        - PortfolioReturnsHolding
+      operationId: getHoldingReturns
       responses:
         '200':
-          description: Successfully returned the position returns, with zero amounts if the selection has no transactions
+          description: Successfully returned the holding returns, with zero amounts if the selection has no transactions
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/PositionReturns'
+                $ref: '#/components/schemas/HoldingReturns'
         '400':
           description: |
             - Specified portfolio IDs reference portfolios with different currencies
@@ -259,9 +259,9 @@ components:
           type: number
           nullable: false
 
-    PositionReturns:
+    HoldingReturns:
       description: |
-        The returns of a position over its whole transaction history, in the currency the selected portfolios share. The cash flow lines are
+        The returns of a holding over its whole transaction history, in the currency the selected portfolios share. The cash flow lines are
         signed contributions: money leaving is negative, money arriving is positive.
       type: object
       nullable: false

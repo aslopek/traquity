@@ -13,8 +13,8 @@ import {ChangePortfolioSelectionEffectArgs, togglePortfolioSelection} from './ef
 import {addPortfolioSuccess, AddPortfolioSuccessEffectArgs} from './effects/add-portfolio-success.effect';
 import {deletePortfolioSuccess, DeletePortfolioSuccessEffectArgs} from './effects/delete-portfolio-success.effect';
 import {DividendApi} from '../../gen/api/portfolio-dividend';
-import {loadDividendsPositions, LoadDividendsPositionsEffectArgs} from './effects/load-dividends-positions.effect';
-import {PortfolioPositionApi} from '../../gen/api/portfolio-position';
+import {loadDividendsHoldings, LoadDividendsHoldingsEffectArgs} from './effects/load-dividends-holdings.effect';
+import {PortfolioHoldingApi} from '../../gen/api/portfolio-holding';
 import {IncludeSpecialDividendsEffectArgs, setIncludeSpecialDividends} from './effects/dividend/set-include-special-dividends.effect';
 import {setUseDividendGrossValues, UseDividendGrossValuesEffectArgs} from './effects/dividend/set-use-dividend-gross-values.effect';
 import {loadDividends, LoadDividendsEffectArgs} from './effects/dividend/load-dividends.effect';
@@ -23,12 +23,12 @@ import {
   setDividendAggregationTimespan
 } from './effects/dividend/set-dividend-aggregation-timespan.effect';
 import {setSelectedDividendView, SetSelectedDividendViewEffectArgs} from './effects/dividend/set-selected-dividend-view.effect';
-import {setSelectedPositionView, SetSelectedPositionViewEffectArgs} from './effects/position/set-selected-position-view.effect';
+import {setSelectedHoldingView, SetSelectedHoldingViewEffectArgs} from './effects/holding/set-selected-holding-view.effect';
 import {
-  setUsePositionPurchaseValues,
-  SetUsePositionPurchaseValuesEffectArgs
-} from './effects/position/set-use-position-purchase-values.effect';
-import {setPositionGroupBy, SetPositionGroupByEffectArgs} from './effects/position/set-position-group-by.effect';
+  setUseHoldingPurchaseValues,
+  SetUseHoldingPurchaseValuesEffectArgs
+} from './effects/holding/set-use-holding-purchase-values.effect';
+import {setHoldingGroupBy, SetHoldingGroupByEffectArgs} from './effects/holding/set-holding-group-by.effect';
 import {PortfolioReturnsApi, PortfolioReturnsIncomeApi} from '../../gen/api/portfolio-returns';
 import {loadReturns, LoadReturnsEffectArgs} from './effects/returns/load-returns.effect';
 import {reloadPortfoliosOn, ReloadPortfoliosOnEffectArgs} from './effects/reload-portfolios-on.effect';
@@ -42,7 +42,7 @@ export class PortfolioEffects {
   private readonly portfolioApi: PortfolioApi = inject(PortfolioApi);
   private readonly portfolioReturnsApi: PortfolioReturnsApi = inject(PortfolioReturnsApi);
   private readonly portfolioReturnsIncomeApi: PortfolioReturnsIncomeApi = inject(PortfolioReturnsIncomeApi);
-  private readonly portfolioPositionApi: PortfolioPositionApi = inject(PortfolioPositionApi);
+  private readonly portfolioHoldingApi: PortfolioHoldingApi = inject(PortfolioHoldingApi);
   private readonly dividendApi: DividendApi = inject(DividendApi);
   private readonly store: Store<AppState> = inject(Store);
 
@@ -77,13 +77,13 @@ export class PortfolioEffects {
     store: this.store
   } satisfies LoadDividendsEffectArgs));
 
-  readonly loadDividendsPositions = createEffect(() => loadDividendsPositions({
+  readonly loadDividendsHoldings = createEffect(() => loadDividendsHoldings({
     actions$: this.actions$,
     portfolioReturnsIncomeApi: this.portfolioReturnsIncomeApi,
-    portfolioPositionApi: this.portfolioPositionApi,
+    portfolioHoldingApi: this.portfolioHoldingApi,
     dividendApi: this.dividendApi,
     store: this.store
-  } satisfies LoadDividendsPositionsEffectArgs));
+  } satisfies LoadDividendsHoldingsEffectArgs));
 
   readonly changePortfolioSelection = createEffect(() => togglePortfolioSelection({
     actions$: this.actions$,
@@ -129,25 +129,25 @@ export class PortfolioEffects {
     store: this.store
   } satisfies UseDividendGrossValuesEffectArgs));
 
-  // portfolio.position effects
+  // portfolio.holding effects
 
-  readonly setSelectedPositionView = createEffect(() => setSelectedPositionView({
+  readonly setSelectedHoldingView = createEffect(() => setSelectedHoldingView({
     actions$: this.actions$,
     configApi: this.configApi,
     store: this.store
-  } satisfies SetSelectedPositionViewEffectArgs));
+  } satisfies SetSelectedHoldingViewEffectArgs));
 
-  readonly setUsePositionPurchaseValues = createEffect(() => setUsePositionPurchaseValues({
+  readonly setUseHoldingPurchaseValues = createEffect(() => setUseHoldingPurchaseValues({
     actions$: this.actions$,
     configApi: this.configApi,
     store: this.store
-  } satisfies SetUsePositionPurchaseValuesEffectArgs));
+  } satisfies SetUseHoldingPurchaseValuesEffectArgs));
 
-  readonly setPositionGroupBy = createEffect(() => setPositionGroupBy({
+  readonly setHoldingGroupBy = createEffect(() => setHoldingGroupBy({
     actions$: this.actions$,
     configApi: this.configApi,
     store: this.store
-  } satisfies SetPositionGroupByEffectArgs));
+  } satisfies SetHoldingGroupByEffectArgs));
 
   // portfolio.returns effects
 

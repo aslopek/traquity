@@ -1,6 +1,6 @@
 import {PortfolioState} from '../portfolio.state';
 import {SelectPortfolioTabActionArgs} from '../portfolio.actions';
-import {tabIndexDividends, tabIndexPositions, tabIndexReturns, tabIndexTransactions} from '../portfolio-tabs';
+import {tabIndexDividends, tabIndexHoldings, tabIndexReturns, tabIndexTransactions} from '../portfolio-tabs';
 
 export function selectPortfolioTabReducer(state: Readonly<PortfolioState>, actionArgs: SelectPortfolioTabActionArgs): PortfolioState {
   const tab = actionArgs.tab.tab;
@@ -11,10 +11,10 @@ export function selectPortfolioTabReducer(state: Readonly<PortfolioState>, actio
   }
 
   switch (tab) {
-    case 'positions':
+    case 'holdings':
       return {
         ...state,
-        selectedTabIndex: tabIndexPositions
+        selectedTabIndex: tabIndexHoldings
       };
     case 'dividends':
       return {

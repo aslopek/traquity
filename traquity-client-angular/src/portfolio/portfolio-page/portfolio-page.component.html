@@ -4,10 +4,10 @@
                    [selectedIndex]="selectedTab().index"
                    (selectedIndexChange)="onTabSelect($event)"
                    (animationDone)="onAnimationDone()">
-        <mat-tab label="Positions"
-                 [disabled]="!selectableTabs().positions">
-            @if (renderTabContent() && selectedTab().tab === 'positions') {
-                <app-position-page></app-position-page>
+        <mat-tab label="Holdings"
+                 [disabled]="!selectableTabs().holdings">
+            @if (renderTabContent() && selectedTab().tab === 'holdings') {
+                <app-holding-page></app-holding-page>
             }
         </mat-tab>
 
@@ -37,6 +37,6 @@
         <mat-icon class="tq-empty__icon"
                   fontIcon="account_balance_wallet"></mat-icon>
         <span class="tq-empty__title">No portfolio yet</span>
-        <span class="tq-empty__hint">Create a portfolio in the header to start tracking positions, dividends and performance.</span>
+        <span class="tq-empty__hint">Create a portfolio in the header to start tracking holdings, dividends and performance.</span>
     </div>
 }
