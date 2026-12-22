@@ -1,6 +1,6 @@
 # TraQuity User Manual
 
-TraQuity is a free and opensource desktop application for tracking investment portfolios. It records depots, transactions, dividends and
+TraQuity is a free and opensource desktop application for tracking investment portfolios. It records portfolios, transactions, dividends and
 securities in a single encrypted database file on your own machine. There is no account and no cloud storage. The only outgoing network
 traffic is the market data you configure yourself, the European Central Bank exchange rates, an update check against GitHub, and — if you
 ask for them — a Java runtime download, an AI model download and an update download.
@@ -21,14 +21,14 @@ short sentences, names buttons and screens exactly as the app labels them, and a
 - [The configuration file](#the-configuration-file)
 - [The Java runtime](#the-java-runtime)
 - [Quick start: from an empty database to first numbers](#quick-start-from-an-empty-database-to-first-numbers)
-- [Working with depots](#working-with-depots)
+- [Working with portfolios](#working-with-portfolios)
 - [Recording transactions](#recording-transactions)
 - [Managing securities](#managing-securities)
 - [Market data sources](#market-data-sources)
 - [AI features](#ai-features)
 - [A tour of the screens](#a-tour-of-the-screens)
 - [Currency conversion](#currency-conversion)
-- [Understanding your depot performance numbers](#understanding-your-depot-performance-numbers)
+- [Understanding your performance numbers](#understanding-your-performance-numbers)
 - [Dev mode and direct database access](#dev-mode-and-direct-database-access)
 - [Troubleshooting](#troubleshooting)
 
@@ -101,7 +101,7 @@ The window opens immediately and then shows one of four screens. Which one it is
 | 7 | Anything else (a remembered password, or a database the app knows nothing about) | Unlock               |
 
 The backend is started only after that screen is done with — from the unlock screen, from the configuration screen, or immediately in
-case 6. While the backend boots, the splash screen is shown. Once the backend answers and the depots are loaded, the normal app appears.
+case 6. While the backend boots, the splash screen is shown. Once the backend answers and the portfolios are loaded, the normal app appears.
 
 The TLS warning screen (case 1) is a refusal, not a prompt. TraQuity downloads files over HTTPS and relies on certificate verification, so
 with verification disabled it starts nothing at all: no backend, no database access. Unset `NODE_TLS_REJECT_UNAUTHORIZED` or set it to `1`,
@@ -254,12 +254,12 @@ new, empty database is created there. So change the path *before* letting the ap
 The `auth` entry of the old path stays behind and can be deleted from the configuration file. The new path is asked for its password once
 and remembered afterwards.
 
-If you did start the app against the old path and now look at an empty portfolio: quit, delete the newly created empty `.mv.db` file at the
+If you did start the app against the old path and now look at an empty database: quit, delete the newly created empty `.mv.db` file at the
 old path, and repeat the steps above. Your data is untouched in the file you moved.
 
 ### Using several databases
 
-You can keep any number of databases, for example a real portfolio and a playground. Switch between them in the configuration screen: the
+You can keep any number of databases, for example your real one and a playground. Switch between them in the configuration screen: the
 **Known databases** dropdown lists the ones the app has a password record for, and **Use existing…** reaches any other file. **Create new…**
 starts an empty one, encrypted with the password you define there.
 
@@ -268,7 +268,7 @@ into the configuration screen.
 
 ### Backups
 
-Quit the app and copy the `.mv.db` file somewhere safe. That single file is your complete portfolio. Restoring means copying it back, or
+Quit the app and copy the `.mv.db` file somewhere safe. That single file is your complete database. Restoring means copying it back, or
 pointing TraQuity at the copy via **Use existing…**.
 
 ### Changing the password (advanced)
@@ -390,76 +390,79 @@ About the download:
    [Market data sources](#market-data-sources).
 2. Add the securities you own — see [Managing securities](#managing-securities). A fresh database already contains a few examples; edit
    or delete them freely. As an alternative, the transaction CSV import is capable of automatically importing unknown securities.
-3. Create a depot and record your transactions — see [Working with depots](#working-with-depots) and
+3. Create a portfolio and record your transactions — see [Working with portfolios](#working-with-portfolios) and
    [Recording transactions](#recording-transactions). With many transactions, import a CSV from your broker and let the import create the
    missing securities,
    instead of adding each security by hand first.
 4. If you haven't done so, configure the historical security price in the 'Securities' screen.
 5. Look at the numbers — see [A tour of the screens](#a-tour-of-the-screens) and
-   [Understanding your depot performance numbers](#understanding-your-depot-performance-numbers).
+   [Understanding your performance numbers](#understanding-your-performance-numbers).
 
 Prices, dividend announcements and ECB exchange rates are refreshed automatically each time the app starts.
 
-After starting, it may be necessary to change the depot selection as a workaround to reload the depots with the latest market data.
+After starting, it may be necessary to change the portfolio selection as a workaround to reload the portfolios with the latest market data.
 
-## Working with depots
+## Working with portfolios
 
-A depot is one portfolio: a name, a currency, an optional logo, and the transactions recorded in it. You can create any number of them.
+A portfolio has a name, a currency, an optional logo, and the transactions recorded in it. You can create any number of them.
 
-### Creating a depot
+### Creating a portfolio
 
-1. Open the **Depots** page.
-2. Press the **+** button next to the **Depot** dropdown in the header.
+1. Open the **Portfolios** page.
+2. Press the **+** button next to the **Portfolio** dropdown in the header.
 3. Enter a name, pick the currency, and press **Create**.
 
-The currency is the depot's currency: every transaction amount is entered in it, and every figure the depot's tabs show is expressed in it.
-A security priced in another currency is converted when its position value is computed (see [Currency conversion](#currency-conversion)),
-so a depot may hold securities from any market. To delete a depot, select it and press the bin button next to the dropdown.
+The currency is the portfolio's currency: every transaction amount is entered in it, and every figure the portfolio's tabs show is expressed
+in it. A security priced in another currency is converted when its position value is computed (see [Currency
+conversion](#currency-conversion)), so a portfolio may hold securities from any market. To delete a portfolio, select it and press the bin
+button next to the dropdown.
 
-### Selecting one or several depots
+### Selecting one or several portfolios
 
-The **Depot** dropdown in the header selects which depot the page shows. It allows several depots at once, and then the Positions,
-Dividends and Performance tabs treat them as a single merged depot.
+The **Portfolio** dropdown in the header selects which portfolio the page shows. It allows several portfolios at once, and then the
+Positions, Dividends and Performance tabs treat them as a single merged portfolio.
 
 Four rules govern the selection:
 
-- The dropdown is disabled while only one depot exists — there is nothing to switch to.
-- Depots are grouped by currency. Selecting a depot of a **different** currency replaces the selection instead of extending it: depots of
-  different currencies cannot be merged, because there is no meaningful common value.
-- Clicking the only selected depot does not deselect it. A page without a depot has nothing to show, so the selection never becomes empty.
-- On the **Transactions** tab, multiple selection is switched off. Clicking another depot there replaces the selection.
+- The dropdown is disabled while only one portfolio exists — there is nothing to switch to.
+- Portfolios are grouped by currency. Selecting a portfolio of a **different** currency replaces the selection instead of extending it:
+  portfolios of different currencies cannot be merged, because there is no meaningful common value.
+- Clicking the only selected portfolio does not deselect it. A page without a portfolio has nothing to show, so the selection never becomes
+  empty.
+- On the **Transactions** tab, multiple selection is switched off. Clicking another portfolio there replaces the selection.
 
 ### Why the Transactions tab is greyed out
 
-**The Transactions tab is selectable only while exactly one depot is selected.** With several depots selected it is disabled, and there is
-no merged transaction list.
+**The Transactions tab is selectable only while exactly one portfolio is selected.** With several portfolios selected it is disabled, and
+there is no merged transaction list.
 
-A transaction belongs to exactly one depot, and every action on that tab — adding, importing, editing, deleting — has to name the depot it
-applies to. Positions, dividends and performance are aggregations, so merging several depots into one view is well-defined there; a
-transaction list is not an aggregation, and a merged one would leave every action on it ambiguous.
+A transaction belongs to exactly one portfolio, and every action on that tab — adding, importing, editing, deleting — has to name the
+portfolio it applies to. Positions, dividends and performance are aggregations, so merging several portfolios into one view is well-defined
+there; a transaction list is not an aggregation, and a merged one would leave every action on it ambiguous.
 
-To get to the tab, open the **Depot** dropdown and click a single depot. That reduces the selection to that one depot and enables the tab.
+To get to the tab, open the **Portfolio** dropdown and click a single portfolio. That reduces the selection to that one portfolio and
+enables the tab.
 
-### The four depot tabs
+### The four portfolio tabs
 
-| Tab              | Shows                                                                             | Needs exactly one depot |
-|------------------|-----------------------------------------------------------------------------------|-------------------------|
-| **Positions**    | Current holdings, per-position return, income, allocation chart, position details | no                      |
-| **Dividends**    | Received dividends over time, per-security yield tables                           | no                      |
-| **Performance**  | Depot value over time, KPI tiles, invested capital, XIRR, benchmarks              | no                      |
-| **Transactions** | The transaction history, and the actions to add, import, edit and delete          | **yes**                 |
+| Tab              | Shows                                                                             | Needs exactly one portfolio |
+|------------------|-----------------------------------------------------------------------------------|-----------------------------|
+| **Positions**    | Current holdings, per-position return, income, allocation chart, position details | no                          |
+| **Dividends**    | Received dividends over time, per-security yield tables                           | no                          |
+| **Performance**  | Portfolio value over time, KPI tiles, invested capital, XIRR, benchmarks          | no                          |
+| **Transactions** | The transaction history, and the actions to add, import, edit and delete          | **yes**                     |
 
 On the **Positions** tab, a *Group by* control groups both the list and the chart by the sector kept in the security's master data.
-Positions whose security has no sector fall into an `Others` group. Each group carries its name and its share of the depot, with the group's
-value in the tooltip. The chosen grouping is remembered for the next start.
+Positions whose security has no sector fall into an `Others` group. Each group shows its name and its share of the portfolio, with the
+group's value in the tooltip. The chosen grouping is remembered for the next start.
 
-![Positions tab: current holdings with per-position returns and income](./doc-assets/depot-positions-list.png)
+![Positions tab: current holdings with per-position returns and income](./doc-assets/portfolio-positions-list.png)
 
-![Positions tab: the same list grouped by sector](./doc-assets/depot-positions-list-grouped-by-sector.png)
+![Positions tab: the same list grouped by sector](./doc-assets/portfolio-positions-list-grouped-by-sector.png)
 
-![Positions tab: allocation donut chart](./doc-assets/depot-positions-allocation.png)
+![Positions tab: allocation donut chart](./doc-assets/portfolio-positions-allocation.png)
 
-![Positions tab: allocation donut with an outer ring of sector groups](./doc-assets/depot-positions-allocation-grouped-by-sector.png)
+![Positions tab: allocation donut with an outer ring of sector groups](./doc-assets/portfolio-positions-allocation-grouped-by-sector.png)
 
 The **Dividends** tab switches between a bar chart of the received dividends and a yield table with one row per held position that has paid
 a dividend. **Payments per Year** is the position's regular payment rhythm. **Estimated Payment per Year** extends its latest regular
@@ -470,9 +473,9 @@ today. **Current Yield (TTM)** and **Yield on Cost (TTM)** put that amount again
 `∞` marks a yield without a base to divide by, such as a buy-in of zero. **Include Special Dividends** changes the (TTM) columns only.
 **Hide Absolute Values** hides **Estimated Payment per Year** and **Dividends (TTM)** and keeps the yields.
 
-![Dividends tab: received dividends per month, grouped by year](./doc-assets/depot-dividends.png)
+![Dividends tab: received dividends per month, grouped by year](./doc-assets/portfolio-dividends.png)
 
-![Performance tab: depot value over time with KPI tiles](./doc-assets/depot-performance.png)
+![Performance tab: portfolio value over time with KPI tiles](./doc-assets/portfolio-performance.png)
 
 ## Recording transactions
 
@@ -481,7 +484,7 @@ today. **Current Yield (TTM)** and **Yield on Cost (TTM)** put that amount again
 | Type                 | Meaning                                                              |
 |----------------------|----------------------------------------------------------------------|
 | **Buy**              | Shares bought; increases the position and the invested capital       |
-| **Sell**             | Shares sold; the proceeds stay in the depot as cash                  |
+| **Sell**             | Shares sold; the proceeds stay in the portfolio as cash              |
 | **Dividend**         | A dividend received for a holding, also increasing the cash position |
 | **Special Dividend** | A dividend marked as non-recurring/extraordinary                     |
 | **Tax**              | A tax payment, e.g. a German "Vorabpauschale"                        |
@@ -490,7 +493,7 @@ There is no withdrawal type. See [There are no withdrawals](#there-are-no-withdr
 
 ### Adding a transaction by hand
 
-1. Select exactly one depot and open the **Transactions** tab.
+1. Select exactly one portfolio and open the **Transactions** tab.
 2. Press **Add Transaction**.
 3. Fill the form and press **Create**.
 
@@ -502,7 +505,7 @@ There is no withdrawal type. See [There are no withdrawals](#there-are-no-withdr
 | **Time**                      | no       | Only shown for `Buy` and `Sell`                                                    |
 | **Quantity (original)**       | yes      | The number of shares as printed on the broker's document                           |
 | **Quantity (split-adjusted)** | no       | The quantity in today's shares; leave empty when no split applies                  |
-| **Gross Value**               | yes      | The amount before tax and fee, in the depot's currency                             |
+| **Gross Value**               | yes      | The amount before tax and fee, in the portfolio's currency                         |
 | **Tax**                       | no       | Withholding or capital gains tax booked with this transaction                      |
 | **Fee**                       | no       | Broker fee booked with this transaction                                            |
 
@@ -514,7 +517,7 @@ created first — see [Managing securities](#managing-securities).
 The dialog shows the resulting net value while you type:
 
 - `Buy` and `Tax`: **net = gross + tax + fee**. Both add to what the transaction costs you.
-- `Sell`, `Dividend` and `Special Dividend`: **net = gross − tax − fee**. Both reduce what arrives in the depot.
+- `Sell`, `Dividend` and `Special Dividend`: **net = gross − tax − fee**. Both reduce what arrives in the portfolio.
 
 ### Filling the form from a PDF
 
@@ -585,7 +588,7 @@ rows as a CSV — fix them there and import that file again. Press **Close** to 
 
 Any recorded stock split is applied automatically, so the imported quantities are already split-adjusted.
 
-![The Transactions tab with the full transaction history](./doc-assets/depot-transactions.png)
+![The Transactions tab with the full transaction history](./doc-assets/portfolio-transactions.png)
 
 ### Importing transactions from a folder of PDF files
 
@@ -723,17 +726,17 @@ The list carries a search field and shows, per security, its logo, ISIN with cou
 The last known price is shown in a slider, where the left end represents the 52-week low and the right end the 52-week high. This helps you
 to quickly get an idea where the price is at, without having to open the chart.
 
-Prices are shown in the currency of the selected depots, or in EUR while no depot is selected. A price that cannot be converted into that
-currency is left out (see [Currency conversion](#currency-conversion)). An icon replaces the slider when the last known price is older than
-six days or no price of the last 52 weeks is left. Hovering it shows the date of the last known price. A security without any price shows
-no icon and no slider.
+Prices are shown in the currency of the selected portfolios, or in EUR while no portfolio is selected. A price that cannot be converted into
+that currency is left out (see [Currency conversion](#currency-conversion)). An icon replaces the slider when the last known price is older
+than six days or no price of the last 52 weeks is left. Hovering it shows the date of the last known price. A security without any price
+shows no icon and no slider.
 
 A security whose price configuration is disabled under **Edit Security → Historical Prices** shows a resume button instead of the slider or
 the icon. Pressing it enables the configuration again. Its data source, its external security ID and the stored prices stay as they are.
 
-Clicking a row opens the security's detail view with the historical price chart. The chart starts in the currency of the selected depots, or
-in EUR while no depot is selected. Pick another **Currency** below the chart to see the prices in it. The chart always shows a currency. A
-weekday without a price of its own shows the latest price before it, up to today.
+Clicking a row opens the security's detail view with the historical price chart. The chart starts in the currency of the selected
+portfolios, or in EUR while no portfolio is selected. Pick another **Currency** below the chart to see the prices in it. The chart always
+shows a currency. A weekday without a price of its own shows the latest price before it, up to today.
 
 ## Market data sources
 
@@ -856,9 +859,9 @@ TraQuity picks among them by how much history it is missing for that security:
   the newest price stored from this data source, then it stops. A daily start therefore only ever calls the smallest URL — which is what
   keeps a free plan's request budget intact.
 
-A `BUY` or `SELL` prices its security on its date (gross value / split-adjusted share count, in the depot's currency). A buy with a gross
-value of zero does not count, a sell at zero does. The last trade of the day decides. Changing or deleting trades updates the price;
-deleting a depot leaves it. A data source overwrites such prices, and a trade never changes a price from a data source. On every start,
+A `BUY` or `SELL` prices its security on its date (gross value / split-adjusted share count, in the portfolio's currency). A buy with a
+gross value of zero does not count, a sell at zero does. The last trade of the day decides. Changing or deleting trades updates the price;
+deleting a portfolio leaves it. A data source overwrites such prices, and a trade never changes a price from a data source. On every start,
 after fetching from the data sources, each day with a trade but without a price is priced by its trades.
 
 So provide several spans (a week, a month, a year, everything) when the API supports it, and a single large one otherwise. There is no
@@ -1091,16 +1094,16 @@ An amount that belongs to no day, or to a day in the future, e.g. a dividend ann
 1. The rate of the latest day that has one.
 2. If no day has one, the amount cannot be converted.
 
-## Understanding your depot performance numbers
+## Understanding your performance numbers
 
 TraQuity shows several numbers that all describe "performance" from different angles. This section explains what each one means, so the
 figures do not look contradictory.
 
 ### There are no withdrawals
 
-TraQuity does not model money leaving your depot. When you sell a position or receive a dividend, the proceeds become **cash held inside
-the depot**, available to fund your next buy, or sitting there earning nothing until you reinvest it. If a tax payment (for example a German
-"Vorabpauschale") exceeds the available cash, the shortfall is treated as freshly invested capital, exactly like a deposit.
+TraQuity does not model money leaving your portfolio. When you sell a position or receive a dividend, the proceeds become **cash held inside
+the portfolio**, available to fund your next buy, or sitting there earning nothing until you reinvest it. If a tax payment (for example a
+German "Vorabpauschale") exceeds the available cash, the shortfall is treated as freshly invested capital, exactly like a deposit.
 
 Money coming in is booked before money going out, but only within a single day. The day always comes first, so money from a later day
 never pays for something on an earlier day. On a single day, the cash from a dividend, a tax refund or a sale is available to fund the
@@ -1114,55 +1117,56 @@ buys and tax payments of that day, no matter in which order you entered them. Wi
 
 Within each step, transactions that tie are booked in the order you entered them.
 
-One consequence is worth knowing: **"Invested Capital" only ever grows.** It represents everything you have ever put into the depot, in
-stock or in cash. It does not shrink when you sell something, because selling does not take money out of the depot.
+One consequence is worth knowing: **"Invested Capital" only ever grows.** It represents everything you have ever put into the portfolio, in
+stock or in cash. It does not shrink when you sell something, because selling does not take money out of the portfolio.
 
 ### Growth (abs. / rel.)
 
-The KPI tiles and the chart tooltip on the Depot Performance page show the depot's raw value change over the selected period: how much the
-total depot — stocks **and** cash — moved, in currency and in percent. It is not corrected for money deposited during that period, so fresh
-capital shows up as growth too. The **Add Cash to Absolute Value** checkbox switches between including and excluding idle cash. **Show
-Invested Capital** compares the depot's total value against the total amount ever put in.
+The KPI tiles and the chart tooltip on the Performance tab show the portfolio's raw value change over the selected period: how much the
+total portfolio — stocks **and** cash — moved, in currency and in percent. It is not corrected for money deposited during that period, so
+fresh capital shows up as growth too. The **Add Cash to Absolute Value** checkbox switches between including and excluding idle cash. **Show
+Invested Capital** compares the portfolio's total value against the total amount ever put in.
 
 ### XIRR
 
-XIRR (Extended Internal Rate of Return) is the depot's **annualized money-weighted return**. It treats every deposit as money leaving your
-pocket and the current total depot value (stocks + cash) as what you would get back if you liquidated everything today, then solves for the
-constant yearly rate that makes those numbers consistent. Larger and longer-held contributions weigh more heavily than small, recent ones.
+XIRR (Extended Internal Rate of Return) is the portfolio's **annualized money-weighted return**. It treats every deposit as money leaving
+your pocket and the current total portfolio value (stocks + cash) as what you would get back if you liquidated everything today, then solves
+for the constant yearly rate that makes those numbers consistent. Larger and longer-held contributions weigh more heavily than small, recent
+ones.
 
 ### Fixed Interest Benchmark
 
-This compares the depot against a fixed-interest alternative. There are two variants:
+This compares the portfolio against a fixed-interest alternative. There are two variants:
 
 - **Cashflow-based** — "what if I had put the same money into a fixed-interest account instead?"
 - **Regular Investments** — a monthly savings plan, either with a fixed monthly contribution or reinvesting whatever you actually invested
-  into the depot that month. You can configure the day of deposit; a day falling on a weekend is carried out on the next Monday.
+  into the portfolio that month. You can configure the day of deposit; a day falling on a weekend is carried out on the next Monday.
 
 One thing to watch: the interest rate you enter is a **nominal rate**, compounded at whichever interval you choose (quarterly by default).
 XIRR is an effective annual rate. A nominal 16.5% compounded quarterly works out to roughly 17.5% effective annual, so the benchmark rate
-that visually matches your depot curve can differ from your XIRR by about a percentage point. Neither number is wrong; they are different
-conventions.
+that visually matches your portfolio curve can differ from your XIRR by about a percentage point. Neither number is wrong; they are
+different conventions.
 
 ### Security Benchmark (Cashflow based)
 
-This answers: "what would the money I put into the depot be worth if I had invested all of it into one security instead?" Pick the
+This answers: "what would the money I put into the portfolio be worth if I had invested all of it into one security instead?" Pick the
 **Security** from the list, and press **Start benchmark**.
 
-The **Initial Investment** buys shares on the oldest shown day. It starts out as the depot value of that day and follows the data range you
-select. Leave it empty to start the line at `0`. Every later increase of the invested capital buys shares on the day it happens. Shares may
-be fractional. The line shows what the shares are worth at each shown day's price. A day without a price of its own is valued at the latest
-price before it.
+The **Initial Investment** buys shares on the oldest shown day. It starts out as the portfolio value of that day and follows the data range
+you select. Leave it empty to start the line at `0`. Every later increase of the invested capital buys shares on the day it happens. Shares
+may be fractional. The line shows what the shares are worth at each shown day's price. A day without a price of its own is valued at the
+latest price before it.
 
 A price of `0` followed by a higher price later on counts as a wrong price: that day is valued and buys at the latest price above `0` before
 it. Without one, its money waits as cash until the first price above `0`. A price of `0` that lasts until the newest shown day counts as a
 total loss: from then on the shares are worth `0`, and money put in afterwards stays cash, since nobody would buy a worthless security.
 
-The line is shown in the currency of the selected depots, converted as [Currency conversion](#currency-conversion) describes. It follows
+The line is shown in the currency of the selected portfolios, converted as [Currency conversion](#currency-conversion) describes. It follows
 the price only: dividends of the security are not part of it. Only a security whose prices reach back to the oldest shown day can be
-picked. A price counts only where it can be converted into the currency of the selected depots. Any other security is listed greyed out,
+picked. A price counts only where it can be converted into the currency of the selected portfolios. Any other security is listed greyed out,
 with the day its prices start beside it, or **No prices** if it has none.
 
-![A running Security (Cashflow based) benchmark (orange) with its summary, next to the depot value curve](./doc-assets/depot-performance-benchmark.png)
+![A running Security (Cashflow based) benchmark (orange) with its summary, next to the portfolio value curve](./doc-assets/portfolio-performance-benchmark.png)
 
 ### Security Benchmark (Regular Investments)
 
@@ -1174,8 +1178,8 @@ The savings plan invests on the same days and the same amounts as the Regular In
 cashflows** on to invest what the invested capital grew by in each month, or switch it off and enter a fixed **Investment Amount**. An
 increase of the invested capital buys nothing on its own day: the savings plan decides what goes in and when.
 
-The **Initial Investment** goes in on the oldest shown day, on top of any installment due that day. It starts out as the depot value of that
-day, follows the data range you select, and may be left empty.
+The **Initial Investment** goes in on the oldest shown day, on top of any installment due that day. It starts out as the portfolio value of
+that day, follows the data range you select, and may be left empty.
 
 Each installment buys shares at the price of the day it is deposited. The line shows what the shares are worth at each shown day's price.
 
@@ -1188,7 +1192,7 @@ This answers: "what is the best and the worst my money could have done in one se
 **Start benchmark**. The chart draws two lines, named after the security with **(lucky)** and **(unlucky)** added.
 
 The money is grouped by calendar year. A year's money is what the invested capital grew by during that year. The oldest shown year also
-gets the **Initial Investment**. It starts out as the depot value of the oldest shown day, follows the data range you select, and may be
+gets the **Initial Investment**. It starts out as the portfolio value of the oldest shown day, follows the data range you select, and may be
 left empty.
 
 Each line invests a year's money in one go:
@@ -1212,30 +1216,30 @@ Prices, currency and the securities you can pick work as for the [Security Bench
 While a benchmark line is drawn, the header of the benchmark panel, next to **Stop benchmark**, shows how the line ended on the last shown
 day:
 
-| Figure              | Shows                                                                                        |
-|---------------------|----------------------------------------------------------------------------------------------|
-| name                | the line's name as the chart tooltip shows it, marked in the line's color                    |
-| **Valued on**       | the last shown day                                                                           |
-| **Depot lead abs.** | how far the depot value of that day is above or below the line                               |
-| **Depot lead rel.** | the same, relative to the line's value of that day                                           |
-| **Growth abs.**     | what the depot's **Growth abs.** tile would show, were the depot worth the line's last value |
-| **Growth rel.**     | what the depot's **Growth rel.** tile would show, were the depot worth the line's last value |
+| Figure                  | Shows                                                                                                |
+|-------------------------|------------------------------------------------------------------------------------------------------|
+| name                    | the line's name as the chart tooltip shows it, marked in the line's color                            |
+| **Valued on**           | the last shown day                                                                                   |
+| **Portfolio lead abs.** | how far the portfolio value of that day is above or below the line                                   |
+| **Portfolio lead rel.** | the same, relative to the line's value of that day                                                   |
+| **Growth abs.**         | what the portfolio's **Growth abs.** tile would show, were the portfolio worth the line's last value |
+| **Growth rel.**         | what the portfolio's **Growth rel.** tile would show, were the portfolio worth the line's last value |
 
-Growth is measured the way the [KPI tiles](#growth-abs--rel) measure it, so the depot's **Growth abs.** minus the benchmark's equals
-**Depot lead abs.**. A data range showing a single day has no growth: both growth figures show `0`. Figures are signed and colored like
-the KPI tiles, so the depot being ahead shows positive. **Depot lead rel.** shows `∞` for a line ending at `0` and `–` for one ending
-below `0`.
+Growth is measured the way the [KPI tiles](#growth-abs--rel) measure it, so the portfolio's **Growth abs.** minus the benchmark's equals
+**Portfolio lead abs.**. A data range showing a single day has no growth: both growth figures show `0`. Figures are signed and colored like
+the KPI tiles, so the portfolio being ahead shows positive. **Portfolio lead rel.** shows `∞` for a line ending at `0` and `–` for one
+ending below `0`.
 
 The [Security Benchmark (Lucky Investor)](#security-benchmark-lucky-investor) shows one outcome per line. Every other benchmark shows one.
 
-With **Hide Absolute Values** on, the outcome masks **Depot lead abs.** and **Growth abs.**, and the benchmark masks the amounts in
+With **Hide Absolute Values** on, the outcome masks **Portfolio lead abs.** and **Growth abs.**, and the benchmark masks the amounts in
 **Initial Investment** and **Investment Amount**. Benchmarks stay fully usable: every one can be configured, started and stopped as before.
 
 ### Position-level returns
 
 The Positions view is the exception: the return shown per holding is deliberately **cash-exclusive**. It is the gain or loss on that
-specific position relative to what you paid for it, the same figure any broker or stock screener shows. Cash sitting elsewhere in the depot
-has no bearing on how one particular stock performed.
+specific position relative to what you paid for it, the same figure any broker or stock screener shows. Cash sitting elsewhere in the
+portfolio has no bearing on how one particular stock performed.
 
 For every position you currently hold, the view also shows net income, which is dividends and special dividends minus taxes.
 
@@ -1243,7 +1247,7 @@ Clicking a position opens its details dialog on the **Lots** tab. **Lots** on th
 buy date and time, holding period, buy-in size, cost basis (buy-in plus the fees and taxes of that purchase, shown when there were any),
 current size, CAGR and performance. **Sell Simulation** on the right estimates what selling part of the position would yield.
 
-![Position details: the lots on the left, the sell simulation on the right](doc-assets/depot-position-details-lots.png)
+![Position details: the lots on the left, the sell simulation on the right](doc-assets/portfolio-position-details-lots.png)
 
 The **Performance Breakdown** tab sums up the position's whole transaction history, including shares already sold: Buys, Sells,
 Dividends, Taxes and Fees add up to Net cash flow, which together with Current value sums to the Total return and its percentage. Cost
@@ -1270,12 +1274,12 @@ nothing about how well those two were timed.
 
 A security you still hold that has no price counts as worth nothing in Current value, and so in Total return, XIRR and TTWROR.
 
-![Performance breakdown of a position](doc-assets/depot-position-details-performance-breakdown.png)
+![Performance breakdown of a position](doc-assets/portfolio-position-details-performance-breakdown.png)
 
 The same breakdown exists for more than a single position: clicking a group's label in the list or its arc in the allocation chart opens it
-for that group, and clicking the total above the list or the center of the allocation chart opens it for the whole depot selection. The
-whole depot selection's breakdown shows no rates of return: they would leave out cash, and the **Performance** tab shows the depot's XIRR
-with cash included. Also see [Why these numbers differ from each other](#why-these-numbers-differ-from-each-other).
+for that group, and clicking the total above the list or the center of the allocation chart opens it for the whole portfolio selection. The
+whole portfolio selection's breakdown shows no rates of return: they would leave out cash, and the **Performance** tab shows the portfolio's
+XIRR with cash included. Also see [Why these numbers differ from each other](#why-these-numbers-differ-from-each-other).
 
 #### Sell Simulation
 
@@ -1298,30 +1302,30 @@ remain your own responsibility.**
 
 ### Why these numbers differ from each other
 
-A position's line in the **Positions** list, its **Performance Breakdown** and the **Performance** tab look at the same depot from three
+A position's line in the **Positions** list, its **Performance Breakdown** and the **Performance** tab look at the same portfolio from three
 different angles. Their figures mostly differ, which is not a malfunction of the app but an expected behavior:
 
-- **A line in the list, and the group and depot totals above it** answer "what are the shares I hold right now worth, compared to what I
+- **A line in the list, and the group and portfolio totals above it** answer "what are the shares I hold right now worth, compared to what I
   paid for them?". They cover the shares still held and their buy-in. They ignore shares already sold and reinvesting cash.
-- **A Performance Breakdown** — of a position, of a group, or of the whole depot selection — answers "what did this cost me, and what came
-  back out of it?". It covers every buy, sell, dividend, tax and fee ever booked for those securities, plus the current value of what is
-  still held. It ignores reinvested cash. Its total return also ignores how long your money was invested, while its XIRR, shown for a
+- **A Performance Breakdown** — of a position, of a group, or of the whole portfolio selection — answers "what did this cost me, and what
+  came back out of it?". It covers every buy, sell, dividend, tax and fee ever booked for those securities, plus the current value of what
+  is still held. It ignores reinvested cash. Its total return also ignores how long your money was invested, while its XIRR, shown for a
   position or a group, takes that into account.
-- **The Performance tab** answers "how did the depot's total value develop over the period I selected?". It covers stocks and cash
+- **The Performance tab** answers "how did the portfolio's total value develop over the period I selected?". It covers stocks and cash
   together, counts money deposited during the period as growth, and expresses return as an annual rate via XIRR. Most importantly, it
   is aware of reinvesting cash: When you sell shares or receive dividends or tax refunds, that money goes into your cash position. The next
-  expenses you have, such as a tax payments or buying new shares, first uses up that cash before 'new cash' flows into your depot.
+  expenses you have, such as a tax payments or buying new shares, first uses up that cash before 'new cash' flows into your portfolio.
 
 What follows from that:
 
 - A security you sold completely is gone from the list and from the total above it, while its buys, sells and dividends keep counting in
-  the breakdown of its group and of the depot.
+  the breakdown of its group and of the portfolio.
 - A position you once sold at a loss and bought again can show a gain in the list and a loss in its breakdown. The list only knows the
   shares you hold today; the breakdown also knows the gains and losses you realized before, as well as all taxes and fees.
 - Dividends (less taxes) are reported as net income of their own in the list and are folded into the total return in the breakdown. A
   position whose price went nowhere is therefore flat in the list and up in its breakdown.
-- The depot total above the list and the depot's breakdown differ by exactly the realized part of your history: the proceeds of sold shares
-  against what those shares cost, the dividends, and every tax and fee. Neither of the two contains cash.
+- The portfolio total above the list and the portfolio's breakdown differ by exactly the realized part of your history: the proceeds of sold
+  shares against what those shares cost, the dividends, and every tax and fee. Neither of the two contains cash.
 - Growth on the Performance tab measures value, not return, so money you deposited during the period counts as growth there. The
   breakdown's **Total** measures against what you put in, so a deposit alone does not move it.
 - The breakdown's percentage divides by everything ever paid in for that selection — buys plus the taxes and fees of every transaction,
@@ -1329,7 +1333,7 @@ What follows from that:
 - Total return in the breakdown is not comparable to any XIRR either: 40% total over eight years is not 40% a year. XIRR annualizes and
   weighs every contribution by how long it was invested.
 - The breakdown's XIRR and the Performance tab's XIRR differ as well. The breakdown pays every sale and dividend out to you and counts every
-  buy as fresh money. The Performance tab keeps that money as cash in the depot and spends it on the next buy. Sell one position and buy
+  buy as fresh money. The Performance tab keeps that money as cash in the portfolio and spends it on the next buy. Sell one position and buy
   another of the same group from the proceeds: the group's breakdown counts both in full, the Performance tab only the part of the buy the
   cash did not cover.
 - The breakdown's XIRR and TTWROR differ too. XIRR weighs every stretch of time by how much of your money was in it, TTWROR weighs them all
@@ -1365,7 +1369,7 @@ the cause.
 **The screen says *TLS verification is disabled**
 `NODE_TLS_REJECT_UNAUTHORIZED` is set to something other than `1`. Unset it, or set it to `1`, and start the app again.
 
-**The app starts into an empty portfolio**
+**The app starts into an empty database**
 The configured path points at a file that does not exist, so a new, empty database was created there. Quit, delete that new file, and select
 the real database file with **Use existing…** in the configuration screen. See [Moving the database](#moving-the-database).
 

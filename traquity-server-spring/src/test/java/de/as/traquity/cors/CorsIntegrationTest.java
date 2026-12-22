@@ -6,15 +6,15 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import com.fasterxml.jackson.databind.ObjectMapper;
 import de.as.traquity.config.securitygroup.api.model.SecurityGroupCreateDto;
 import de.as.traquity.config.securitygroup.api.model.SecurityGroupUpdateDto;
-import de.as.traquity.depot.api.model.DepotCreateDto;
-import de.as.traquity.depot.api.model.DepotUpdateDto;
-import de.as.traquity.depot.transaction.api.model.TransactionCreateDto;
-import de.as.traquity.depot.transaction.api.model.TransactionUpdateDto;
 import de.as.traquity.notification.dividendannouncement.api.model.DividendAnnouncementConfigCreateDto;
 import de.as.traquity.notification.dividendannouncement.api.model.DividendAnnouncementConfigUpdateDto;
 import de.as.traquity.notification.dividendannouncement.api.model.DividendAnnouncementDataSourceCreateDto;
 import de.as.traquity.notification.dividendannouncement.api.model.DividendAnnouncementDataSourceUpdateDto;
 import de.as.traquity.notification.dividendannouncement.api.model.DividendAnnouncementUpdateDto;
+import de.as.traquity.portfolio.api.model.PortfolioCreateDto;
+import de.as.traquity.portfolio.api.model.PortfolioUpdateDto;
+import de.as.traquity.portfolio.transaction.api.model.TransactionCreateDto;
+import de.as.traquity.portfolio.transaction.api.model.TransactionUpdateDto;
 import de.as.traquity.price.security.historical.api.model.HistoricalSecurityPriceConfigCreateDto;
 import de.as.traquity.price.security.historical.api.model.HistoricalSecurityPriceConfigUpdateDto;
 import de.as.traquity.price.security.historical.api.model.HistoricalSecurityPriceDataSourceCreateDto;
@@ -131,7 +131,7 @@ class CorsIntegrationTest {
   // /config/security-groups
 
   @Test
-  void createDepotSecurityGroup() throws Exception {
+  void createPortfolioSecurityGroup() throws Exception {
     testEndpoint(HttpMethod.POST, "/config/security-groups", new SecurityGroupCreateDto());
   }
 
@@ -143,130 +143,130 @@ class CorsIntegrationTest {
   // /config/security-groups/{groupId}
 
   @Test
-  void updateDepotSecurityGroup() throws Exception {
+  void updatePortfolioSecurityGroup() throws Exception {
     testEndpoint(HttpMethod.PUT, "/config/security-groups/1", new SecurityGroupUpdateDto());
   }
 
   @Test
-  void deleteDepotSecurityGroup() throws Exception {
+  void deletePortfolioSecurityGroup() throws Exception {
     testEndpoint(HttpMethod.DELETE, "/config/security-groups/1", null);
   }
 
-  // /depot-dividends
+  // /portfolio-dividends
 
   @Test
   void getDividends() throws Exception {
-    testEndpoint(HttpMethod.GET, "/depot-dividends?depotIds=[1]", null);
+    testEndpoint(HttpMethod.GET, "/portfolio-dividends?portfolioIds=[1]", null);
   }
 
-  // /depot-performance
+  // /portfolio-returns
 
   @Test
-  void getDepotPerformance() throws Exception {
-    testEndpoint(HttpMethod.GET, "/depot-performance?depotIds=1", null);
+  void getPortfolioReturns() throws Exception {
+    testEndpoint(HttpMethod.GET, "/portfolio-returns?portfolioIds=1", null);
   }
 
-  // /depot-performance/income
+  // /portfolio-returns/income
 
   @Test
   void getIncome() throws Exception {
-    testEndpoint(HttpMethod.GET, "/depot-performance/income", null);
+    testEndpoint(HttpMethod.GET, "/portfolio-returns/income", null);
   }
 
-  // /depot-performance/position
+  // /portfolio-returns/position
 
   @Test
   void getPositionPerformance() throws Exception {
-    testEndpoint(HttpMethod.GET, "/depot-performance/position", null);
+    testEndpoint(HttpMethod.GET, "/portfolio-returns/position", null);
   }
 
-  // /depot-positions
+  // /portfolio-positions
 
   @Test
-  void getDepotPositions() throws Exception {
-    testEndpoint(HttpMethod.GET, "/depot-positions?depotIds=1", null);
+  void getPortfolioPositions() throws Exception {
+    testEndpoint(HttpMethod.GET, "/portfolio-positions?portfolioIds=1", null);
   }
 
-  //  /depots
+  //  /portfolios
 
   @Test
-  void createDepot() throws Exception {
-    testEndpoint(HttpMethod.POST, "/depots", new DepotCreateDto());
-  }
-
-  @Test
-  void getDepots() throws Exception {
-    testEndpoint(HttpMethod.GET, "/depots", null);
-  }
-
-  // /depots/{id}
-
-  @Test
-  void getDepot() throws Exception {
-    testEndpoint(HttpMethod.GET, "/depots/1", null);
+  void createPortfolio() throws Exception {
+    testEndpoint(HttpMethod.POST, "/portfolios", new PortfolioCreateDto());
   }
 
   @Test
-  void updateDepot() throws Exception {
-    testEndpoint(HttpMethod.PUT, "/depots/1", new DepotUpdateDto());
+  void getPortfolios() throws Exception {
+    testEndpoint(HttpMethod.GET, "/portfolios", null);
+  }
+
+  // /portfolios/{id}
+
+  @Test
+  void getPortfolio() throws Exception {
+    testEndpoint(HttpMethod.GET, "/portfolios/1", null);
   }
 
   @Test
-  void deleteDepot() throws Exception {
-    testEndpoint(HttpMethod.DELETE, "/depots/1", null);
-  }
-
-  // /depots/{depotId}/logo
-
-  @Test
-  void getLogo_depot() throws Exception {
-    testEndpoint(HttpMethod.GET, "/depots/1/logo", null);
+  void updatePortfolio() throws Exception {
+    testEndpoint(HttpMethod.PUT, "/portfolios/1", new PortfolioUpdateDto());
   }
 
   @Test
-  void setLogo_depot() throws Exception {
-    testEndpoint(HttpMethod.PUT, "/depots/1/logo", new byte[1], MediaType.IMAGE_PNG);
+  void deletePortfolio() throws Exception {
+    testEndpoint(HttpMethod.DELETE, "/portfolios/1", null);
+  }
+
+  // /portfolios/{portfolioId}/logo
+
+  @Test
+  void getLogo_portfolio() throws Exception {
+    testEndpoint(HttpMethod.GET, "/portfolios/1/logo", null);
   }
 
   @Test
-  void deleteLogo_depot() throws Exception {
-    testEndpoint(HttpMethod.DELETE, "/depots/1/logo", null);
+  void setLogo_portfolio() throws Exception {
+    testEndpoint(HttpMethod.PUT, "/portfolios/1/logo", new byte[1], MediaType.IMAGE_PNG);
   }
 
-  // /depots/{depotId}/securities/{securityId}/lots
+  @Test
+  void deleteLogo_portfolio() throws Exception {
+    testEndpoint(HttpMethod.DELETE, "/portfolios/1/logo", null);
+  }
+
+  // /portfolios/{portfolioId}/securities/{securityId}/lots
 
   @Test
   void getLots() throws Exception {
-    testEndpoint(HttpMethod.GET, "/depots/1/securities/1/lots", null);
+    testEndpoint(HttpMethod.GET, "/portfolios/1/securities/1/lots", null);
   }
 
-  // /depots/{depotId}/transactions
+  // /portfolios/{portfolioId}/transactions
 
   @Test
   void createTransaction() throws Exception {
-    testEndpoint(HttpMethod.POST, "/depots/1/transactions", new TransactionCreateDto());
+    testEndpoint(HttpMethod.POST, "/portfolios/1/transactions", new TransactionCreateDto());
   }
 
   @Test
   void getTransactions() throws Exception {
-    testEndpoint(HttpMethod.GET, "/depots/1/transactions", null);
+    testEndpoint(HttpMethod.GET, "/portfolios/1/transactions", null);
   }
 
-  // /depots/{depotId}/transactions/{transactionId}
+  // /portfolios/{portfolioId}/transactions/{transactionId}
 
   @Test
   void getTransaction() throws Exception {
-    testEndpoint(HttpMethod.GET, "/depots/1/transactions/1", null);
+    testEndpoint(HttpMethod.GET, "/portfolios/1/transactions/1", null);
   }
 
   @Test
   void updateTransaction() throws Exception {
-    testEndpoint(HttpMethod.PUT, "/depots/1/transactions/1", new TransactionUpdateDto());
+    testEndpoint(HttpMethod.PUT, "/portfolios/1/transactions/1", new TransactionUpdateDto());
   }
 
   @Test
   void deleteTransaction() throws Exception {
-    testEndpoint(HttpMethod.DELETE, "/depots/1/transactions/1", null);
+    testEndpoint(HttpMethod.DELETE, "/portfolios/1/transactions/1", null);
   }
 
   // /historical-prices/data-sources

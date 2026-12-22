@@ -1,0 +1,34 @@
+<app-title-toolbar (onClose)="cancel()"
+                   title="Delete Portfolio">
+</app-title-toolbar>
+
+<div class="tq-dialog__body">
+    <div class="tq-notice tq-notice--error">
+        <mat-icon class="tq-notice__icon"
+                  fontIcon="warning"></mat-icon>
+        <span>Deleting a portfolio removes it and all of its transactions. This cannot be undone.</span>
+    </div>
+
+    <p class="tq-muted">Type the portfolio's name to confirm:</p>
+    <p class="portfolio-delete__name">{{ portfolio().name }}</p>
+
+    <mat-form-field>
+        <mat-label>Confirm Portfolio Name</mat-label>
+        <input #confirmPortfolioName
+               matInput
+               type="text">
+    </mat-form-field>
+</div>
+
+<div class="tq-dialog__actions">
+    <button (click)="cancel()"
+            matButton>
+        Cancel
+    </button>
+    <button (click)="deletePortfolio()"
+            [disabled]="portfolio().name !== confirmPortfolioName.value"
+            class="tq-danger"
+            matButton="filled">
+        Delete
+    </button>
+</div>

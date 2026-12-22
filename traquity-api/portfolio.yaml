@@ -1,0 +1,276 @@
+openapi: 3.0.3
+
+info:
+  title: Portfolio API
+  description: The API definitions for managing portfolios
+  version: 1.0.0
+
+servers:
+  - url: 'http://localhost:23726'
+    description: Locally serving the API
+
+paths:
+  /portfolios:
+    post:
+      tags:
+        - Portfolio
+      operationId: createPortfolio
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PortfolioCreate'
+      responses:
+        '201':
+          description: Successfully created the portfolio
+          headers:
+            location:
+              required: true
+              schema:
+                type: string
+                nullable: false
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PortfolioRead'
+        '400':
+          description: Passed invalid parameters
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          description: Another portfolio with the same name exists already
+    get:
+      tags:
+        - Portfolio
+      operationId: getPortfolios
+      responses:
+        '200':
+          description: Successfully returned the portfolios, or an empty array if none exist
+          content:
+            application/json:
+              schema:
+                type: array
+                nullable: false
+                minItems: 0
+                items:
+                  $ref: '#/components/schemas/PortfolioRead'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+  /portfolios/{id}:
+    parameters:
+      - in: path
+        name: id
+        required: true
+        description: identifies the portfolio
+        schema:
+          $ref: '#/components/schemas/Id'
+    get:
+      tags:
+        - Portfolio
+      operationId: getPortfolio
+      responses:
+        '200':
+          description: Successfully returned the portfolio
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PortfolioRead'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          description: No portfolio with the given ID exists
+    put:
+      tags:
+        - Portfolio
+      operationId: updatePortfolio
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PortfolioUpdate'
+      responses:
+        '200':
+          description: Successfully updated the portfolio
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PortfolioRead'
+        '400':
+          description: Passed invalid parameters
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          description: No portfolio with the given ID exists
+        '409':
+          description: Conflict while updating portfolio (e.g. name already in use, optimistic locking failed)
+    delete:
+      tags:
+        - Portfolio
+      operationId: deletePortfolio
+      responses:
+        '204':
+          description: Successfully deleted the portfolio
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          description: No portfolio with the given ID exists
+
+  /portfolios/{id}/logo:
+    parameters:
+      - in: path
+        name: id
+        required: true
+        description: identifies the portfolio
+        schema:
+          $ref: '#/components/schemas/Id'
+    get:
+      tags:
+        - PortfolioLogo
+      operationId: getLogo
+      responses:
+        '200':
+          description: Successfully returned the logo
+          content:
+            image/png:
+              schema:
+                type: string
+                format: file
+                nullable: false
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          description: Could not find a logo for the given portfolio ID
+    put:
+      tags:
+        - PortfolioLogo
+      operationId: setLogo
+      requestBody:
+        required: true
+        content:
+          image/png:
+            schema:
+              type: string
+              format: file
+              nullable: false
+      responses:
+        '204':
+          description: Successfully updated the logo
+        '400':
+          description: The request body is not a valid PNG image
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          description: No portfolio with the given ID exists
+    delete:
+      tags:
+        - PortfolioLogo
+      operationId: deleteLogo
+      responses:
+        '204':
+          description: Successfully deleted the logo, or there was no logo to delete
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+components:
+  responses:
+    Unauthorized:
+      description: |
+        The request carried no valid credentials, or credentials the server rejected. A deployment that does not authenticate never
+        answers this, and a caller must not treat its absence as a promise that the endpoint is open.
+    Forbidden:
+      description: |
+        The caller is authenticated but not permitted to perform this operation - a read-only registration issuing a write, for
+        instance. A deployment that does not authorize never answers this.
+
+  schemas:
+    Id:
+      type: integer
+      format: int64
+      nullable: false
+      minimum: 1
+      example: 1
+
+    Version:
+      description: Required for the optimistic locking mechanism
+      type: integer
+      format: int64
+      nullable: false
+      minimum: 0
+      example: 1
+
+    Currency:
+      type: string
+      nullable: false
+      pattern: ^[A-Z]{3}$
+      example: USD
+
+    PortfolioCreate:
+      type: object
+      nullable: false
+      required:
+        - name
+        - currency
+      properties:
+        name:
+          type: string
+          nullable: false
+          minLength: 1
+          maxLength: 255
+          example: My Portfolio
+        currency:
+          $ref: '#/components/schemas/Currency'
+
+    PortfolioUpdate:
+      allOf:
+        - $ref: '#/components/schemas/PortfolioCreate'
+        - type: object
+          nullable: false
+          required:
+            - version
+          properties:
+            version:
+              $ref: '#/components/schemas/Version'
+
+    PortfolioRead:
+      allOf:
+        - $ref: '#/components/schemas/PortfolioUpdate'
+        - type: object
+          nullable: false
+          required:
+            - id
+            - _links
+          properties:
+            id:
+              $ref: '#/components/schemas/Id'
+            _links:
+              $ref: '#/components/schemas/PortfolioLinks'
+
+    PortfolioLinks:
+      type: object
+      nullable: false
+      properties:
+        logo:
+          description: Reference to fetch the portfolio's logo. Present if and only if a logo exists.
+          type: string
+          nullable: false
+          pattern: ^\/portfolios\/[1-9][0-9]*\/logo$
+          example: /portfolios/1/logo

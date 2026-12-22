@@ -1,6 +1,6 @@
 # TraQuity
 
-![TraQuity — free and open source portfolio tracking app. It records your depots, transactions and dividends, and shows how your
+![TraQuity — free and open source portfolio tracking app. It records your portfolios, transactions and dividends, and shows how your
 portfolio performs over time.](./doc-assets/social-preview.png)
 
 <p align="center">
@@ -23,7 +23,7 @@ portfolio performs over time.](./doc-assets/social-preview.png)
 ## Features
 
 - A selection of several what-if benchmarks that replay your real deposits into a savings account or any security you choose.
-- Depot value over time, invested capital and XIRR, for one depot or several combined.
+- Portfolio value over time, invested capital and XIRR, for one portfolio or several combined.
 - Returns per holding down to each purchase lot, an allocation chart by sector, and a breakdown of the performance per holding.
 - Dual Listings (such as Alphabet A and C share classes), or an ADR and its ordinary share, can be grouped into one position. This helps you
   better understand your allocations.
@@ -41,12 +41,12 @@ portfolio performs over time.](./doc-assets/social-preview.png)
 - Your data stays on your computer in one encrypted file. There's no account, no cloud, no telemetry.
 
 <p>
-  <img src="./doc-assets/depot-position-details-lots.png" alt="Purchase lots of a position next to the Sell Simulation" width="49%">
-  <img src="./doc-assets/depot-performance-benchmark.png" alt="A benchmark line next to the depot value curve" width="49%">
+  <img src="./doc-assets/portfolio-position-details-lots.png" alt="Purchase lots of a position next to the Sell Simulation" width="49%">
+  <img src="./doc-assets/portfolio-performance-benchmark.png" alt="A benchmark line next to the portfolio value curve" width="49%">
 </p>
 <p>
-  <img src="./doc-assets/depot-positions-list.png" alt="Positions with per-holding returns and income" width="49%">
-  <img src="./doc-assets/depot-positions-allocation.png" alt="Allocation donut chart" width="49%">
+  <img src="./doc-assets/portfolio-positions-list.png" alt="Positions with per-holding returns and income" width="49%">
+  <img src="./doc-assets/portfolio-positions-allocation.png" alt="Allocation donut chart" width="49%">
 </p>
 
 ## Getting started
@@ -165,9 +165,9 @@ Important architectural decisions are recorded in the [Architecture Decision Rec
 
 ### Organized by domain, end to end
 
-The HTTP surface is split into one OpenAPI spec per domain (`depot`, `depot-transaction`, `security`, …), and that split runs through the
-whole stack: one backend package per domain, each a vertical slice from controller to entity with its own MapStruct mapper, and one NgRx
-store slice and feature folder per domain in the frontend. Domains share no internals.
+The HTTP surface is split into one OpenAPI spec per domain (`portfolio`, `portfolio-transaction`, `security`, …), and that split runs
+through the whole stack: one backend package per domain, each a vertical slice from controller to entity with its own MapStruct mapper, and
+one NgRx store slice and feature folder per domain in the frontend. Domains share no internals.
 
 That costs some repeated mapping code: any domain can be read and changed end to end without shared classes coupling it tightly to the rest.
 Client and server both generate their API layer from the same specs, so they cannot drift apart on request and response shapes.

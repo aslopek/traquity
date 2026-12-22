@@ -1,0 +1,306 @@
+<div class="transaction-table"
+     *ngrxLet="hideAbsoluteValues$ | async as hideAbsoluteValues">
+    <div class="transaction-table__toolbar">
+        <mat-button-toggle-group class="transaction-table__type-filter"
+                                 hideMultipleSelectionIndicator="true"
+                                 multiple>
+            <mat-button-toggle (click)="toggleTransactionType(TransactionType.BUY)"
+                               [checked]="transactionPageStore.filteredTransactionTypes().includes(TransactionType.BUY)"
+                               [matTooltip]="TransactionType.BUY | transactionTypeDisplayName"
+                               [value]="TransactionType.BUY">
+                <mat-icon [fontIcon]="TransactionType.BUY | transactionTypeDisplayIcon"></mat-icon>
+            </mat-button-toggle>
+
+            <mat-button-toggle (click)="toggleTransactionType(TransactionType.SELL)"
+                               [checked]="transactionPageStore.filteredTransactionTypes().includes(TransactionType.SELL)"
+                               [matTooltip]="TransactionType.SELL | transactionTypeDisplayName"
+                               [value]="TransactionType.SELL">
+                <mat-icon [fontIcon]="TransactionType.SELL | transactionTypeDisplayIcon"></mat-icon>
+            </mat-button-toggle>
+
+            <mat-button-toggle (click)="toggleTransactionType(TransactionType.DIVIDEND)"
+                               [checked]="transactionPageStore.filteredTransactionTypes().includes(TransactionType.DIVIDEND)"
+                               [matTooltip]="TransactionType.DIVIDEND | transactionTypeDisplayName"
+                               [value]="TransactionType.DIVIDEND">
+                <mat-icon [fontIcon]="TransactionType.DIVIDEND | transactionTypeDisplayIcon"></mat-icon>
+            </mat-button-toggle>
+
+            <mat-button-toggle (click)="toggleTransactionType(TransactionType.TAX)"
+                               [checked]="transactionPageStore.filteredTransactionTypes().includes(TransactionType.TAX)"
+                               [matTooltip]="TransactionType.TAX | transactionTypeDisplayName"
+                               [value]="TransactionType.TAX">
+                <mat-icon [fontIcon]="TransactionType.TAX | transactionTypeDisplayIcon"></mat-icon>
+            </mat-button-toggle>
+        </mat-button-toggle-group>
+
+        <form class="transaction-table__security-filter">
+            <mat-form-field matTooltip="{{ (securityNameFilter.value ?? []).join(', ') }}"
+                            subscriptSizing="dynamic">
+                <mat-label>Filter by Security</mat-label>
+                <mat-select [formControl]="securityNameFilter"
+                            (selectionChange)="filterSecurityNames($event.value)"
+                            multiple>
+                    <mat-select-trigger>
+                        {{ securityNameFilter.value?.[0] ?? '' }}
+                        @if ((securityNameFilter.value?.length ?? 0) > 1) {
+                            <span class="transaction-table__filter-count">
+                                +{{ (securityNameFilter.value?.length || 0) - 1 }} {{ securityNameFilter.value?.length === 2 ? 'other' : 'others' }}
+                            </span>
+                        }
+                    </mat-select-trigger>
+                    @for (securityName of transactionPageStore.allSecurityNames(); track securityName) {
+                        <mat-option [value]="securityName">{{ securityName }}</mat-option>
+                    }
+                </mat-select>
+            </mat-form-field>
+        </form>
+
+        @if ((securityNameFilter.value?.length ?? 0) > 0) {
+            <button mat-icon-button
+                    aria-label="Clear Selection"
+                    matTooltip="Clear Selection"
+                    (click)="securityNameFilter.setValue(null);filterSecurityNames([])">
+                <mat-icon fontIcon="close"></mat-icon>
+            </button>
+        }
+
+        <span class="tq-spacer"></span>
+
+        <div class="transaction-table__actions">
+            <button [matMenuTriggerFor]="importMenu"
+                    matButton="outlined">
+                Import Transactions
+                <mat-icon fontIcon="arrow_drop_down"
+                          iconPositionEnd>
+                </mat-icon>
+            </button>
+
+            <mat-menu #importMenu>
+                <button (click)="openCsvImportDialog()"
+                        mat-menu-item>
+                    CSV
+                </button>
+                <span [matTooltip]="aiActive() ? null : 'AI is switched off. You can enable it in the settings.'">
+                    <button (click)="openPdfImportDialog()"
+                            [disabled]="!aiActive()"
+                            mat-menu-item>
+                        PDF
+                    </button>
+                </span>
+            </mat-menu>
+
+            <button (click)="openCreateDialog()"
+                    matButton="filled">
+                Add Transaction
+            </button>
+        </div>
+    </div>
+
+    <div class="transaction-table__surface tq-card tq-card--flush">
+        <table [dataSource]="transactionPageStore.transactionPage().items"
+               mat-table>
+            <ng-container matColumnDef="time">
+                <th *matHeaderCellDef
+                    mat-header-cell>
+                    Time
+                </th>
+                <td *matCellDef="let row"
+                    class="tq-numeric"
+                    mat-cell>
+                    {{ row.date | tqDate }} {{ row.time != null ? row.time.slice(0, 5) : '' }}
+                </td>
+            </ng-container>
+
+            <ng-container matColumnDef="type">
+                <th *matHeaderCellDef
+                    mat-header-cell>
+                    Type
+                </th>
+                <td *matCellDef="let row"
+                    mat-cell>
+                    <span class="transaction-table__type">
+                        <mat-icon class="transaction-table__type-icon"
+                                  [fontIcon]="row.transactionType | transactionTypeDisplayIcon"></mat-icon>
+                        {{ row.transactionType | transactionTypeDisplayName }}
+                    </span>
+                </td>
+            </ng-container>
+
+            <ng-container matColumnDef="security">
+                <th *matHeaderCellDef
+                    mat-header-cell>
+                    Security
+                </th>
+                <td *matCellDef="let row"
+                    mat-cell>
+                    {{ row.securityId | securityName }}
+                </td>
+            </ng-container>
+
+            <ng-container matColumnDef="count">
+                <th *matHeaderCellDef
+                    class="transaction-table__numeric"
+                    mat-header-cell>
+                    Quantity
+                </th>
+                <td *matCellDef="let row"
+                    class="transaction-table__numeric tq-numeric"
+                    mat-cell
+                    matTooltip="{{ !hideAbsoluteValues && row.securityCountSplitAdjusted ? 'Original Quantity: ' + row.securityCountOriginal : null }}">
+                    @if (transactionPageStore.editedTransactionId() === row.id) {
+                        <app-table-input-field [value]="getSecurityCount(row)"
+                                               [invalid]="!countValid"
+                                               (updateValue)="setCount($event)">
+                        </app-table-input-field>
+                    } @else {
+                        {{ getSecurityCount(row) + (row.securityCountSplitAdjusted ? '*' : '') }}
+                    }
+                </td>
+            </ng-container>
+
+            <ng-container matColumnDef="gross_value">
+                <th *matHeaderCellDef
+                    class="transaction-table__numeric"
+                    mat-header-cell>
+                    Gross Value
+                </th>
+                <td *matCellDef="let row"
+                    class="transaction-table__numeric tq-numeric"
+                    mat-cell
+                    matTooltip="{{getGrossValuePerShare(row) | tqCurrency:portfolioCurrency()}} per share">
+                    @if (!hideAbsoluteValues && transactionPageStore.editedTransactionId() === row.id) {
+                        <app-table-input-field [value]="row.grossValue"
+                                               (updateValue)="setGrossValue($event)">
+                        </app-table-input-field>
+                    } @else {
+                        {{ (hideAbsoluteValues ? getGrossValuePerShare(row) : row.grossValue) | tqCurrency:portfolioCurrency() }}
+                    }
+                </td>
+            </ng-container>
+
+            <ng-container matColumnDef="net_value">
+                <th *matHeaderCellDef
+                    class="transaction-table__numeric"
+                    mat-header-cell>
+                    Net Value
+                </th>
+                <td *matCellDef="let row"
+                    class="transaction-table__numeric tq-numeric"
+                    mat-cell
+                    matTooltip="{{getNetValuePerShare(row) | tqCurrency:portfolioCurrency()}} per share">
+                    @if (!hideAbsoluteValues && transactionPageStore.editedTransactionId() === row.id) {
+                        {{ updatedTransactionValues | tqNetValue | tqCurrency:portfolioCurrency() }}
+                    } @else {
+                        {{ (hideAbsoluteValues ? getNetValuePerShare(row) : row | tqNetValue) | tqCurrency:portfolioCurrency() }}
+                    }
+                </td>
+            </ng-container>
+
+            <ng-container matColumnDef="tax">
+                <th *matHeaderCellDef
+                    class="transaction-table__numeric"
+                    mat-header-cell>
+                    Tax
+                </th>
+                <td *matCellDef="let row"
+                    class="transaction-table__numeric tq-numeric"
+                    mat-cell
+                    matTooltip="{{(row.tax == null || row.tax === 0) ? '': (row.tax / row.grossValue) | tqPercent}}">
+                    @if (transactionPageStore.editedTransactionId() === row.id) {
+                        <app-table-input-field [value]="row.tax"
+                                               (updateValue)="setTax($event)">
+                        </app-table-input-field>
+                    } @else {
+                        {{ row.tax | tqCurrency:portfolioCurrency() }}
+                    }
+                </td>
+            </ng-container>
+
+            <ng-container matColumnDef="fee">
+                <th *matHeaderCellDef
+                    class="transaction-table__numeric"
+                    mat-header-cell>
+                    Fee
+                </th>
+                <td *matCellDef="let row"
+                    class="transaction-table__numeric tq-numeric"
+                    mat-cell
+                    matTooltip="{{(row.fee == null || row.fee === 0) ? '' : (row.fee / row.grossValue) | tqPercent}}">
+                    @if (transactionPageStore.editedTransactionId() === row.id) {
+                        <app-table-input-field [value]="row.fee"
+                                               (updateValue)="setFee($event)">
+                        </app-table-input-field>
+                    } @else {
+                        {{ row.fee | tqCurrency:portfolioCurrency() }}
+                    }
+                </td>
+            </ng-container>
+
+            <ng-container matColumnDef="edit">
+                <th *matHeaderCellDef
+                    mat-header-cell>
+                </th>
+                <td *matCellDef="let row"
+                    class="transaction-table__button-column"
+                    mat-cell>
+                    @if (hoveredTransactionId === row.id && transactionPageStore.editedTransactionId() === null) {
+                        <button mat-icon-button
+                                aria-label="Edit"
+                                matTooltip="Edit"
+                                (click)="setEditMode(row)">
+                            <mat-icon fontIcon="edit"></mat-icon>
+                        </button>
+                    } @else if (transactionPageStore.editedTransactionId() === row.id) {
+                        <button mat-icon-button
+                                aria-label="Save"
+                                matTooltip="Save"
+                                [disabled]="!countValid"
+                                (click)="updateTransaction(row)">
+                            <mat-icon fontIcon="save"></mat-icon>
+                        </button>
+                    }
+                </td>
+            </ng-container>
+
+            <ng-container matColumnDef="delete">
+                <th *matHeaderCellDef
+                    mat-header-cell>
+                </th>
+                <td *matCellDef="let row"
+                    class="transaction-table__button-column"
+                    mat-cell>
+                    @if (transactionPageStore.editedTransactionId() === row.id) {
+                        <button mat-icon-button
+                                aria-label="Cancel"
+                                matTooltip="Cancel"
+                                (click)="setEditMode(undefined)">
+                            <mat-icon fontIcon="cancel"></mat-icon>
+                        </button>
+                    } @else if (transactionPageStore.editedTransactionId() === null && hoveredTransactionId === row.id) {
+                        <button mat-icon-button
+                                aria-label="Delete"
+                                matTooltip="Delete"
+                                (click)="deleteTransaction(row)">
+                            <mat-icon fontIcon="delete"></mat-icon>
+                        </button>
+                    }
+                </td>
+            </ng-container>
+
+            <tr *matHeaderRowDef="columnNames()"
+                mat-header-row>
+            </tr>
+            <tr *matRowDef="let row; columns: columnNames();"
+                (mouseenter)="hoveredTransactionId=row.id"
+                (mouseleave)="hoveredTransactionId=null"
+                mat-row>
+            </tr>
+        </table>
+
+        <mat-paginator [length]="transactionPageStore.transactionPage().total"
+                       [pageIndex]="transactionPageStore.transactionPage().currentPage"
+                       [pageSize]="transactionPageStore.transactionPage().pageSize"
+                       showFirstLastButtons="true">
+        </mat-paginator>
+    </div>
+</div>

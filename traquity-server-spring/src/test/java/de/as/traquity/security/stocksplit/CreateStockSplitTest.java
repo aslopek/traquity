@@ -5,7 +5,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import de.as.traquity.depot.transaction.Transaction;
+import de.as.traquity.portfolio.transaction.Transaction;
 import de.as.traquity.price.security.historical.HistoricalSecurityPrice;
 import de.as.traquity.security.api.model.StockSplitDto;
 import integration.IntegrationTest;

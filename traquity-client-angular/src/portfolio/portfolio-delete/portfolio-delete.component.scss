@@ -1,0 +1,11 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  min-width: 26rem;
+}
+
+.portfolio-delete__name {
+  font-size: var(--tq-font-size-md);
+  font-weight: 500;
+  word-break: break-all;
+}

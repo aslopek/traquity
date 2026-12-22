@@ -3,7 +3,7 @@ import {Observable} from 'rxjs';
 import {RunHelpers, TestScheduler} from 'rxjs/testing';
 import {Actions} from '@ngrx/effects';
 import {Action} from '@ngrx/store';
-import {DepotActions} from '../../depot/depot.actions';
+import {PortfolioActions} from '../../portfolio/portfolio.actions';
 import {SecurityActions} from '../security.actions';
 import {setRequestCurrencyOn} from './set-request-currency-on.effect';
 
@@ -29,8 +29,8 @@ describe('setRequestCurrencyOn', (): void => {
 
     // marble alphabet of the action stream: `c` and `d` announce a currency
     actionValues = {
-      c: DepotActions.selectedDepotCurrencyChanged({currency: 'USD'}),
-      d: DepotActions.selectedDepotCurrencyChanged({currency: 'CHF'})
+      c: PortfolioActions.selectedPortfolioCurrencyChanged({currency: 'USD'}),
+      d: PortfolioActions.selectedPortfolioCurrencyChanged({currency: 'CHF'})
     };
   });
 

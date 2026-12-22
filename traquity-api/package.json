@@ -9,17 +9,17 @@
     "**/*.yaml"
   ],
   "scripts": {
-    "test": "npm run test:admin && npm run test:configuration && npm run test:configuration-security-group && npm run test:depot && npm run test:depot-dividend && npm run test:depot-performance && npm run test:depot-position && npm run test:depot-transaction && npm run test:historical-security-price && npm run test:notification-dividend-announcement && npm run test:security",
+    "test": "npm run test:admin && npm run test:configuration && npm run test:configuration-security-group && npm run test:historical-security-price && npm run test:notification-dividend-announcement && npm run test:portfolio && npm run test:portfolio-dividend && npm run test:portfolio-position && npm run test:portfolio-returns && npm run test:portfolio-transaction && npm run test:security",
     "test:admin": "npx @openapitools/openapi-generator-cli validate -i admin.yaml",
     "test:configuration": "npx @openapitools/openapi-generator-cli validate -i configuration.yaml",
     "test:configuration-security-group": "npx @openapitools/openapi-generator-cli validate -i configuration-security-group.yaml",
-    "test:depot": "npx @openapitools/openapi-generator-cli validate -i depot.yaml",
-    "test:depot-dividend": "npx @openapitools/openapi-generator-cli validate -i depot-dividend.yaml",
-    "test:depot-performance": "npx @openapitools/openapi-generator-cli validate -i depot-performance.yaml",
-    "test:depot-position": "npx @openapitools/openapi-generator-cli validate -i depot-position.yaml",
-    "test:depot-transaction": "npx @openapitools/openapi-generator-cli validate -i depot-transaction.yaml",
     "test:historical-security-price": "npx @openapitools/openapi-generator-cli validate -i historical-security-price.yaml",
     "test:notification-dividend-announcement": "npx @openapitools/openapi-generator-cli validate -i notification-dividend-announcement.yaml",
+    "test:portfolio": "npx @openapitools/openapi-generator-cli validate -i portfolio.yaml",
+    "test:portfolio-dividend": "npx @openapitools/openapi-generator-cli validate -i portfolio-dividend.yaml",
+    "test:portfolio-position": "npx @openapitools/openapi-generator-cli validate -i portfolio-position.yaml",
+    "test:portfolio-returns": "npx @openapitools/openapi-generator-cli validate -i portfolio-returns.yaml",
+    "test:portfolio-transaction": "npx @openapitools/openapi-generator-cli validate -i portfolio-transaction.yaml",
     "test:security": "npx @openapitools/openapi-generator-cli validate -i security.yaml"
   },
   "repository": {

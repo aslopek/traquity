@@ -1,5 +1,5 @@
 import { Pipe, PipeTransform } from '@angular/core';
-import { TransactionType } from '../../gen/api/depot-transaction';
+import { TransactionType } from '../../gen/api/portfolio-transaction';
 
 @Pipe({
   name: 'tqNetValue',

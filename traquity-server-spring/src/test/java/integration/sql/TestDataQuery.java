@@ -1,6 +1,6 @@
 package integration.sql;
 
-import de.as.traquity.depot.transaction.Transaction;
+import de.as.traquity.portfolio.transaction.Transaction;
 import de.as.traquity.price.security.historical.HistoricalSecurityPrice;
 import java.sql.Connection;
 import java.sql.DriverManager;
@@ -26,20 +26,20 @@ public class TestDataQuery {
     }
   }
 
-  public static long getDepotCount() {
-    return getCount("SELECT COUNT(*) FROM DEPOT");
+  public static long getPortfolioCount() {
+    return getCount("SELECT COUNT(*) FROM PORTFOLIO");
   }
 
   public static long getTransactionCount() {
     return getCount("SELECT COUNT(*) FROM TRANSACTION");
   }
 
-  public static long getTransactionCountByDepotId(long depotId) {
-    return getCount("SELECT COUNT(*) FROM TRANSACTION WHERE DEPOT_ID = ?", depotId);
+  public static long getTransactionCountByPortfolioId(long portfolioId) {
+    return getCount("SELECT COUNT(*) FROM TRANSACTION WHERE PORTFOLIO_ID = ?", portfolioId);
   }
 
-  public static long getTransactionCountByDepotIdOnOrBefore(long depotId, LocalDate date) {
-    return getCount("SELECT COUNT(*) FROM TRANSACTION WHERE DEPOT_ID = ? AND DATE <= ?", depotId, date);
+  public static long getTransactionCountByPortfolioIdOnOrBefore(long portfolioId, LocalDate date) {
+    return getCount("SELECT COUNT(*) FROM TRANSACTION WHERE PORTFOLIO_ID = ? AND DATE <= ?", portfolioId, date);
   }
 
   public static long getTradeCountExceptFreeBuys(long securityId, LocalDate date) {
@@ -84,7 +84,7 @@ public class TestDataQuery {
       if (time != null) {
         transaction.setTime(time.toLocalTime());
       }
-      transaction.setDepotId(result.getLong("DEPOT_ID"));
+      transaction.setPortfolioId(result.getLong("PORTFOLIO_ID"));
       transaction.setSecurityId(result.getLong("SECURITY_ID"));
       transaction.setSecurityCountOriginal(result.getBigDecimal("SECURITY_COUNT_ORIGINAL"));
       transaction.setSecurityCountSplitAdjusted(result.getBigDecimal("SECURITY_COUNT_SPLIT_ADJUSTED"));

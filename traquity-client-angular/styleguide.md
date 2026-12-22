@@ -118,10 +118,10 @@ for the header, `--tq-surface-raised` for the rest) and get their depth from bor
 other surface. **Do not add `backdrop-filter` to them.** Translucency over the dark canvas reveals more dark canvas: it costs a
 compositing layer per overlay and shows nothing.
 
-The exception is a surface floating **directly over a chart**, where what is behind is a bright line, an area fill and a gradient.
-There the blur has something to work with, and `--tq-glass-bg` (`--tq-surface-raised` at 72%) + `--tq-glass-blur` apply. Today that is
-the echarts tooltips of the depot performance and historical price charts, and the position pie chart's hover tag, which is a DOM
-element rather than an echarts tooltip but sits in exactly the same place. Those two tokens exist for this case and no other.
+The exception is a surface floating **directly over a chart**, where what is behind is a bright line, an area fill and a gradient. There the
+blur has something to work with, and `--tq-glass-bg` (`--tq-surface-raised` at 72%) + `--tq-glass-blur` apply. Today that is the echarts
+tooltips of the portfolio returns and historical price charts, and the position pie chart's hover tag, which is a DOM element rather than an
+echarts tooltip but sits in exactly the same place. Those two tokens exist for this case and no other.
 
 The remaining `backdrop-filter` in the theme is on `.cdk-overlay-dark-backdrop`, which blurs the page behind a modal. That is the
 backdrop itself, not a surface.
@@ -149,9 +149,9 @@ component stylesheet.
 
 ### Page frame
 
-A page that carries its own title uses this frame. A `*-page` component embedded in another page — a tab of the depot page, a panel of
-the settings page — does not: the tab label or panel header is already its title, so it lays itself out with `:host` and skips the head
-row. The depot page itself is the third case, a bare tab host with no title of its own.
+A page that has its own title uses this frame. A `*-page` component embedded in another page — a tab of the portfolio page, a panel of the
+settings page — does not: the tab label or panel header is already its title, so it lays itself out with `:host` and skips the head row. The
+portfolio page itself is the third case, a bare tab host with no title of its own.
 
 ```html
 <div class="tq-page">
@@ -206,7 +206,7 @@ card overrides — a `mat-card` added anyway would come out unthemed.
 Every dialog, without exception, is built like this:
 
 ```html
-<app-title-toolbar title="Create Depot"
+<app-title-toolbar title="Create Portfolio"
                    (onClose)="close()">
 </app-title-toolbar>
 <div class="tq-dialog__body">…</div>
