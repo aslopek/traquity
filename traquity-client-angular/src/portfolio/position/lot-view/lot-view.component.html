@@ -23,12 +23,12 @@
 
         @if (!hideAbsoluteValues()) {
             <div class="lot__row">
-                <span class="lot__label">Buy-in size</span>
-                <span class="lot__value tq-numeric">{{ lot.buyInAbsolute | tqCurrency : lot.currency }}</span>
+                <span class="lot__label">Purchase value</span>
+                <span class="lot__value tq-numeric">{{ lot.purchaseValueAbsolute | tqCurrency : lot.currency }}</span>
             </div>
 
             @if (lot.fee + lot.tax !== 0) {
-                @let costBasisBreakdown = 'Buy-in ' + (lot.buyInAbsolute | tqCurrency : lot.currency)
+                @let costBasisBreakdown = 'Purchase value ' + (lot.purchaseValueAbsolute | tqCurrency : lot.currency)
                   + ' + tax ' + (lot.tax | tqCurrency : lot.currency)
                   + ' + fee ' + (lot.fee | tqCurrency : lot.currency);
                 <div class="lot__row">
@@ -42,7 +42,7 @@
                         </mat-icon>
                     </span>
                     <span class="lot__value tq-numeric">
-                        {{ lot.buyInAbsolute + lot.tax + lot.fee | tqCurrency : lot.currency }}
+                        {{ lot.purchaseValueAbsolute + lot.tax + lot.fee | tqCurrency : lot.currency }}
                     </span>
                 </div>
             }
@@ -61,7 +61,7 @@
             <span class="lot__value tq-numeric">
                 @if (lot.cagr != null) {
                     {{ lot.cagr | tqPercent : '1.2-2' : true }}
-                } @else if (lot.buyInAbsolute === 0 && lot.currentSizeAbsolute > 0) {
+                } @else if (lot.purchaseValueAbsolute === 0 && lot.currentSizeAbsolute > 0) {
                     +&infin;
                 } @else {
                     &ndash;

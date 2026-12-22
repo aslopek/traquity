@@ -30,7 +30,7 @@ export class PositionPieChartPipe implements PipeTransform {
     positions: PortfolioPosition[],
     hideAbsoluteValues: boolean,
     currency: string,
-    useBuyIn: boolean,
+    usePurchaseValues: boolean,
     groupingActive: boolean
   ): EChartsOption {
     if (!positions || positions.length === 0) {
@@ -39,11 +39,11 @@ export class PositionPieChartPipe implements PipeTransform {
 
     const data = positions.map((pos: PortfolioPosition) => {
       const relative: string = this.tqPercentPipe.transform(
-        useBuyIn ? pos.buyInRelative : pos.currentSizeRelative
+        usePurchaseValues ? pos.purchaseValueRelative : pos.currentSizeRelative
       );
 
       const absoluteCurrency: string = this.tqCurrencyPipe.transform(
-        useBuyIn ? pos.buyInAbsolute : pos.currentSizeAbsolute,
+        usePurchaseValues ? pos.purchaseValueAbsolute : pos.currentSizeAbsolute,
         currency
       );
 
@@ -62,7 +62,7 @@ export class PositionPieChartPipe implements PipeTransform {
 
       return {
         name: pos.displayName,
-        value: useBuyIn ? pos.buyInAbsolute : pos.currentSizeAbsolute,
+        value: usePurchaseValues ? pos.purchaseValueAbsolute : pos.currentSizeAbsolute,
         relativeSize: relative,
         absoluteSize: hideAbsoluteValues
           ? ''

@@ -14,7 +14,7 @@ import {hideAbsoluteValues} from '../../../store/app-config/app-config.selector'
 import {AppState} from '../../../store/app.state';
 import {Positions} from '../../../store/portfolio/portfolio.state';
 import {
-  groupedPositions, positions, selectedPortfolioCurrency, selectedPortfolioIds, usePositionBuyInValues,
+  groupedPositions, positions, selectedPortfolioCurrency, selectedPortfolioIds, usePositionPurchaseValues,
 } from '../../../store/portfolio/portfolio.selector';
 import {GroupedPositions, PositionGroup} from '../../../store/portfolio/position-grouping/position-group.type';
 import {PositionGroupTextPipe} from '../position-group-text.pipe';
@@ -35,7 +35,7 @@ import {PositionListRowComponent} from './position-list-row/position-list-row.co
 })
 export class PositionListComponent {
   protected readonly portfolioCurrency: Signal<string>;
-  protected readonly useBuyIn: Signal<boolean>;
+  protected readonly usePurchaseValues: Signal<boolean>;
   protected readonly portfolioComposition: Signal<Positions>;
   protected readonly grouping: Signal<GroupedPositions>;
   protected readonly hideAbsoluteValues: Signal<boolean>;
@@ -44,7 +44,7 @@ export class PositionListComponent {
 
   constructor(store: Store<AppState>) {
     this.portfolioCurrency = store.selectSignal(selectedPortfolioCurrency);
-    this.useBuyIn = store.selectSignal(usePositionBuyInValues);
+    this.usePurchaseValues = store.selectSignal(usePositionPurchaseValues);
     this.portfolioComposition = store.selectSignal(positions);
     this.grouping = store.selectSignal(groupedPositions);
     this.hideAbsoluteValues = store.selectSignal(hideAbsoluteValues);

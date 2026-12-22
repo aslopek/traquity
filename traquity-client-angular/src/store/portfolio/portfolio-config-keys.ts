@@ -52,10 +52,10 @@ export const positionSelectedView: PortfolioConfigKey<PositionView> = {
   getCurrentValue: (state: PortfolioState) => state.position.selectedView
 } as const;
 
-export const positionUseBuyIn: PortfolioConfigKey<boolean> = {
-  key: `${portfolioConfigPrefix}.position.use-buy-in`,
+export const positionUsePurchaseValues: PortfolioConfigKey<boolean> = {
+  key: `${portfolioConfigPrefix}.position.use-purchase-values`,
   default: false,
-  getCurrentValue: (state: PortfolioState) => `${state.position.useBuyIn}`
+  getCurrentValue: (state: PortfolioState) => `${state.position.usePurchaseValues}`
 } as const;
 
 export const positionGroupBy: PortfolioConfigKey<PositionGroupBy> = {

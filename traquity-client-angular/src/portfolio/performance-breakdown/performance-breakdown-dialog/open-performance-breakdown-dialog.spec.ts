@@ -11,8 +11,8 @@ describe('groupBreakdownDialogData', () => {
     const group: PositionGroup = {
       name: 'Technology',
       positions: [apple],
-      buyInAbsolute: 1000,
-      buyInRelative: 1,
+      purchaseValueAbsolute: 1000,
+      purchaseValueRelative: 1,
       currentSizeAbsolute: 1200,
       currentSizeRelative: 1,
     };

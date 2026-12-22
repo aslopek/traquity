@@ -14,7 +14,7 @@ import {
   portfolioConfigPrefix,
   positionGroupBy,
   positionSelectedView,
-  positionUseBuyIn,
+  positionUsePurchaseValues,
   selectedPortfolioIds,
   selectedTabIndex
 } from '../portfolio-config-keys';
@@ -109,7 +109,7 @@ function parsePositionConfig(config: { [key: string]: string }): Pick<PortfolioS
       positions: null,
       incomeByPosition: {},
       selectedView: parseEnum<PositionView>(config[positionSelectedView.key], ['donut', 'list'], positionSelectedView.default),
-      useBuyIn: parseBoolean(config[positionUseBuyIn.key], positionUseBuyIn.default),
+      usePurchaseValues: parseBoolean(config[positionUsePurchaseValues.key], positionUsePurchaseValues.default),
       groupBy: parseEnum<PositionGroupBy>(config[positionGroupBy.key], positionGroupByValues, positionGroupBy.default)
     }
   };

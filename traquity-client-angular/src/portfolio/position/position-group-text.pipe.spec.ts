@@ -14,8 +14,8 @@ describe('PositionGroupTextPipe', (): void => {
     group = {
       name: 'Technology',
       positions: [],
-      buyInAbsolute: 5000,
-      buyInRelative: 4000,
+      purchaseValueAbsolute: 5000,
+      purchaseValueRelative: 4000,
       currentSizeAbsolute: 6000,
       currentSizeRelative: 5604
     };
@@ -44,15 +44,15 @@ describe('PositionGroupTextPipe', (): void => {
     expect(pipe.transform(group, false, true, true, 'USD')).toBe('Technology · 56.04%');
   });
 
-  it('reads the buy-in basis when useBuyIn is true', (): void => {
+  it('reads the purchase value basis when usePurchaseValues is true', (): void => {
     pipe.transform(group, true, false, true, 'USD');
     expect(tqPercentPipe.transform).toHaveBeenCalledTimes(1);
-    expect(tqPercentPipe.transform).toHaveBeenCalledWith(group.buyInRelative);
+    expect(tqPercentPipe.transform).toHaveBeenCalledWith(group.purchaseValueRelative);
     expect(tqCurrencyPipe.transform).toHaveBeenCalledTimes(1);
-    expect(tqCurrencyPipe.transform).toHaveBeenCalledWith(group.buyInAbsolute, 'USD');
+    expect(tqCurrencyPipe.transform).toHaveBeenCalledWith(group.purchaseValueAbsolute, 'USD');
   });
 
-  it('reads the current-size basis when useBuyIn is false', (): void => {
+  it('reads the current-size basis when usePurchaseValues is false', (): void => {
     pipe.transform(group, false, false, true, 'USD');
     expect(tqPercentPipe.transform).toHaveBeenCalledTimes(1);
     expect(tqPercentPipe.transform).toHaveBeenCalledWith(group.currentSizeRelative);

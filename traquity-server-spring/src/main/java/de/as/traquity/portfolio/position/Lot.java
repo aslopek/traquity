@@ -43,7 +43,7 @@ public class Lot implements Performance {
         .time(transaction.getTime())
         .holdingPeriodInDays(holdingPeriodInDays)
         .count(transaction.getCountForArithmeticOperations())
-        .buyInAbsolute(transaction.getGrossValue())
+        .purchaseValueAbsolute(transaction.getGrossValue())
         .fee(fee)
         .tax(tax)
         .build());
@@ -90,14 +90,14 @@ public class Lot implements Performance {
       throw new IllegalArgumentException();
     }
 
-    BigDecimal buyInAbsolute;
+    BigDecimal purchaseValueAbsolute;
     BigDecimal currentSizeAbsolute;
     BigDecimal performanceAbsolute;
 
     for (Lot lot : lots) {
-      buyInAbsolute = lot.getBuyInAbsolute();
+      purchaseValueAbsolute = lot.getPurchaseValueAbsolute();
       if (price == null) {
-        lot.setCurrentSizeAbsolute(buyInAbsolute);
+        lot.setCurrentSizeAbsolute(purchaseValueAbsolute);
         lot.setPerformanceAbsolute(ZERO);
         lot.setPerformanceRelative(ZERO);
         lot.setCagr(null);
@@ -105,21 +105,22 @@ public class Lot implements Performance {
       }
 
       currentSizeAbsolute = lot.count.multiply(price, mathContext);
-      performanceAbsolute = currentSizeAbsolute.subtract(buyInAbsolute, mathContext);
+      performanceAbsolute = currentSizeAbsolute.subtract(purchaseValueAbsolute, mathContext);
 
       lot.currentSizeAbsolute = currentSizeAbsolute;
       lot.performanceAbsolute = performanceAbsolute;
-      lot.performanceRelative = ratioOf(performanceAbsolute, buyInAbsolute, mathContext);
+      lot.performanceRelative = ratioOf(performanceAbsolute, purchaseValueAbsolute, mathContext);
       lot.cagr = calculateCagr(lot, mathContext, clock);
     }
   }
 
   /**
-   * @return the lot's compound annual growth rate, or {@code null} if none can be computed (zero buy in, lot held for less than a day)
+   * @return the lot's compound annual growth rate, or {@code null} if none can be computed (zero purchase value, lot held for less than a
+   *     day)
    */
   private static BigDecimal calculateCagr(Lot lot, MathContext mathContext, Clock clock) {
     LocalDate today = LocalDate.now(clock);
-    if (lot.buyInAbsolute.signum() == 0 || !lot.date.isBefore(today)) {
+    if (lot.purchaseValueAbsolute.signum() == 0 || !lot.date.isBefore(today)) {
       return null;
     }
     BigDecimal growthFactor = ONE.add(lot.performanceRelative, mathContext);
@@ -137,7 +138,7 @@ public class Lot implements Performance {
   private BigDecimal count = ZERO;
 
   @Builder.Default
-  private BigDecimal buyInAbsolute = ZERO;
+  private BigDecimal purchaseValueAbsolute = ZERO;
 
   @Builder.Default
   private BigDecimal fee = ZERO;
@@ -161,7 +162,7 @@ public class Lot implements Performance {
     BigDecimal newCount = count.subtract(countToBeSubtracted, mathContext);
     BigDecimal factor = newCount.divide(count, mathContext);
     count = newCount;
-    buyInAbsolute = buyInAbsolute.multiply(factor, mathContext);
+    purchaseValueAbsolute = purchaseValueAbsolute.multiply(factor, mathContext);
     fee = fee.multiply(factor, mathContext);
     tax = tax.multiply(factor, mathContext);
   }
