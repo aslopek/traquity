@@ -1,8 +1,8 @@
 <div class="benchmark-outcomes">
     <span></span>
     <span class="tq-section-label">Valued on</span>
-    <span class="tq-section-label">Portfolio lead abs.</span>
-    <span class="tq-section-label">Portfolio lead rel.</span>
+    <span class="tq-section-label">Difference abs.</span>
+    <span class="tq-section-label">Difference rel.</span>
     <span class="tq-section-label">Growth abs.</span>
     <span class="tq-section-label">Growth rel.</span>
 
@@ -16,27 +16,27 @@
 
         <span class="benchmark-outcomes__value tq-numeric">{{ outcome.valuedOn | tqDate }}</span>
 
-        @let portfolioLeadAbsolute = outcome.portfolioLeadAbsolute;
+        @let differenceAbsolute = outcome.differenceAbsolute;
         @if (hideAbsoluteValues()) {
             <app-obfuscated-value class="benchmark-outcomes__value tq-numeric"></app-obfuscated-value>
         } @else {
             <span class="benchmark-outcomes__value tq-numeric"
-                  [class.benchmark-outcomes__value--positive]="portfolioLeadAbsolute > 0"
-                  [class.benchmark-outcomes__value--negative]="portfolioLeadAbsolute < 0">
-                {{ portfolioLeadAbsolute > 0 ? '+' : '' }}{{ portfolioLeadAbsolute | tqCurrency:currency() }}
+                  [class.benchmark-outcomes__value--positive]="differenceAbsolute > 0"
+                  [class.benchmark-outcomes__value--negative]="differenceAbsolute < 0">
+                {{ differenceAbsolute > 0 ? '+' : '' }}{{ differenceAbsolute | tqCurrency:currency() }}
             </span>
         }
 
-        @let portfolioLeadRelative = outcome.portfolioLeadRelative;
+        @let differenceRelative = outcome.differenceRelative;
         <span class="benchmark-outcomes__value tq-numeric"
-              [class.benchmark-outcomes__value--positive]="portfolioLeadRelative === 'infinity' || (portfolioLeadRelative !== 'none' && portfolioLeadRelative >= 0)"
-              [class.benchmark-outcomes__value--negative]="portfolioLeadRelative !== 'infinity' && portfolioLeadRelative !== 'none' && portfolioLeadRelative < 0">
-            @if (portfolioLeadRelative === 'infinity') {
+              [class.benchmark-outcomes__value--positive]="differenceRelative === 'infinity' || (differenceRelative !== 'none' && differenceRelative >= 0)"
+              [class.benchmark-outcomes__value--negative]="differenceRelative !== 'infinity' && differenceRelative !== 'none' && differenceRelative < 0">
+            @if (differenceRelative === 'infinity') {
                 ∞
-            } @else if (portfolioLeadRelative === 'none') {
+            } @else if (differenceRelative === 'none') {
                 &ndash;
             } @else {
-                {{ portfolioLeadRelative >= 0 ? '+' : '' }}{{ portfolioLeadRelative | tqPercent }}
+                {{ differenceRelative >= 0 ? '+' : '' }}{{ differenceRelative | tqPercent }}
             }
         </span>
 

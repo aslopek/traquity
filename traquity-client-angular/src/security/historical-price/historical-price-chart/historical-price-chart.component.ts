@@ -12,7 +12,7 @@ import {CurrencySelectComponent} from '../../../common/components/currency-selec
 import {TqCurrencyPipe} from '../../../common/pipe/tq-currency.pipe';
 import {TqDatePipe} from '../../../common/pipe/tq-date.pipe';
 import {TqPercentPipe} from '../../../common/pipe/tq-percent.pipe';
-import {DataRange, fromDateRange} from '../../../common/types/data-range';
+import {DateRange, fromDateRange} from '../../../common/types/date-range';
 import {ConfigApi} from '../../../gen/api/configuration';
 import {HistoricalSecurityPrice, HistoricalSecurityPriceApi,} from '../../../gen/api/historical-security-price';
 import {AppState} from '../../../store/app.state';
@@ -49,7 +49,7 @@ export class HistoricalPriceChartComponent implements OnDestroy, OnInit {
   protected readonly selectedCurrency: WritableSignal<string>;
   protected readonly isLoading: WritableSignal<boolean> = signal(false);
   protected readonly dataAvailable: WritableSignal<boolean> = signal(true);
-  protected readonly dataRange: WritableSignal<DataRange> = signal('1y');
+  protected readonly dateRange: WritableSignal<DateRange> = signal('1y');
   protected readonly percent: WritableSignal<boolean> = signal(false);
   protected readonly prices: WritableSignal<HistoricalSecurityPrice[]> = signal([]);
 
@@ -84,13 +84,13 @@ export class HistoricalPriceChartComponent implements OnDestroy, OnInit {
     this.chartInstance = e;
   }
 
-  protected async changeDataRange(newRange: DataRange): Promise<void> {
-    const previousRange: DataRange = this.dataRange();
-    this.dataRange.set(newRange);
+  protected async changeDateRange(newRange: DateRange): Promise<void> {
+    const previousRange: DateRange = this.dateRange();
+    this.dateRange.set(newRange);
 
     // the chart keeps showing the previous range's prices when the new one cannot be loaded, so the selection follows
     if (!(await this.loadPrices())) {
-      this.dataRange.set(previousRange);
+      this.dateRange.set(previousRange);
     }
   }
 
@@ -119,7 +119,7 @@ export class HistoricalPriceChartComponent implements OnDestroy, OnInit {
   /** Loads the prices for the current range and currency into `prices`, and reports whether they arrived. */
   private async loadPrices(): Promise<boolean> {
     this.isLoading.set(true);
-    const startDate: string = format(fromDateRange(this.dataRange()), 'yyyy-MM-dd');
+    const startDate: string = format(fromDateRange(this.dateRange()), 'yyyy-MM-dd');
 
     let prices: HistoricalSecurityPrice[];
 

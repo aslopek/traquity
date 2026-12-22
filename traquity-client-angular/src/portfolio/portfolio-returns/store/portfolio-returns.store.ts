@@ -3,13 +3,13 @@ import {signalStore, withComputed, withHooks, withMethods, withState} from '@ngr
 import {Store} from '@ngrx/store';
 import {AppState} from '../../../store/app.state';
 import {computed, inject, Signal} from '@angular/core';
-import {DataRange} from '../../../common/types/data-range';
-import {setDataRange} from './methods/set-data-range';
+import {DateRange} from '../../../common/types/date-range';
+import {setDateRange} from './methods/set-date-range';
 import {extendedInternalRateOfReturn} from './computed/extended-internal-rate-of-return';
 import {portfolioValues, PortfolioValuesResult} from './computed/portfolio-values';
 import {RebasedPortfolioValue} from './computed/rebased-portfolio-value.type';
 import {PortfolioReturnsKpis, portfolioReturnsKpis} from './computed/portfolio-returns-kpis';
-import {DataRanges, dataRanges} from './computed/data-ranges';
+import {DateRanges, dateRanges} from './computed/date-ranges';
 import {setShowInvestedCapital} from './methods/set-show-invested-capital';
 import {setAddCashToValueAbsolute} from './methods/set-add-cash-to-value-absolute';
 import {selectedPortfolioCurrency, selectedPortfolioIds} from '../../../store/portfolio/portfolio.selector';
@@ -28,7 +28,7 @@ import {BenchmarkOutcome, benchmarkOutcomes} from './computed/benchmark-outcomes
 export type PortfolioReturnsComputed = {
   benchmarkOutcomes: Signal<BenchmarkOutcome[]>
   benchmarkResult: Signal<BenchmarkResult | [BenchmarkResult, BenchmarkResult] | null>
-  dataRanges: Signal<DataRanges>
+  dateRanges: Signal<DateRanges>
   portfolioValues: Signal<RebasedPortfolioValue[]>
   extendedInternalRateOfReturn: Signal<number>
   filteredPortfolioValues: Signal<boolean>
@@ -39,7 +39,7 @@ export type PortfolioReturnsComputed = {
 export type PortfolioReturnsMethods = {
   setAddCashToValueAbsolute: (addCashToValueAbsolute: boolean) => void
   setBenchmark: (benchmark: Benchmark | null) => void
-  setDataRange: (dataRange: DataRange) => void
+  setDateRange: (dateRange: DateRange) => void
   setShowInvestedCapital: (showInvestedCapital: boolean) => void
 };
 
@@ -47,7 +47,7 @@ export type PortfolioReturnsState = {
   addCashToValueAbsolute: boolean
   benchmark: Benchmark | null
   benchmarkPrices: HistoricalSecurityPrice[]
-  dataRange: DataRange
+  dateRange: DateRange
   showInvestedCapital: boolean
   transactions: TransactionRead[]
 };
@@ -56,7 +56,7 @@ const initialState: PortfolioReturnsState = {
   addCashToValueAbsolute: true,
   benchmark: null,
   benchmarkPrices: [],
-  dataRange: 'max',
+  dateRange: 'max',
   showInvestedCapital: true,
   transactions: []
 } as const;
@@ -75,7 +75,7 @@ export const PortfolioReturnsStore = signalStore(
     return {
       benchmarkOutcomes: benchmarkOutcomes(benchmarkResultSignal, portfolioValuesSignal, isRebasedSignal),
       benchmarkResult: benchmarkResultSignal,
-      dataRanges: dataRanges(globalStore, portfolioValuesSignal),
+      dateRanges: dateRanges(globalStore, portfolioValuesSignal),
       portfolioValues: portfolioValuesSignal,
       extendedInternalRateOfReturn: extendedInternalRateOfReturn(globalStore),
       filteredPortfolioValues: isRebasedSignal,
@@ -87,7 +87,7 @@ export const PortfolioReturnsStore = signalStore(
     return {
       setAddCashToValueAbsolute: (addCashToValueAbsolute: boolean): void => setAddCashToValueAbsolute(signalStore, addCashToValueAbsolute),
       setBenchmark: (benchmark: Benchmark | null): void => setBenchmark(signalStore, benchmark),
-      setDataRange: (dataRange: DataRange): void => setDataRange(signalStore, dataRange),
+      setDateRange: (dateRange: DateRange): void => setDateRange(signalStore, dateRange),
       setShowInvestedCapital: (showInvestedCapital: boolean): void => setShowInvestedCapital(signalStore, showInvestedCapital)
     };
   }),

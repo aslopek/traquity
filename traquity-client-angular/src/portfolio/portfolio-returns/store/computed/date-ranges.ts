@@ -6,32 +6,32 @@ import {portfolioReturns as portfolioReturnsSelector} from '../../../../store/po
 import {format} from 'date-fns';
 import {RebasedPortfolioValue} from './rebased-portfolio-value.type';
 
-export type DataRanges = {
+export type DateRanges = {
   firstDate: string
-  firstDateInDataRange: string
-  lastDateInDataRange: string
+  firstDateInDateRange: string
+  lastDateInDateRange: string
 };
 
-export function dataRanges(globalStore: Store<AppState>,
-                           portfolioValuesSignal: Signal<RebasedPortfolioValue[]>): Signal<DataRanges> {
+export function dateRanges(globalStore: Store<AppState>,
+                           portfolioValuesSignal: Signal<RebasedPortfolioValue[]>): Signal<DateRanges> {
   const portfolioReturns: Signal<PortfolioReturns | null> = globalStore.selectSignal(portfolioReturnsSelector);
 
-  return computed<DataRanges>((): DataRanges => {
+  return computed<DateRanges>((): DateRanges => {
     const portfolioValues = portfolioReturns()?.values ?? [];
     const filteredPortfolioValues: RebasedPortfolioValue[] = portfolioValuesSignal();
 
     if (portfolioValues.length === 0 || filteredPortfolioValues.length === 0) {
       return {
         firstDate: format(new Date(), 'yyyy-MM-dd'),
-        firstDateInDataRange: format(new Date(), 'yyyy-MM-dd'),
-        lastDateInDataRange: format(new Date(), 'yyyy-MM-dd')
+        firstDateInDateRange: format(new Date(), 'yyyy-MM-dd'),
+        lastDateInDateRange: format(new Date(), 'yyyy-MM-dd')
       };
     }
 
     return {
       firstDate: portfolioValues[0].date,
-      firstDateInDataRange: filteredPortfolioValues[0].date,
-      lastDateInDataRange: filteredPortfolioValues[filteredPortfolioValues.length - 1].date,
+      firstDateInDateRange: filteredPortfolioValues[0].date,
+      lastDateInDateRange: filteredPortfolioValues[filteredPortfolioValues.length - 1].date,
     };
   });
 }

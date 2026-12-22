@@ -8,7 +8,7 @@
                 <span class="tq-value">{{ data.investedCapital | tqCurrency:currency() }}</span>
             }
             <span class="kpi__caption tq-numeric">
-                Since {{ dataRanges().firstDateInDataRange | tqDate }}
+                Since {{ dateRanges().firstDateInDateRange | tqDate }}
             </span>
         </article>
 
@@ -20,7 +20,7 @@
                 <span class="tq-value">{{ data.valueAbsolute | tqCurrency:currency() }}</span>
             }
             <span class="kpi__caption tq-numeric">
-                On {{ dataRanges().lastDateInDataRange | tqDate }}
+                On {{ dateRanges().lastDateInDateRange | tqDate }}
             </span>
         </article>
 
@@ -36,7 +36,7 @@
                 </span>
             }
             <span class="kpi__caption tq-numeric">
-                Since {{ dataRanges().firstDateInDataRange | tqDate }}
+                Since {{ dateRanges().firstDateInDateRange | tqDate }}
             </span>
         </article>
 
@@ -55,7 +55,7 @@
                 }
             </span>
             <span class="kpi__caption tq-numeric">
-                Since {{ dataRanges().firstDateInDataRange | tqDate }}
+                Since {{ dateRanges().firstDateInDateRange | tqDate }}
             </span>
         </article>
 
@@ -65,7 +65,7 @@
             <span class="tq-section-label">XIRR</span>
             <span class="tq-value">{{ xirr() | tqPercent:'1.2-2':true }}</span>
             <span class="kpi__caption tq-numeric">
-                Since {{ dataRanges().firstDate | tqDate }}
+                Since {{ dateRanges().firstDate | tqDate }}
             </span>
         </article>
 
