@@ -16,7 +16,7 @@ import {DataRange, fromDateRange} from '../../../common/types/data-range';
 import {ConfigApi} from '../../../gen/api/configuration';
 import {HistoricalSecurityPrice, HistoricalSecurityPriceApi,} from '../../../gen/api/historical-security-price';
 import {AppState} from '../../../store/app.state';
-import {selectedDepotCurrency} from '../../../store/depot/depot.selector';
+import {selectedPortfolioCurrency} from '../../../store/portfolio/portfolio.selector';
 import {NotificationActions} from '../../../store/notification/notification.actions';
 import {HistoricalPriceChartPipe} from './historical-price-chart.pipe';
 
@@ -58,7 +58,7 @@ export class HistoricalPriceChartComponent implements OnDestroy, OnInit {
     private readonly configApi: ConfigApi,
     private readonly store: Store<AppState>
   ) {
-    this.selectedCurrency = signal(store.selectSignal(selectedDepotCurrency)());
+    this.selectedCurrency = signal(store.selectSignal(selectedPortfolioCurrency)());
   }
 
   @Input({

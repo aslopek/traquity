@@ -11,7 +11,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import de.as.traquity.common.error.InternalServerErrorException;
-import de.as.traquity.depot.transaction.Transaction;
+import de.as.traquity.portfolio.transaction.Transaction;
 import de.as.traquity.price.security.historical.HistoricalSecurityPriceService;
 import de.as.traquity.security.api.model.StockSplitDto;
 import integration.IntegrationTest;

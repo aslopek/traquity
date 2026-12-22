@@ -1,6 +1,6 @@
 import {Routes} from '@angular/router';
 import {ConfigureComponent} from './configure/configure.component';
-import {DepotPageComponent} from '../depot/depot-page/depot-page.component';
+import {PortfolioPageComponent} from '../portfolio/portfolio-page/portfolio-page.component';
 import {DividendsPageComponent} from '../dividends/dividends-page/dividends-page.component';
 import {InsecureComponent} from './insecure/insecure.component';
 import {SecurityPageComponent} from '../security/security-page/security-page.component';
@@ -28,7 +28,7 @@ export const routes: Routes = [
     canActivate: [startupPhaseGuard],
     children: [
       {path: 'securities', component: SecurityPageComponent},
-      {path: 'depots', component: DepotPageComponent},
+      {path: 'portfolios', component: PortfolioPageComponent},
       {path: 'dividends', component: DividendsPageComponent},
       {path: 'settings', component: SettingsPageComponent},
       {path: '', pathMatch: 'full', redirectTo: 'securities'}

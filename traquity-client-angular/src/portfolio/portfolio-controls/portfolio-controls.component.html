@@ -1,0 +1,21 @@
+@let portfolios = selectedPortfolios();
+@if (portfolios.length > 0) {
+    <button class="portfolio-controls__logo"
+            type="button"
+            [attr.aria-label]="'Change logo for ' + portfolios[0].name"
+            matTooltip="Change logo for {{ portfolios[0].name }}"
+            (click)="portfolioLogoInput.click()">
+        <input #portfolioLogoInput
+               (change)="updateLogo($event)"
+               accept="image/png"
+               class="portfolio-controls__file-input"
+               type="file">
+        @if (portfolios[0]._links.logo != null) {
+            <tq-icon [src]="portfolios[0].id | portfolioLogoUrl"></tq-icon>
+        } @else {
+            <mat-icon fontIcon="photo"></mat-icon>
+        }
+    </button>
+}
+
+<app-portfolio-select class="portfolio-controls__select"></app-portfolio-select>

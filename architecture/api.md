@@ -27,27 +27,25 @@ whole benefit lands on the Java side. Jackson serializes `BigDecimal` unquoted, 
 changes is that a value written as `123.10` no longer comes back as `123.09999999999999`. Third-party clients in languages that
 parse JSON numbers into doubles get no protection from this, which is a property of JSON rather than of this API.
 
-## ADR-002: Amounts do not carry a currency; the depot selection defines it
+## ADR-002: Amounts have no currency of their own; the portfolio selection defines it
 
 **Status:** ACCEPTED
 
-**Decision:** Responses aggregating over a set of depots — `/depot-dividends`, `/depot-performance`, `/depot-performance/income`,
-`/depot-positions` and the transaction endpoints — do not repeat a currency next to each amount, and no currency field is added to
-`Dividends`, `Performance`, `DepotPerformance`, `DepotValue` or `TransactionRead`. Where a response already carries a currency it
-keeps it.
+**Decision:** Responses aggregating over a set of portfolios — `/portfolio-dividends`, `/portfolio-returns`, `/portfolio-returns/income`,
+`/portfolio-positions` and the transaction endpoints — do not repeat a currency next to each amount, and no currency field is added to
+`Dividends`, `Performance`, `PortfolioReturns`, `PortfolioValue` or `TransactionRead`. Where a response already has a currency it keeps it.
 
-**Rationale:** Every one of these endpoints requires the client to name the depots it is asking about, and rejects a selection whose
-depots do not all share a currency with `400`. The currency of the answer is therefore always exactly the currency of the depots the
-client itself selected, and the client necessarily holds that already — it had to fetch the depots to have their IDs. Repeating it
+**Rationale:** Every one of these endpoints requires the client to name the portfolios it is asking about, and rejects a selection whose
+portfolios do not all share a currency with `400`. The currency of the answer is therefore always exactly the currency of the portfolios the
+client itself selected, and the client necessarily holds that already — it had to fetch the portfolios to have their IDs. Repeating it
 per amount would be denormalization of a value the caller supplied.
 
 **Consequences, accepted:**
 
-An amount taken out of its response — logged, cached, forwarded — is no longer self-describing, and a consumer that does this must
-carry the currency alongside it. The retained occurrences are deliberate rather than inconsistent, and each is a value that is *not*
-derivable from the request: `Lot.currency` and `DepotComposition.currency` are the aggregate root of their response rather than a
-per-amount repetition, and `HistoricalSecurityPrice.currency` reports the currency the prices were actually converted *to*, which
-may differ from the one requested.
+An amount taken out of its response — logged, cached, forwarded — is no longer self-describing, and a consumer that does this must keep the
+currency alongside it. The retained occurrences are deliberate, not inconsistent, and each is a value that is *not* derivable from the
+request: `Lot.currency` and `PortfolioComposition.currency` are the aggregate root of their response and not a per-amount repetition, and
+`HistoricalSecurityPrice.currency` reports the currency the prices were actually converted *to*, which may differ from the one requested.
 
 ## ADR-003: Single-value state with no merge semantics is last-write-wins
 
@@ -56,7 +54,7 @@ may differ from the one requested.
 **Decision:** Two resources mutate without a `version` and declare no `409`, where every other mutation in the API is guarded by
 optimistic locking:
 
-- `PUT`/`DELETE` on `/depots/{id}/logo` and `/securities/{id}/logo`
+- `PUT`/`DELETE` on `/portfolios/{id}/logo` and `/securities/{id}/logo`
 - `PUT` on `/notifications/dividend-announcements/{id}`, whose only writable field is the `isNew` read flag
 
 **Rationale:** For logos, the body is binary `image/png`, so it would have to travel in a header or query parameter, which is a worse
@@ -71,11 +69,11 @@ Therefore, when two racing writes occur, the outcome will be the same no matter 
 **Status:** ACCEPTED
 
 **Decision:** Deleting something that is not there is `204` when the resource is a value hanging off a parent — a logo, a client
-config key, a client's whole config — and `404` when the resource is an entity with its own identity and lifecycle: depots,
+config key, a client's whole config — and `404` when the resource is an entity with its own identity and lifecycle: portfolios,
 securities, transactions, security groups, data sources, announcement configs.
 
 **Rationale:** The two cases answer different questions. For a value resource the caller is expressing a desired end state ("this
-depot has no logo"), and reporting failure for a state that already holds would force every caller to pre-check. For an entity the
+portfolio has no logo"), and reporting failure for a state that already holds would force every caller to pre-check. For an entity the
 caller is naming a specific thing, and a `404` is the only way to tell them that the thing they named does not exist — which for a
 delete is precisely the case where silence is dangerous, because the caller may be deleting the wrong ID.
 
@@ -92,10 +90,9 @@ does not do that for it.
 **Decision:**
 
 - **Paths** are kebab-case throughout, including compound words: `/historical-prices`, not `/historicalprices`.
-- **Depot-scoped aggregate collections** are prefixed with the resource they aggregate over: `/depot-positions`,
-  `/depot-performance`, `/depot-dividends`.
-- **Query parameters carrying identifiers** are named `<resource>Ids`: `depotIds`, `securityIds` — never the bare plural resource
-  name.
+- **Portfolio-scoped aggregate collections** are prefixed with the resource they aggregate over: `/portfolio-positions`,
+  `/portfolio-returns`, `/portfolio-dividends`.
+- **Query parameters holding identifiers** are named `<resource>Ids`: `portfolioIds`, `securityIds` — never the bare plural resource name.
 - **A quantity qualified as absolute or relative** puts the quantity first and the qualifier last: `buyInAbsolute`,
   `currentSizeRelative`, `performanceAbsolute`, `performanceRelative`.
 - **Operation IDs** are `get*` / `create*` / `update*` / `delete*`, with `set*` reserved for `PUT` on a value resource that carries
@@ -144,8 +141,8 @@ No spec declares a `securityScheme` or a `security` block yet, because the mecha
   been registered for less than it just attempted.
 
 Neither of these arriving is a major release; both are announced here, at 1.0.0. What remains a major release is a **tenant concept**:
-there is no user, account or tenant anywhere in the model — no owner on `Depot` or any other aggregate root, no request scoping beyond the
-IDs a caller passes itself — and that is not planned.
+there is no user, account or tenant anywhere in the model — no owner on `Portfolio` or any other aggregate root, no request scoping beyond
+the IDs a caller passes itself — and that is not planned.
 
 **Rationale:** The shipped product is a single-user desktop app whose backend binds `127.0.0.1` and lives and dies with its window, so
 today the process boundary is the access control: any process that can reach the loopback interface can call the API. But the specs are a
@@ -161,9 +158,10 @@ What is deliberately *not* on the contract is `429`. Rate limiting is a property
 throttles nothing.
 
 Tenancy is the opposite case, and the difference is where it lands. Authentication puts a layer in front of the endpoints; a tenant changes
-what the endpoints *mean*. `GET /depots` stops being "the depots" and becomes "this tenant's depots", every aggregate root grows an owner,
-and no client written against the current model keeps working merely by sending one more header. That is a redesign of the resource model,
-not a convention breached by accident, so ADR-013's patch rule has nothing to say about it and the major update is the honest answer.
+what the endpoints *mean*. `GET /portfolios` stops being "the portfolios" and becomes "this tenant's portfolios", every aggregate root grows
+an owner, and no client written against the current model keeps working merely by sending one more header. That is a redesign of the
+resource model, not a convention breached by accident, so ADR-013's patch rule has nothing to say about it and the major update is the
+honest answer.
 
 **Consequences, accepted:**
 
@@ -228,9 +226,9 @@ with a value a client may legitimately store.
 
 **Status:** ACCEPTED
 
-**Decision:** Two collection endpoints paginate — `GET /securities` and `GET /depots/{depotId}/transactions` — through optional `page`
-(zero-based, default `0`) and `pageSize` query parameters, answering with a `Paginated<X>Read` wrapper carrying `total`, `currentPage`,
-`lastPage`, `pageSize` and `items`. Every other collection endpoint answers with a bare array.
+**Decision:** Two collection endpoints paginate — `GET /securities` and `GET /portfolios/{portfolioId}/transactions` — through optional
+`page` (zero-based, default `0`) and `pageSize` query parameters, answering with a `Paginated<X>Read` wrapper holding `total`,
+`currentPage`, `lastPage`, `pageSize` and `items`. Every other collection endpoint answers with a bare array.
 
 An endpoint added later paginates if and only if all three of these hold:
 
@@ -239,19 +237,19 @@ An endpoint added later paginates if and only if all three of these hold:
 3. the collection is a stored list read out, rather than a whole computed per request.
 
 **Rationale:** The two paginated collections are the ones that only ever grow: every security a user ever adds, every transaction they ever
-record. The unpaginated ones are bounded by something the caller already holds or already narrows — the positions of the depots named in
-`depotIds`, the configured data sources, the supported currencies — or by a filter the request carries, the way
+record. The unpaginated ones are bounded by something the caller already holds or already narrows — the positions of the portfolios named in
+`portfolioIds`, the configured data sources, the supported currencies — or by a filter in the request, the way
 `GET /securities/{securityId}/historical-prices` does with `startDate`, which is a better instrument than a page number for a series a
 client wants a date range of anyway.
 
 Two collections look like candidates on size alone, and each fails a different clause:
 
-- **`GET /depot-performance`** returns one value per weekday since the first transaction and takes no date range, so it satisfies the
-  first two clauses and fails the third: it is not a stored list being read. The endpoint answers by replaying every transaction of the
-  selected depots, which is what lets a client ask for *any* combination of depots rather than only the combinations someone thought to
-  precompute. Each day's value is derived from the day before it, so no page could be produced without producing every page before it —
-  pagination would repeat the entire replay per request, add round trips, and hand the client fragments of a series it needs whole to draw
-  one chart. It would cost more than it saves on both sides.
+- **`GET /portfolio-returns`** returns one value per weekday since the first transaction and takes no date range, so it satisfies the first
+  two clauses and fails the third: it is not a stored list being read. The endpoint answers by replaying every transaction of the selected
+  portfolios, which is what lets a client ask for *any* combination of portfolios, not only the combinations someone thought to precompute.
+  Each day's value is derived from the day before it, so no page could be produced without producing every page before it — pagination would
+  repeat the entire replay per request, add round trips, and hand the client fragments of a series it needs whole to draw one chart. It
+  would cost more than it saves on both sides.
 - **`GET /notifications/dividend-announcements`** fails the first clause: it never accumulates, because it is an announcement for a payment
   that has not happened yet, so the collection holds what lies ahead rather than a history and is bounded by that and the securities
   configured for announcements.
@@ -273,13 +271,13 @@ array changes its response from an array to a wrapper and breaks every client th
 
 **Status:** ACCEPTED
 
-**Decision:** Endpoints describing the running backend process rather than the user's portfolio live in a spec of their own, `admin.yaml`,
-under an `/admin` prefix: `/admin/pid`, `/admin/dev-mode`, `/admin/database` and `/admin/third-party-licenses`. They remain part of the
-same public API and are not hidden from the third parties ADR-013 addresses.
+**Decision:** Endpoints describing the running backend process, not the data in the user's database, live in a spec of their own,
+`admin.yaml`, under an `/admin` prefix: `/admin/pid`, `/admin/dev-mode`, `/admin/database` and `/admin/third-party-licenses`. They remain
+part of the same public API and are not hidden from the third parties ADR-013 addresses.
 
 Which spec a new endpoint belongs in is decided by what it describes: the process serving the request and the machine under it — its
-identity, its mode, its database connection, the dependencies it was built from — is `admin.yaml`; anything describing the portfolio, or
-configuration traveling with the database file, is a domain spec.
+identity, its mode, its database connection, the dependencies it was built from — is `admin.yaml`; anything describing the data in the
+user's database, or configuration traveling with the database file, is a domain spec.
 
 **Rationale:** The split makes optionality expressible rather than only documentable. A deployment that cannot honestly serve host-process
 endpoints now omits one file instead of a subset of one, and the omission is stated by the file it does not ship rather than by a caveat
@@ -292,7 +290,7 @@ elsewhere cannot fake a PID or an H2 console, and pretending the endpoints do no
 **Consequences, accepted:**
 
 A second spec costs a file, a `test:admin` script, a client generator and a Maven execution, and every endpoint added from here on has to
-be placed on a boundary ("is this the portfolio or the host?") that is less obvious in the moment than it looks in retrospect. A
+be placed on a boundary ("is this the user's data or the host?") that is less obvious in the moment than it looks in retrospect. A
 misplacement is a breach of this record and, per ADR-013, a patch to correct.
 
 The API remains not implementable in full by an arbitrary deployment, and a client that assumes it is will break against one. Clients
@@ -320,7 +318,7 @@ An opaque map keeps every UI decision on the client side, where adding a prefere
 or having to understand, the first one's.
 
 That the server is the store at all, rather than the client using its own local storage, is what makes preferences travel with the
-database: the settings belong to the portfolio file, not to the machine that happens to open it.
+database: the settings belong to the database file, not to the machine that happens to open it.
 
 **Consequences, accepted:**
 

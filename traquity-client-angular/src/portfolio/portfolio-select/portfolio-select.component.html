@@ -1,0 +1,68 @@
+<div class="portfolio-select">
+    <mat-form-field class="portfolio-select__field"
+                    subscriptSizing="dynamic">
+        <mat-label>Portfolio</mat-label>
+        <mat-select [disabled]="selectionDisabled()"
+                    [value]="selectedPortfolioIds()"
+                    multiple>
+            @if (selectedPortfolios().length > 0) {
+                <mat-select-trigger>
+                    {{ selectedPortfolios()[0].name }}
+                    @if (selectedPortfolios().length > 1) {
+                        <span class="portfolio-select__count">
+                            +{{ selectedPortfolios().length - 1 }} {{ selectedPortfolios().length === 2 ? 'other' : 'others' }}
+                        </span>
+                    }
+                </mat-select-trigger>
+            }
+            @if (availableCurrencies().length > 1) {
+                @for (currency of availableCurrencies(); track currency) {
+                    <mat-optgroup label="{{currency | tqCurrencySymbol}} {{currency}}">
+                        @for (portfolio of allPortfoliosByCurrency()[currency]; track portfolio.id) {
+                            <mat-option (click)="onPortfolioClick(portfolio)"
+                                        [value]="portfolio.id">
+                                <span class="portfolio-select__option">
+                                    @if (portfolio._links.logo != null) {
+                                        <img alt=""
+                                             class="portfolio-select__option-logo"
+                                             [src]="portfolio.id | portfolioLogoUrl"/>
+                                    }
+                                    {{ portfolio.name }}
+                                </span>
+                            </mat-option>
+                        }
+                    </mat-optgroup>
+                }
+            } @else {
+                @for (portfolio of allPortfolios(); track portfolio.id) {
+                    <mat-option (click)="onPortfolioClick(portfolio)"
+                                [value]="portfolio.id">
+                        <span class="portfolio-select__option">
+                            @if (portfolio._links.logo != null) {
+                                <img alt=""
+                                     class="portfolio-select__option-logo"
+                                     [src]="portfolio.id | portfolioLogoUrl"/>
+                            }
+                            {{ portfolio.name }}
+                        </span>
+                    </mat-option>
+                }
+            }
+        </mat-select>
+    </mat-form-field>
+
+    <button (click)="createPortfolio()"
+            mat-icon-button
+            aria-label="Add a new portfolio"
+            matTooltip="Add a new portfolio">
+        <mat-icon fontIcon="add"></mat-icon>
+    </button>
+
+    <button (click)="deletePortfolio()"
+            [disabled]="selectedPortfolios().length === 0"
+            mat-icon-button
+            aria-label="Delete the selected portfolio"
+            matTooltip="{{selectedPortfolios().length > 0 ? 'Delete ' + selectedPortfolios()[0].name : ''}}">
+        <mat-icon fontIcon="delete"></mat-icon>
+    </button>
+</div>

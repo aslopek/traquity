@@ -1,8 +1,8 @@
-import {Lot} from '../gen/api/depot-position';
+import {Lot} from '../gen/api/portfolio-position';
 
 export function lotFactory(overrides?: Partial<Lot>): Lot {
   return {
-    depotId: 1,
+    portfolioId: 1,
     securityId: 1,
     currency: 'EUR',
     date: '2024-01-15',

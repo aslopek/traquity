@@ -16,7 +16,7 @@ describe('appConfigReducer', (): void => {
         christmasTheme: false,
         dateFormat: 'dd.MM.yyyy',
         hideAbsoluteValues: false,
-        openPage: 'depots',
+        openPage: 'portfolios',
         sideMenuOpen: true,
         locales: {
           currency: 'de-DE',

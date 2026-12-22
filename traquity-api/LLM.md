@@ -29,7 +29,7 @@ OpenAPI 3.0.3 specs — source of truth for the TraQuity HTTP API. Specs plus va
 - A new domain gets: a top-level `info`/`servers` block, tags matching the domain name, locally-defined `Id`/`Version` schemas, and
   a test script in `package.json`.
 - An endpoint describing the running backend process (identity, mode, DB connection, build deps) belongs in `admin.yaml`, under
-  `/admin` (ADR-011). Everything describing the portfolio, or config traveling with the DB file, belongs in a domain spec.
+  `/admin` (ADR-011). Everything describing the data in the DB, or config traveling with the DB file, belongs in a domain spec.
 - `PUT` on a version-carrying resource declares a `409` ("Optimistic Lock failed"). `DELETE` never does.
 - Never declare `500`. Any endpoint can fail unexpectedly regardless.
 - A collection endpoint answers "there is nothing" with `200` and an empty array (`minItems: 0`), never `204`/`404`. `404` on a
@@ -41,7 +41,7 @@ OpenAPI 3.0.3 specs — source of truth for the TraQuity HTTP API. Specs plus va
 - Every operation declares `401` and `403` (ADR-007), each a `$ref` into that spec's own `components/responses`
   (`Unauthorized`, `Forbidden`) — copy the two responses into a new spec, never reach into another file. Never declare `429`.
 - Naming (ADR-005): kebab-case paths, including compound words (`/historical-prices`); scoped aggregates prefixed with what
-  they aggregate over (`/depot-positions`); identifier query params named `<resource>Ids`; a quantity qualified as absolute/relative
+  they aggregate over (`/portfolio-positions`); identifier query params named `<resource>Ids`; a quantity qualified as absolute/relative
   written quantity-first (`performanceAbsolute`); operation IDs `get*`/`create*`/`update*`/`delete*`, `set*` reserved for a `PUT` on
   a versionless value resource, never `is*` for a `GET`; schema names singular.
 - A resource that can be created and updated gets the `Create`/`Update`/`Read` triple. `Update` is `Create` plus `version`, `Read`
