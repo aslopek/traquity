@@ -147,7 +147,7 @@ components:
       required:
         - securityIds
         - displayName
-        - count
+        - quantity
         - purchaseValueAbsolute
         - purchaseValueRelative
         - marketValueAbsolute
@@ -172,7 +172,7 @@ components:
           example: Microsoft
         securityGroupId:
           $ref: '#/components/schemas/Id'
-        count:
+        quantity:
           type: number
           nullable: false
         purchaseValueAbsolute:
@@ -217,7 +217,7 @@ components:
         - date
         - time
         - holdingPeriodInDays
-        - count
+        - quantity
         - purchaseValueAbsolute
         - fee
         - tax
@@ -241,7 +241,7 @@ components:
           type: integer
           format: int64
           nullable: false
-        count:
+        quantity:
           type: number
           nullable: false
         purchaseValueAbsolute:

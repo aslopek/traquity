@@ -15,7 +15,7 @@ export type TransactionPrefill = {
   securityId: number | null
   date: Date | null
   time: string
-  securityCountOriginal: string
+  quantityOriginal: string
   grossValue: string
   tax: string
   fee: string

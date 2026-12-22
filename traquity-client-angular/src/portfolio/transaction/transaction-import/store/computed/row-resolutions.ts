@@ -33,11 +33,11 @@ export function rowResolutions(signalStore: ReadableSignalStore<TransactionImpor
         return {rowIndex: row.index, status: 'unresolvable', reason: 'Invalid date'};
       }
 
-      const countColumn: number | undefined = columnMapping.securityCountOriginal;
+      const quantityColumn: number | undefined = columnMapping.quantityOriginal;
       const grossValueColumn: number | undefined = columnMapping.grossValue;
-      const countCell: string = countColumn !== undefined ? (row.values[countColumn] ?? '') : '';
+      const quantityCell: string = quantityColumn !== undefined ? (row.values[quantityColumn] ?? '') : '';
       const grossValueCell: string = grossValueColumn !== undefined ? (row.values[grossValueColumn] ?? '') : '';
-      if (parseDecimal(countCell, decimalSeparator) === null || parseDecimal(grossValueCell, decimalSeparator) === null) {
+      if (parseDecimal(quantityCell, decimalSeparator) === null || parseDecimal(grossValueCell, decimalSeparator) === null) {
         return {rowIndex: row.index, status: 'unresolvable', reason: 'Invalid number'};
       }
 

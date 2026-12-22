@@ -137,7 +137,7 @@
                 </td>
             </ng-container>
 
-            <ng-container matColumnDef="count">
+            <ng-container matColumnDef="quantity">
                 <th *matHeaderCellDef
                     class="transaction-table__numeric"
                     mat-header-cell>
@@ -146,14 +146,14 @@
                 <td *matCellDef="let row"
                     class="transaction-table__numeric tq-numeric"
                     mat-cell
-                    matTooltip="{{ !hideAbsoluteValues && row.securityCountSplitAdjusted ? 'Original Quantity: ' + row.securityCountOriginal : null }}">
+                    matTooltip="{{ !hideAbsoluteValues && row.quantitySplitAdjusted ? 'Original Quantity: ' + row.quantityOriginal : null }}">
                     @if (transactionPageStore.editedTransactionId() === row.id) {
-                        <app-table-input-field [value]="getSecurityCount(row)"
-                                               [invalid]="!countValid"
-                                               (updateValue)="setCount($event)">
+                        <app-table-input-field [value]="getQuantity(row)"
+                                               [invalid]="!quantityValid"
+                                               (updateValue)="setQuantity($event)">
                         </app-table-input-field>
                     } @else {
-                        {{ getSecurityCount(row) + (row.securityCountSplitAdjusted ? '*' : '') }}
+                        {{ getQuantity(row) + (row.quantitySplitAdjusted ? '*' : '') }}
                     }
                 </td>
             </ng-container>
@@ -254,7 +254,7 @@
                         <button mat-icon-button
                                 aria-label="Save"
                                 matTooltip="Save"
-                                [disabled]="!countValid"
+                                [disabled]="!quantityValid"
                                 (click)="updateTransaction(row)">
                             <mat-icon fontIcon="save"></mat-icon>
                         </button>

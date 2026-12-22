@@ -4,7 +4,7 @@ export function collectedTransactionFactory(overrides: Partial<CollectedTransact
   return {
     path: '/statements/settlement.pdf',
     isin: 'US0378331005',
-    draft: {date: '2024-02-02', transactionType: 'BUY', securityCountOriginal: 10, grossValue: 1700},
+    draft: {date: '2024-02-02', transactionType: 'BUY', quantityOriginal: 10, grossValue: 1700},
     ...overrides
   };
 }

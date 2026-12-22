@@ -1,24 +1,24 @@
 import {TransactionRead, TransactionUpdate} from '../../gen/api/portfolio-transaction';
 
 export type TransactionUpdateValues = {
-  count: number
+  quantity: number
   grossValue: number
   tax: number | undefined
   fee: number | undefined
 };
 
 export function toTransactionUpdate(transaction: TransactionRead, values: TransactionUpdateValues): TransactionUpdate {
-  const counts: Pick<TransactionUpdate, 'securityCountOriginal' | 'securityCountSplitAdjusted'> =
-    transaction.securityCountSplitAdjusted == null
+  const quantities: Pick<TransactionUpdate, 'quantityOriginal' | 'quantitySplitAdjusted'> =
+    transaction.quantitySplitAdjusted == null
       ? {
-        securityCountOriginal: values.count
+        quantityOriginal: values.quantity
       } : {
-        securityCountOriginal: transaction.securityCountOriginal / transaction.securityCountSplitAdjusted * values.count,
-        securityCountSplitAdjusted: values.count
+        quantityOriginal: transaction.quantityOriginal / transaction.quantitySplitAdjusted * values.quantity,
+        quantitySplitAdjusted: values.quantity
       };
   return {
     ...transaction,
-    ...counts,
+    ...quantities,
     grossValue: values.grossValue,
     tax: values.tax === 0 ? undefined : values.tax,
     fee: values.fee === 0 ? undefined : values.fee

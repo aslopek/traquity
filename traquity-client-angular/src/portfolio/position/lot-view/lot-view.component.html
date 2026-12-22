@@ -52,7 +52,7 @@
                 <span class="lot__value tq-numeric">
                     {{ lot.marketValueAbsolute | tqCurrency : lot.currency }}
                     <span class="lot__sub-value">
-                        {{ lot.count | tqDecimal : '1.0-10' }} × {{ lot.marketValueAbsolute / lot.count | tqCurrency : lot.currency }}
+                        {{ lot.quantity | tqDecimal : '1.0-10' }} × {{ lot.marketValueAbsolute / lot.quantity | tqCurrency : lot.currency }}
                     </span>
                 </span>
             </div>

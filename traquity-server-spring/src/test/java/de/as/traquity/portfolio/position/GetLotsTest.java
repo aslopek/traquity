@@ -76,7 +76,7 @@ class GetLotsTest {
     assertThat(lot.getDate()).isEqualTo(LocalDate.of(2020, NOVEMBER, 10));
     assertThat(lot.getTime()).isEqualTo("19:59:12");
     assertThat(lot.getHoldingPeriodInDays()).isEqualTo(1147);
-    assertThat(lot.getCount()).isEqualByComparingTo("27");
+    assertThat(lot.getQuantity()).isEqualByComparingTo("27");
     assertThat(lot.getPurchaseValueAbsolute()).isEqualByComparingTo("3483.68");
     assertThat(lot.getTax()).isEqualByComparingTo(ZERO);
     assertThat(lot.getFee()).isEqualTo("10");
@@ -93,7 +93,7 @@ class GetLotsTest {
     assertThat(lot.getDate()).isEqualTo(LocalDate.of(2021, APRIL, 26));
     assertThat(lot.getTime()).isEqualTo("16:57:56");
     assertThat(lot.getHoldingPeriodInDays()).isEqualTo(980);
-    assertThat(lot.getCount()).isEqualByComparingTo("27");
+    assertThat(lot.getQuantity()).isEqualByComparingTo("27");
     assertThat(lot.getPurchaseValueAbsolute()).isEqualByComparingTo("3737.48");
     assertThat(lot.getTax()).isEqualByComparingTo(ZERO);
     assertThat(lot.getFee()).isEqualTo("10");
@@ -115,7 +115,7 @@ class GetLotsTest {
     assertThat(lot.getPortfolioId()).isEqualTo(PURCHASE_VALUE_ZERO);
     assertThat(lot.getSecurityId()).isEqualTo(GOOGL);
     assertThat(lot.getDate()).isEqualTo(LocalDate.of(2020, MARCH, 13));
-    assertThat(lot.getCount()).isEqualByComparingTo("40");
+    assertThat(lot.getQuantity()).isEqualByComparingTo("40");
     assertThat(lot.getPurchaseValueAbsolute()).isEqualByComparingTo(ZERO);
     // current price 126.76 EUR
     assertThat(lot.getMarketValueAbsolute()).isEqualByComparingTo("5070.4");
@@ -143,7 +143,7 @@ class GetLotsTest {
     assertThat(lot.getDate()).isEqualTo(LocalDate.of(2020, NOVEMBER, 10));
     assertThat(lot.getTime()).isEqualTo("19:59:12");
     assertThat(lot.getHoldingPeriodInDays()).isEqualTo(1147);
-    assertThat(lot.getCount()).isEqualByComparingTo("27");
+    assertThat(lot.getQuantity()).isEqualByComparingTo("27");
     assertThat(lot.getPurchaseValueAbsolute()).isEqualByComparingTo("3483.68");
     assertThat(lot.getTax()).isEqualByComparingTo(ZERO);
     assertThat(lot.getFee()).isEqualTo("10");
@@ -159,7 +159,7 @@ class GetLotsTest {
     assertThat(lot.getDate()).isEqualTo(LocalDate.of(2021, APRIL, 26));
     assertThat(lot.getTime()).isEqualTo("16:57:56");
     assertThat(lot.getHoldingPeriodInDays()).isEqualTo(980);
-    assertThat(lot.getCount()).isEqualByComparingTo("27");
+    assertThat(lot.getQuantity()).isEqualByComparingTo("27");
     assertThat(lot.getPurchaseValueAbsolute()).isEqualByComparingTo("3737.48");
     assertThat(lot.getTax()).isEqualByComparingTo(ZERO);
     assertThat(lot.getFee()).isEqualTo("10");
@@ -236,7 +236,7 @@ class GetLotsTest {
       WHERE id = 5;
       
       UPDATE transaction
-      SET security_count_split_adjusted = '31.5',
+      SET quantity_split_adjusted = '31.5',
           date = '2020-11-11' -- transaction must be after transaction 5
       WHERE id = 4;
       """)
@@ -255,7 +255,7 @@ class GetLotsTest {
     assertThat(lot.getDate()).isEqualTo(LocalDate.of(2020, NOVEMBER, 10));
     assertThat(lot.getTime()).isEqualTo("19:59:12");
     assertThat(lot.getHoldingPeriodInDays()).isEqualTo(1147);
-    assertThat(lot.getCount()).isEqualByComparingTo("22.5");
+    assertThat(lot.getQuantity()).isEqualByComparingTo("22.5");
     assertThat(lot.getPurchaseValueAbsolute()).isCloseTo(new BigDecimal("2903.0667"), ACCURACY_ONE_THOUSANDTH);
     assertThat(lot.getTax()).isCloseTo(new BigDecimal("41.6667"), ACCURACY_ONE_THOUSANDTH);
     assertThat(lot.getFee()).isCloseTo(new BigDecimal("8.3333"), ACCURACY_ONE_THOUSANDTH);
@@ -272,7 +272,7 @@ class GetLotsTest {
     assertThat(lot.getDate()).isEqualTo(LocalDate.of(2021, APRIL, 26));
     assertThat(lot.getTime()).isEqualTo("16:57:56");
     assertThat(lot.getHoldingPeriodInDays()).isEqualTo(980);
-    assertThat(lot.getCount()).isEqualByComparingTo("27");
+    assertThat(lot.getQuantity()).isEqualByComparingTo("27");
     assertThat(lot.getPurchaseValueAbsolute()).isEqualByComparingTo("3737.48");
     assertThat(lot.getTax()).isEqualByComparingTo(ZERO);
     assertThat(lot.getFee()).isEqualTo("10");
@@ -288,7 +288,7 @@ class GetLotsTest {
       INSERT INTO PORTFOLIO(ID, NAME, CURRENCY, CREATED_AT, UPDATED_AT, VERSION)
       VALUES (100, 'D1', 'EUR', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 0),
              (101, 'D2', 'EUR', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 0);
-      INSERT INTO TRANSACTION(ID, DATE, TIME, PORTFOLIO_ID, SECURITY_ID, TRANSACTION_TYPE, SECURITY_COUNT_ORIGINAL, SECURITY_COUNT_SPLIT_ADJUSTED, GROSS_VALUE, TAX, FEE, CREATED_AT, UPDATED_AT, VERSION)
+      INSERT INTO TRANSACTION(ID, DATE, TIME, PORTFOLIO_ID, SECURITY_ID, TRANSACTION_TYPE, QUANTITY_ORIGINAL, QUANTITY_SPLIT_ADJUSTED, GROSS_VALUE, TAX, FEE, CREATED_AT, UPDATED_AT, VERSION)
       VALUES  (3001, '2023-12-01', null, 100, (SELECT ID FROM SECURITY WHERE NAME = 'Hensoldt'), 'BUY', '10', null, '100', null, null, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 0),
               (3002, '2023-12-01', null, 100, (SELECT ID FROM SECURITY WHERE NAME = 'Hensoldt'), 'SELL', '4', null, '48', null, null, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 0),
               --
@@ -304,7 +304,7 @@ class GetLotsTest {
 
     assertThat(lots).hasSize(1);
     assertThat(lots.getFirst().getDate()).isEqualTo(LocalDate.of(2023, DECEMBER, 1));
-    assertThat(lots.getFirst().getCount()).isEqualByComparingTo("6");
+    assertThat(lots.getFirst().getQuantity()).isEqualByComparingTo("6");
     assertThat(lots.getFirst().getPurchaseValueAbsolute()).isEqualByComparingTo("60");
   }
 

@@ -4,7 +4,7 @@ export function extractedTransactionFactory(overrides: Partial<ExtractedTransact
   return {
     transactionType: 'SELL',
     date: '2024-02-02',
-    securityCountOriginal: 10,
+    quantityOriginal: 10,
     grossValue: 1700,
     ...overrides
   };

@@ -9,6 +9,8 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Time;
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
 import lombok.experimental.UtilityClass;
 
 @UtilityClass
@@ -45,7 +47,7 @@ public class TestDataQuery {
   public static long getTradeCountExceptFreeBuys(long securityId, LocalDate date) {
     return getCount("""
         SELECT COUNT(*) FROM TRANSACTION
-        WHERE SECURITY_ID = ? AND DATE = ? AND TRANSACTION_TYPE IN ('BUY', 'SELL') AND SECURITY_COUNT_ORIGINAL > 0
+        WHERE SECURITY_ID = ? AND DATE = ? AND TRANSACTION_TYPE IN ('BUY', 'SELL') AND QUANTITY_ORIGINAL > 0
         AND (TRANSACTION_TYPE = 'SELL' OR GROSS_VALUE <> 0)
         """, securityId, date);
   }
@@ -86,8 +88,8 @@ public class TestDataQuery {
       }
       transaction.setPortfolioId(result.getLong("PORTFOLIO_ID"));
       transaction.setSecurityId(result.getLong("SECURITY_ID"));
-      transaction.setSecurityCountOriginal(result.getBigDecimal("SECURITY_COUNT_ORIGINAL"));
-      transaction.setSecurityCountSplitAdjusted(result.getBigDecimal("SECURITY_COUNT_SPLIT_ADJUSTED"));
+      transaction.setQuantityOriginal(result.getBigDecimal("QUANTITY_ORIGINAL"));
+      transaction.setQuantitySplitAdjusted(result.getBigDecimal("QUANTITY_SPLIT_ADJUSTED"));
       transaction.setGrossValue(result.getBigDecimal("GROSS_VALUE"));
       transaction.setTax(result.getBigDecimal("TAX"));
       transaction.setFee(result.getBigDecimal("FEE"));
@@ -119,8 +121,42 @@ public class TestDataQuery {
     return getCount("SELECT COUNT(*) FROM HISTORICAL_SECURITY_PRICE WHERE SECURITY_ID = ? AND DATE = ?", securityId, date);
   }
 
+  public static List<TableColumn> getColumns(String tableName) {
+    return queryRows("""
+        SELECT COLUMN_NAME, IS_NULLABLE, DATA_TYPE, CHARACTER_MAXIMUM_LENGTH
+        FROM INFORMATION_SCHEMA.COLUMNS
+        WHERE TABLE_SCHEMA = 'PUBLIC' AND TABLE_NAME = ?
+        ORDER BY ORDINAL_POSITION
+        """, result -> new TableColumn(
+        result.getString("COLUMN_NAME"),
+        "YES".equals(result.getString("IS_NULLABLE")),
+        result.getString("DATA_TYPE"),
+        result.getObject("CHARACTER_MAXIMUM_LENGTH", Long.class)), tableName);
+  }
+
   private static long getCount(String sql, Object... parameters) {
     return querySingleRow(sql, result -> result.getLong(1), parameters);
+  }
+
+  /**
+   * Runs {@code sql} as a prepared statement with {@code parameters} bound in order and maps every row of its result.
+   */
+  private static <T> List<T> queryRows(String sql, RowMapper<T> mapper, Object... parameters) {
+    try (Connection connection = DriverManager.getConnection(DB_CONNECTION, DB_USER, DB_PASSWORD);
+        PreparedStatement statement = connection.prepareStatement(sql)) {
+      for (int i = 0; i < parameters.length; i++) {
+        statement.setObject(i + 1, parameters[i]);
+      }
+      List<T> rows = new ArrayList<>();
+      try (ResultSet result = statement.executeQuery()) {
+        while (result.next()) {
+          rows.add(mapper.map(result));
+        }
+      }
+      return rows;
+    } catch (SQLException e) {
+      throw new RuntimeException(e);
+    }
   }
 
   /**

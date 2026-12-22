@@ -118,7 +118,7 @@ function createTransactionExtractor(options) {
     /** @type {ExtractedTransaction | null} */
     const transaction = transactionOfAnswer(parsed.data, tokens);
     if (transaction === null) {
-      log(`${LOG_PREFIX} the answer picked no date, no count or no gross:\n${JSON.stringify(parsed.data)}`);
+      log(`${LOG_PREFIX} the answer picked no date, no quantity or no gross:\n${JSON.stringify(parsed.data)}`);
       return {status: 'failed', message: NOT_A_TRANSACTION};
     }
 

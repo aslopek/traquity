@@ -31,7 +31,7 @@ import {TransactionDeleteComponent} from '../transaction-delete/transaction-dele
 import {TransactionImportComponent} from '../transaction-import/transaction-import.component';
 import {TransactionPdfImportComponent} from '../transaction-pdf-import/transaction-pdf-import.component';
 import {TableInputFieldComponent} from './table-input-field/table-input-field.component';
-import {isValidCount} from '../transaction-count';
+import {isValidQuantity} from '../transaction-quantity';
 import {toTransactionUpdate} from '../transaction-update';
 import {AppState} from '../../../store/app.state';
 import {ReadableTransactionPageStore, transactionPageStore} from '../transaction-store/transaction-page.store';
@@ -67,7 +67,7 @@ export class TransactionTableComponent {
     'time',
     'type',
     'security',
-    'count',
+    'quantity',
     'gross_value',
     'net_value',
     'tax',
@@ -93,13 +93,13 @@ export class TransactionTableComponent {
 
   protected updatedTransactionValues: null | {
     transactionType: TransactionType;
-    count: number | undefined;
+    quantity: number | undefined;
     grossValue: number;
     tax: number | undefined;
     fee: number | undefined;
   } = null;
 
-  protected countValid: boolean = true;
+  protected quantityValid: boolean = true;
 
   private readonly store: Store<AppState> = inject(Store);
   private readonly viewContainerRef: ViewContainerRef = inject(ViewContainerRef);
@@ -162,19 +162,19 @@ export class TransactionTableComponent {
     });
   }
 
-  getSecurityCount(transaction: TransactionRead): number {
+  getQuantity(transaction: TransactionRead): number {
     return (
-      transaction.securityCountSplitAdjusted ??
-      transaction.securityCountOriginal
+      transaction.quantitySplitAdjusted ??
+      transaction.quantityOriginal
     );
   }
 
   getGrossValuePerShare(transaction: TransactionRead): number {
-    return transaction.grossValue / this.getSecurityCount(transaction);
+    return transaction.grossValue / this.getQuantity(transaction);
   }
 
   protected getNetValuePerShare(transaction: TransactionRead): number {
-    return transaction.netValue / this.getSecurityCount(transaction);
+    return transaction.netValue / this.getQuantity(transaction);
   }
 
   async deleteTransaction(transaction: TransactionRead): Promise<void> {
@@ -226,12 +226,12 @@ export class TransactionTableComponent {
     if (transaction === undefined) {
       this.transactionPageStore.setEditedTransactionId(null);
       this.updatedTransactionValues = null;
-      this.countValid = true;
+      this.quantityValid = true;
     } else {
       this.transactionPageStore.setEditedTransactionId(transaction.id);
       this.updatedTransactionValues = {
         transactionType: transaction.transactionType,
-        count: this.getSecurityCount(transaction),
+        quantity: this.getQuantity(transaction),
         grossValue: transaction.grossValue,
         tax: transaction.tax,
         fee: transaction.fee,
@@ -239,14 +239,14 @@ export class TransactionTableComponent {
     }
   }
 
-  protected setCount(count: number | undefined): void {
+  protected setQuantity(quantity: number | undefined): void {
     if (this.updatedTransactionValues === null) {
       return;
     }
-    this.countValid = isValidCount(count);
+    this.quantityValid = isValidQuantity(quantity);
     this.updatedTransactionValues = {
       ...this.updatedTransactionValues,
-      count,
+      quantity,
     };
   }
 
@@ -288,14 +288,14 @@ export class TransactionTableComponent {
     if (this.updatedTransactionValues === null) {
       return;
     }
-    const count: number | undefined = this.updatedTransactionValues.count;
-    if (!isValidCount(count)) {
+    const quantity: number | undefined = this.updatedTransactionValues.quantity;
+    if (!isValidQuantity(quantity)) {
       return;
     }
     this.transactionPageStore.updateTransaction({
       portfolioId: this.selectedPortfolioId(),
       transactionId: transaction.id,
-      update: toTransactionUpdate(transaction, {...this.updatedTransactionValues, count})
+      update: toTransactionUpdate(transaction, {...this.updatedTransactionValues, quantity})
     });
   }
 

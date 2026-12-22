@@ -107,11 +107,11 @@ code narrows what may be named; *What belongs to no field* decides the rest.
 You name **the numbers in front of the values**, never the values themselves.
 
 ```json
-{"transactionType": "BUY", "date": 1, "time": 4, "count": 5,
+{"transactionType": "BUY", "date": 1, "time": 4, "quantity": 5,
  "gross": [7], "tax": [9, 10], "fee": [8], "netProceedings": [11], "taxBase": []}
 ```
 
-`date`, `time` and `count` each take **one** id. `gross`, `tax` and `fee` take **a list**, because a page states as many lines for
+`date`, `time` and `quantity` each take **one** id. `gross`, `tax` and `fee` take **a list**, because a page states as many lines for
 them as it likes. `netProceedings` and `taxBase` name **one amount each**, in a list of one. A field the page states nothing for takes
 the empty list.
 
@@ -217,7 +217,7 @@ to sort and the words above decide the date alone.
 **`time`** — the time of the combination you settled on, and never a time out of another one. Most `DIVIDEND` and `TAX` pages print no time
 at all; leave the field out there.
 
-**`count`** — the quantity: `Stück`, `STK`, `St.`, `Nominale`, `Nennwert`, `Shares`, `Anzahl`. For a dividend the number of shares the
+**`quantity`** — how many shares: `Stück`, `STK`, `St.`, `Nominale`, `Nennwert`, `Shares`, `Anzahl`. For a dividend the number of shares the
 payment was made on, for a tax charge the holding it was raised on. Often a fraction, since a savings plan buys part of a share.
 
 A number inside the security's name is part of that name and never the quantity: `Registered Shares DL 1`, `INH O.N. DL -,01` and
@@ -320,7 +320,7 @@ Given `EUR` and
 the answer is
 
 ```json
-{"transactionType": "BUY", "date": 3, "time": 4, "count": 5,
+{"transactionType": "BUY", "date": 3, "time": 4, "quantity": 5,
  "gross": [7], "tax": [], "fee": [8], "netProceedings": [9], "taxBase": []}
 ```
 
@@ -367,7 +367,7 @@ so the answer is
 {
   "transactionType": "DIVIDEND",
   "date": 14,
-  "count": 2,
+  "quantity": 2,
   "gross": [
     4
   ],
@@ -415,7 +415,7 @@ Nothing was bought, nothing sold and nothing paid out, and the one total is mone
 {
   "transactionType": "TAX",
   "date": 1,
-  "count": 2,
+  "quantity": 2,
   "gross": [
     9
   ],

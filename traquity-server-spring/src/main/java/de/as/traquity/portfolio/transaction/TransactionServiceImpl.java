@@ -177,12 +177,12 @@ class TransactionServiceImpl implements TransactionService {
   @Override
   public void splitAdjustment(Long securityId, BigDecimal multiplier, LocalDate exDate) {
     transactionRepository.findAllBySecurityIdAndDateLessThan(securityId, exDate).forEach(transaction -> {
-      BigDecimal count = transaction.getSecurityCountSplitAdjusted();
-      if (count == null) {
-        count = transaction.getSecurityCountOriginal();
+      BigDecimal quantity = transaction.getQuantitySplitAdjusted();
+      if (quantity == null) {
+        quantity = transaction.getQuantityOriginal();
       }
-      count = count.multiply(multiplier, mathContext);
-      transaction.setSecurityCountSplitAdjusted(count);
+      quantity = quantity.multiply(multiplier, mathContext);
+      transaction.setQuantitySplitAdjusted(quantity);
       transactionRepository.save(transaction);
     });
     transactionRepository.flush();

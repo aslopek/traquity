@@ -4,7 +4,7 @@ export function portfolioPositionFactory(overrides?: Partial<PortfolioPosition>)
   return {
     securityIds: [1],
     displayName: 'Apple Inc.',
-    count: 10,
+    quantity: 10,
     purchaseValueAbsolute: 1000,
     purchaseValueRelative: 10,
     marketValueAbsolute: 1200,

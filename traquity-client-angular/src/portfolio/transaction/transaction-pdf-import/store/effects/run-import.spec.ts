@@ -199,11 +199,11 @@ describe('runImportPipeline', (): void => {
 
       await run();
 
-      const securityCountSplitAdjusted: number =
-        collected[0].draft.securityCountOriginal * (applyingSplit.quantityNew / applyingSplit.quantityOld);
+      const quantitySplitAdjusted: number =
+        collected[0].draft.quantityOriginal * (applyingSplit.quantityNew / applyingSplit.quantityOld);
       expect(createTransaction.mock.calls).toEqual([
-        [args.portfolioId, {...collected[0].draft, securityId: known.id, securityCountSplitAdjusted}],
-        [args.portfolioId, {...collected[1].draft, securityId: known.id, securityCountSplitAdjusted}]
+        [args.portfolioId, {...collected[0].draft, securityId: known.id, quantitySplitAdjusted}],
+        [args.portfolioId, {...collected[1].draft, securityId: known.id, quantitySplitAdjusted}]
       ]);
     });
 

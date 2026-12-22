@@ -12,7 +12,7 @@ describe('toTransactionUpdate', (): void => {
     transaction = transactionReadFactory();
     unchanged = transactionReadFactory();
     values = {
-      count: 20,
+      quantity: 20,
       grossValue: 2000,
       tax: 7,
       fee: 3
@@ -24,7 +24,7 @@ describe('toTransactionUpdate', (): void => {
 
     expect(update).toEqual({
       ...unchanged,
-      securityCountOriginal: values.count,
+      quantityOriginal: values.quantity,
       grossValue: values.grossValue,
       tax: values.tax,
       fee: values.fee
@@ -59,15 +59,15 @@ describe('toTransactionUpdate', (): void => {
     expect(update.fee).toBeUndefined();
   });
 
-  it('scales the original count of a split-adjusted transaction by the split factor', (): void => {
+  it('scales the original quantity of a split-adjusted transaction by the split factor', (): void => {
     transaction = transactionReadFactory({
-      securityCountOriginal: 10,
-      securityCountSplitAdjusted: 40
+      quantityOriginal: 10,
+      quantitySplitAdjusted: 40
     });
 
     const update: TransactionUpdate = toTransactionUpdate(transaction, values);
 
-    expect(update.securityCountOriginal).toBe(5);
-    expect(update.securityCountSplitAdjusted).toBe(20);
+    expect(update.quantityOriginal).toBe(5);
+    expect(update.quantitySplitAdjusted).toBe(20);
   });
 });

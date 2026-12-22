@@ -37,7 +37,7 @@ describe('transactionOfExtraction', (): void => {
       date: extracted.date,
       time: '14:30:00',
       transactionType: extracted.transactionType,
-      securityCountOriginal: extracted.securityCountOriginal,
+      quantityOriginal: extracted.quantityOriginal,
       grossValue: extracted.grossValue,
       tax: 5,
       fee: 1
@@ -72,8 +72,8 @@ describe('transactionOfExtraction', (): void => {
     expect(transactionOfExtraction(extracted)).toBeNull();
   });
 
-  it('is faulty for a non-finite security count', (): void => {
-    const extracted: ExtractedTransaction = extractedFactory({securityCountOriginal: Number.NaN});
+  it('is faulty for a non-finite quantity', (): void => {
+    const extracted: ExtractedTransaction = extractedFactory({quantityOriginal: Number.NaN});
 
     expect(transactionOfExtraction(extracted)).toBeNull();
   });

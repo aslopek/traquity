@@ -15,7 +15,7 @@ export function transactionOfExtraction(extracted: ExtractedTransaction): PdfTra
   if (!/^\d{4}-\d{2}-\d{2}$/.test(extracted.date) || !isValid(parse(extracted.date, 'yyyy-MM-dd', new Date()))) {
     return null;
   }
-  if (!Number.isFinite(extracted.securityCountOriginal) || !Number.isFinite(extracted.grossValue)) {
+  if (!Number.isFinite(extracted.quantityOriginal) || !Number.isFinite(extracted.grossValue)) {
     return null;
   }
 
@@ -23,7 +23,7 @@ export function transactionOfExtraction(extracted: ExtractedTransaction): PdfTra
     date: extracted.date,
     time: normalizedTime(extracted.time),
     transactionType,
-    securityCountOriginal: extracted.securityCountOriginal,
+    quantityOriginal: extracted.quantityOriginal,
     grossValue: extracted.grossValue,
     tax: extracted.tax !== undefined && Number.isFinite(extracted.tax) ? extracted.tax : undefined,
     fee: extracted.fee !== undefined && Number.isFinite(extracted.fee) ? extracted.fee : undefined
