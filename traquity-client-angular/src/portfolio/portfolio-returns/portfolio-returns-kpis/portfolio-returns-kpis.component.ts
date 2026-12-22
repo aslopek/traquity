@@ -8,7 +8,7 @@ import {AppState} from '../../../store/app.state';
 import {selectedPortfolioCurrency} from '../../../store/portfolio/portfolio.selector';
 import {hideAbsoluteValues} from '../../../store/app-config/app-config.selector';
 import {ObfuscatedValueComponent} from '../../../common/components/obfuscated-value/obfuscated-value.component';
-import {DataRanges} from '../store/computed/data-ranges';
+import {DateRanges} from '../store/computed/date-ranges';
 import {PortfolioReturnsKpis} from '../store/computed/portfolio-returns-kpis';
 
 @Component({
@@ -25,7 +25,7 @@ import {PortfolioReturnsKpis} from '../store/computed/portfolio-returns-kpis';
 export class PortfolioReturnsKpisComponent {
 
   private readonly portfolioReturnsStore: ReadablePortfolioReturnsStore = inject(PortfolioReturnsStore);
-  protected readonly dataRanges: Signal<DataRanges> = this.portfolioReturnsStore.dataRanges;
+  protected readonly dateRanges: Signal<DateRanges> = this.portfolioReturnsStore.dateRanges;
   protected readonly kpis: Signal<PortfolioReturnsKpis> = this.portfolioReturnsStore.kpis;
   protected readonly currency: Signal<string>;
   protected readonly hideAbsoluteValues: Signal<boolean>;

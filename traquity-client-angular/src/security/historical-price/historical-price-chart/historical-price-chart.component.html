@@ -1,57 +1,57 @@
 @if (dataAvailable()) {
     <mat-button-toggle-group class="price-chart__ranges">
-        <mat-button-toggle (click)="changeDataRange('max')"
-                           [checked]="dataRange() === 'max'">
+        <mat-button-toggle (click)="changeDateRange('max')"
+                           [checked]="dateRange() === 'max'">
             Max
         </mat-button-toggle>
 
-        <mat-button-toggle (click)="changeDataRange('ytd')"
-                           [checked]="dataRange() === 'ytd'">
+        <mat-button-toggle (click)="changeDateRange('ytd')"
+                           [checked]="dateRange() === 'ytd'">
             YTD
         </mat-button-toggle>
 
-        <mat-button-toggle (click)="changeDataRange('1w')"
-                           [checked]="dataRange() === '1w'">
+        <mat-button-toggle (click)="changeDateRange('1w')"
+                           [checked]="dateRange() === '1w'">
             1W
         </mat-button-toggle>
 
-        <mat-button-toggle (click)="changeDataRange('1m')"
-                           [checked]="dataRange() === '1m'">
+        <mat-button-toggle (click)="changeDateRange('1m')"
+                           [checked]="dateRange() === '1m'">
             1M
         </mat-button-toggle>
 
-        <mat-button-toggle (click)="changeDataRange('3m')"
-                           [checked]="dataRange() === '3m'">
+        <mat-button-toggle (click)="changeDateRange('3m')"
+                           [checked]="dateRange() === '3m'">
             3M
         </mat-button-toggle>
 
-        <mat-button-toggle (click)="changeDataRange('6m')"
-                           [checked]="dataRange() === '6m'">
+        <mat-button-toggle (click)="changeDateRange('6m')"
+                           [checked]="dateRange() === '6m'">
             6M
         </mat-button-toggle>
 
-        <mat-button-toggle (click)="changeDataRange('1y')"
-                           [checked]="dataRange() === '1y'">
+        <mat-button-toggle (click)="changeDateRange('1y')"
+                           [checked]="dateRange() === '1y'">
             1Y
         </mat-button-toggle>
 
-        <mat-button-toggle (click)="changeDataRange('2y')"
-                           [checked]="dataRange() === '2y'">
+        <mat-button-toggle (click)="changeDateRange('2y')"
+                           [checked]="dateRange() === '2y'">
             2Y
         </mat-button-toggle>
 
-        <mat-button-toggle (click)="changeDataRange('3y')"
-                           [checked]="dataRange() === '3y'">
+        <mat-button-toggle (click)="changeDateRange('3y')"
+                           [checked]="dateRange() === '3y'">
             3Y
         </mat-button-toggle>
 
-        <mat-button-toggle (click)="changeDataRange('5y')"
-                           [checked]="dataRange() === '5y'">
+        <mat-button-toggle (click)="changeDateRange('5y')"
+                           [checked]="dateRange() === '5y'">
             5Y
         </mat-button-toggle>
 
-        <mat-button-toggle (click)="changeDataRange('10y')"
-                           [checked]="dataRange() === '10y'">
+        <mat-button-toggle (click)="changeDateRange('10y')"
+                           [checked]="dateRange() === '10y'">
             10Y
         </mat-button-toggle>
     </mat-button-toggle-group>

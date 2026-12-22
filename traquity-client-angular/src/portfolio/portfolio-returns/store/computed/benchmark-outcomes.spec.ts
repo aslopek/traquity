@@ -48,8 +48,8 @@ describe('benchmarkOutcomes', (): void => {
     expect(result()).toEqual([{
       name: 'Line',
       valuedOn: '2026-11-20',
-      portfolioLeadAbsolute: 30,
-      portfolioLeadRelative: 0.25,
+      differenceAbsolute: 30,
+      differenceRelative: 0.25,
       growthAbsolute: 20,
       growthRelative: 0.2
     }]);
@@ -94,16 +94,16 @@ describe('benchmarkOutcomes', (): void => {
       {
         name: 'Lucky',
         valuedOn: '2026-11-20',
-        portfolioLeadAbsolute: -50,
-        portfolioLeadRelative: -0.25,
+        differenceAbsolute: -50,
+        differenceRelative: -0.25,
         growthAbsolute: 100,
         growthRelative: 1
       },
       {
         name: 'Unlucky',
         valuedOn: '2026-11-20',
-        portfolioLeadAbsolute: 50,
-        portfolioLeadRelative: 0.5,
+        differenceAbsolute: 50,
+        differenceRelative: 0.5,
         growthAbsolute: 0,
         growthRelative: 0
       }
@@ -155,8 +155,8 @@ describe('benchmarkOutcomes', (): void => {
     expect(result()).toEqual([{
       name: 'Line',
       valuedOn: '2026-11-21',
-      portfolioLeadAbsolute: 20,
-      portfolioLeadRelative: 0.25,
+      differenceAbsolute: 20,
+      differenceRelative: 0.25,
       growthAbsolute: 20,
       growthRelative: 0.2
     }]);

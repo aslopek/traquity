@@ -11,14 +11,14 @@ export type BenchmarkOutcome = DateRangeGrowth & {
   /** the last shown day */
   valuedOn: string
   /** the portfolio value minus the line's value, both on the last shown day */
-  portfolioLeadAbsolute: number
-  /** `portfolioLeadAbsolute` relative to the line's value on the last shown day */
-  portfolioLeadRelative: MonetaryRatio
+  differenceAbsolute: number
+  /** `differenceAbsolute` relative to the line's value on the last shown day */
+  differenceRelative: MonetaryRatio
 };
 
 /**
- * Sums up how each benchmark line ended against the portfolio: the portfolio's lead on the last shown day, and the growth the portfolio
- * would show, were it worth the line's value of that day.
+ * Sums up how each benchmark line ended against the portfolio: the difference between both values on the last shown day, and the growth
+ * the portfolio would show, were it worth the line's value of that day.
  *
  * @param benchmarkResultSignal the drawn lines, one value per shown day each
  * @param portfolioValuesSignal the shown days, ascending by date
@@ -40,12 +40,12 @@ export function benchmarkOutcomes(benchmarkResultSignal: Signal<BenchmarkResult 
     const lines: BenchmarkResult[] = Array.isArray(result) ? result : [result];
     return lines.map((line: BenchmarkResult): BenchmarkOutcome => {
       const lineValue: number = line.values[line.values.length - 1];
-      const portfolioLeadAbsolute: number = last.valueAbsolute - lineValue;
+      const differenceAbsolute: number = last.valueAbsolute - lineValue;
       return {
         name: line.name,
         valuedOn: last.date,
-        portfolioLeadAbsolute,
-        portfolioLeadRelative: relativeTo(portfolioLeadAbsolute, lineValue),
+        differenceAbsolute,
+        differenceRelative: relativeTo(differenceAbsolute, lineValue),
         ...dateRangeGrowth(portfolioValues, isRebased, lineValue)
       };
     });

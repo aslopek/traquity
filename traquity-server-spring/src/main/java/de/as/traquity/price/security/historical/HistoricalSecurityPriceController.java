@@ -12,7 +12,7 @@ import org.springframework.stereotype.Controller;
 
 @Controller
 @RequiredArgsConstructor
-class HistoricalPriceController implements HistoricalSecurityPriceApiDelegate {
+class HistoricalSecurityPriceController implements HistoricalSecurityPriceApiDelegate {
 
   private final HistoricalSecurityPriceService historicalSecurityPriceService;
   private final HistoricalSecurityPriceMapper historicalSecurityPriceMapper;

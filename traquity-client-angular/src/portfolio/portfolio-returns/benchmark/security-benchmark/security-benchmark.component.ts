@@ -38,7 +38,7 @@ import {BenchmarkSecuritySelectComponent} from '../benchmark-security-select/ben
 export type SecurityBenchmarkFormModel = {
   initialInvestment: number | null
   depositDay: number | null
-  isReinvestCashflow: boolean
+  isReinvestCashFlow: boolean
   investmentAmount: number | null
 };
 
@@ -68,7 +68,7 @@ export class SecurityBenchmarkComponent {
   private readonly formModel: WritableSignal<SecurityBenchmarkFormModel> = signal<SecurityBenchmarkFormModel>({
     initialInvestment: null,
     depositDay: 1,
-    isReinvestCashflow: true,
+    isReinvestCashFlow: true,
     investmentAmount: 100
   });
 
@@ -103,13 +103,13 @@ export class SecurityBenchmarkComponent {
         return null;
       });
 
-      hidden(schemaPath.isReinvestCashflow, {
+      hidden(schemaPath.isReinvestCashFlow, {
         when: (): boolean => this.mode() !== 'security.intervalBased'
       });
 
       hidden(schemaPath.investmentAmount, {
         when: (ctx: FieldContext<number | null>): boolean =>
-          this.mode() !== 'security.intervalBased' || ctx.valueOf(schemaPath.isReinvestCashflow)
+          this.mode() !== 'security.intervalBased' || ctx.valueOf(schemaPath.isReinvestCashFlow)
       });
       required(schemaPath.investmentAmount, {
         message: 'Required'
@@ -150,7 +150,7 @@ export class SecurityBenchmarkComponent {
           initialInvestment,
           depositInterval: 'monthly',
           depositDay: model.depositDay ?? 1,
-          investmentPerInterval: model.isReinvestCashflow ? 'reinvestCashFlow' : model.investmentAmount!
+          investmentPerInterval: model.isReinvestCashFlow ? 'reinvestCashFlow' : model.investmentAmount!
         };
       case 'security.luckyInvestor':
         return {

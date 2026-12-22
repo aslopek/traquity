@@ -39,7 +39,7 @@
                        (input)="updateFormValue('depositDay', $any($event.target).value ? parseInt($any($event.target).value, 10) : 1)">
             </mat-form-field>
 
-            @if (!formModel().isReinvestCashflow) {
+            @if (!formModel().isReinvestCashFlow) {
                 <mat-form-field>
                     <mat-label>Investment Amount</mat-label>
                     <input matInput
@@ -69,9 +69,9 @@
         </div>
 
         @if (mode() === 'fixedInterest.intervalBased') {
-            <mat-slide-toggle [checked]="formModel().isReinvestCashflow"
-                              (change)="updateFormValue('isReinvestCashflow', $event.checked)">
-                Automatically reinvest real cashflows
+            <mat-slide-toggle [checked]="formModel().isReinvestCashFlow"
+                              (change)="updateFormValue('isReinvestCashFlow', $event.checked)">
+                Automatically reinvest real cash flows
             </mat-slide-toggle>
         }
     </div>
