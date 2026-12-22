@@ -946,10 +946,10 @@ class DividendTest {
     double sumNetPercentage = 0;
     for (DividendDto dividend : dividends) {
       securityIds.addAll(dividend.getSecurityIds());
-      sumGross += dividend.getAbsoluteValueGross().doubleValue();
-      sumNet += dividend.getAbsoluteValueNet().doubleValue();
-      sumGrossPercentage += dividend.getRelativeValueGross().doubleValue();
-      sumNetPercentage += dividend.getRelativeValueNet().doubleValue();
+      sumGross += dividend.getValueAbsoluteGross().doubleValue();
+      sumNet += dividend.getValueAbsoluteNet().doubleValue();
+      sumGrossPercentage += dividend.getValueRelativeGross().doubleValue();
+      sumNetPercentage += dividend.getValueRelativeNet().doubleValue();
     }
     assertThat(securityIds).hasSameSizeAs(dividends);
     assertThat(sumGross).isCloseTo(expectedSumGross, ACCURACY_ONE_THOUSANDTH);

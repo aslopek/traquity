@@ -45,7 +45,7 @@ export class PortfolioReturnsChartPipe implements PipeTransform {
     }
 
     const dates: string[] = [];
-    const absoluteValues: number[] = [];
+    const valuesAbsolute: number[] = [];
     const investedCapital: number[] = [];
     const growthAbsolute: { [date: string]: number } = {};
     const growthRelative: { [date: string]: MonetaryRatio } = {};
@@ -55,7 +55,7 @@ export class PortfolioReturnsChartPipe implements PipeTransform {
     for (const item of portfolioValues) {
       formattedDate = this.formatDate(item.date);
       dates.push(formattedDate);
-      absoluteValues.push(item.absoluteValue);
+      valuesAbsolute.push(item.valueAbsolute);
       investedCapital.push(item.investedCapital);
       growthAbsolute[formattedDate] = item.growthAbsolute;
       growthRelative[formattedDate] = item.growthRelative;
@@ -68,7 +68,7 @@ export class PortfolioReturnsChartPipe implements PipeTransform {
       {
         name: 'Portfolio Value',
         type: 'line',
-        data: absoluteValues,
+        data: valuesAbsolute,
         showSymbol: false,
         smooth: 0.2,
         lineStyle: {width: 2, color: this.seriesColor},
@@ -101,8 +101,8 @@ export class PortfolioReturnsChartPipe implements PipeTransform {
     }
 
     if (showHorizontalIndicator) {
-      const startValue: number = absoluteValues[0] ?? 0;
-      const horizontalLineData: number[] = new Array(absoluteValues.length).fill(startValue);
+      const startValue: number = valuesAbsolute[0] ?? 0;
+      const horizontalLineData: number[] = new Array(valuesAbsolute.length).fill(startValue);
       series.push({
         name: 'Start Value Indicator',
         type: 'line',

@@ -17,8 +17,8 @@ describe('dateRangeGrowth', (): void => {
     relativeToMock.mockReset();
     relativeToMock.mockReturnValue(0.42);
     portfolioValues = [
-      rebasedPortfolioValueFactory({date: '2026-11-19', investedCapital: 80, absoluteValue: 90}),
-      rebasedPortfolioValueFactory({date: '2026-11-20', investedCapital: 100, absoluteValue: 130})
+      rebasedPortfolioValueFactory({date: '2026-11-19', investedCapital: 80, valueAbsolute: 90}),
+      rebasedPortfolioValueFactory({date: '2026-11-20', investedCapital: 100, valueAbsolute: 130})
     ];
   });
 

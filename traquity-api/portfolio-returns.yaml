@@ -170,8 +170,8 @@ components:
       required:
         - securityIds
         - transactions
-        - absoluteValueGross
-        - absoluteValueNet
+        - valueAbsoluteGross
+        - valueAbsoluteNet
       properties:
         securityIds:
           type: array
@@ -185,10 +185,10 @@ components:
           minItems: 0
           items:
             $ref: '#/components/schemas/TransactionReference'
-        absoluteValueGross:
+        valueAbsoluteGross:
           type: number
           nullable: false
-        absoluteValueNet:
+        valueAbsoluteNet:
           type: number
           nullable: false
 
@@ -230,7 +230,7 @@ components:
         - date
         - investedCapital
         - cashPosition
-        - absoluteValue
+        - valueAbsolute
         - returnAbsolute
         - returnRelative
       properties:
@@ -245,11 +245,11 @@ components:
         cashPosition:
           type: number
           nullable: false
-        absoluteValue:
+        valueAbsolute:
           type: number
           nullable: false
         returnAbsolute:
-          description: absoluteValue - investedCapital
+          description: valueAbsolute - investedCapital
           type: number
           nullable: false
         returnRelative:

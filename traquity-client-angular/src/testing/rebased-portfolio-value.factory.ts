@@ -5,7 +5,7 @@ export function rebasedPortfolioValueFactory(overrides?: Partial<RebasedPortfoli
     date: '2026-01-01',
     investedCapital: 100,
     cashPosition: 0,
-    absoluteValue: 100,
+    valueAbsolute: 100,
     growthAbsolute: 0,
     growthRelative: 0,
     ...overrides

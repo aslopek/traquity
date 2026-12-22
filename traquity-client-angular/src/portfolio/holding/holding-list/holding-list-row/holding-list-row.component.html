@@ -62,7 +62,7 @@
     </div>
 
     @if (income != null) {
-        @let netIncome = income.absoluteValueNet;
+        @let netIncome = income.valueAbsoluteNet;
         @let transactionCount = income.transactions.length;
         <div class="holding-row__column"
              style="width: 15%"
