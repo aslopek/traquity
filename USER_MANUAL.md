@@ -466,7 +466,7 @@ group's value in the tooltip. The chosen grouping is remembered for the next sta
 
 The **Dividends** tab switches between a bar chart of the received dividends and a yield table with one row per held position that has paid
 a dividend. **Payments per Year** is the position's regular payment rhythm. **Estimated Payment per Year** extends its latest regular
-payment over a year, and **Current Yield (estimated)** and **Yield on Cost (estimated)** put that estimate against the current value and the
+payment over a year, and **Current Yield (estimated)** and **Yield on Cost (estimated)** put that estimate against the market value and the
 purchase value. These columns stay empty for a position without a regular payment rhythm: fewer than three regular payments, or no monthly,
 quarterly or annual interval between them. **Dividends (TTM)** is what the position paid over the last twelve months, up to and including
 today. **Current Yield (TTM)** and **Yield on Cost (TTM)** put that amount against the same two values. All yields are per-year rates, and
@@ -1245,17 +1245,17 @@ For every position you currently hold, the view also shows net income, which is 
 
 Clicking a position opens its details dialog on the **Lots** tab. **Lots** on the left lists every lot you currently hold, each with its buy
 date and time, holding period, purchase value, cost basis (purchase value plus the fees and taxes of that purchase, shown when there were
-any), current size, CAGR and performance. **Sell Simulation** on the right estimates what selling part of the position would yield.
+any), market value, CAGR and performance. **Sell Simulation** on the right estimates what selling part of the position would yield.
 
 ![Position details: the lots on the left, the sell simulation on the right](doc-assets/portfolio-position-details-lots.png)
 
 The **Performance Breakdown** tab sums up the position's whole transaction history, including shares already sold: Buys, Sells,
-Dividends, Taxes and Fees add up to Net cash flow, which together with Current value sums to the Total return and its percentage. Cost
+Dividends, Taxes and Fees add up to Net cash flow, which together with Market value sums to the Total return and its percentage. Cost
 basis carries an info tooltip breaking it into buys, taxes and fees. With **Hide Absolute Values** on, every figure is hidden except the
 relative total, the rates of return and their period.
 
 **XIRR** is the annualized money-weighted return of the same history. Every buy counts as money you put in, every sell and dividend as money
-paid out to you, each at its net value. What you still hold counts as paid out at its current value today. Once everything is sold, the XIRR
+paid out to you, each at its net value. What you still hold counts as paid out at its market value today. Once everything is sold, the XIRR
 ends with the last transaction. A dividend raises the XIRR, while a tax or a fee lowers it. Where no rate can be determined, for example
 when everything was bought and sold on the same day, it shows `–`.
 
@@ -1272,7 +1272,7 @@ The XIRR is higher than the yearly TTWROR when more money was invested while the
 they did poorly. Both rates start with your first transaction and, once everything is sold, end with your last, so the gap between them says
 nothing about how well those two were timed.
 
-A security you still hold that has no price counts as worth nothing in Current value, and so in Total return, XIRR and TTWROR.
+A security you still hold that has no price counts as worth nothing in Market value, and so in Total return, XIRR and TTWROR.
 
 ![Performance breakdown of a position](doc-assets/portfolio-position-details-performance-breakdown.png)
 
@@ -1308,7 +1308,7 @@ different angles. Their figures mostly differ, which is not a malfunction of the
 - **A line in the list, and the group and portfolio totals above it** answer "what are the shares I hold right now worth, compared to what I
   paid for them?". They cover the shares still held and their purchase value. They ignore shares already sold and reinvesting cash.
 - **A Performance Breakdown** — of a position, of a group, or of the whole portfolio selection — answers "what did this cost me, and what
-  came back out of it?". It covers every buy, sell, dividend, tax and fee ever booked for those securities, plus the current value of what
+  came back out of it?". It covers every buy, sell, dividend, tax and fee ever booked for those securities, plus the market value of what
   is still held. It ignores reinvested cash. Its total return also ignores how long your money was invested, while its XIRR, shown for a
   position or a group, takes that into account.
 - **The Performance tab** answers "how did the portfolio's total value develop over the period I selected?". It covers stocks and cash

@@ -85,3 +85,9 @@ rgba(6, 10, 16, 0.2) 100%);
   font-size: var(--tq-font-size-base);
   text-align: right;
 }
+
+.lot__sub-value {
+  display: block;
+  font-size: var(--tq-font-size-sm);
+  color: var(--tq-text-muted);
+}

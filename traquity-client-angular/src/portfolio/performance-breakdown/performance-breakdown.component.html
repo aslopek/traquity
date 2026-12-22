@@ -62,11 +62,11 @@
     </div>
 
     <div class="performance-breakdown__row">
-        <span class="tq-section-label">Current value</span>
+        <span class="tq-section-label">Market value</span>
         @if (hideAbsoluteValues()) {
             <app-obfuscated-value class="tq-numeric"></app-obfuscated-value>
         } @else {
-            <span class="tq-numeric">{{ performance.currentSizeAbsolute | tqCurrency:performance.currency }}</span>
+            <span class="tq-numeric">{{ performance.marketValueAbsolute | tqCurrency:performance.currency }}</span>
         }
     </div>
 

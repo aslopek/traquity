@@ -7,7 +7,7 @@ export type CurrentPricePerShareSlice = Pick<PositionDialogState, 'lots'>;
 
 /**
  * @param signalStore the store holding the loaded lots
- * @returns the combined current size of all lots divided by their combined share count, and `null` while no lot is loaded or their combined
+ * @returns the combined market value of all lots divided by their combined share count, and `null` while no lot is loaded or their combined
  *          share count is `0`
  */
 export function currentPricePerShare(signalStore: ReadableSignalStore<CurrentPricePerShareSlice>): Signal<number | null> {
@@ -17,7 +17,7 @@ export function currentPricePerShare(signalStore: ReadableSignalStore<CurrentPri
     if (lots.length === 0 || totalCount === 0) {
       return null;
     }
-    const totalCurrentSize: number = lots.reduce((sum: number, lot: Lot): number => sum + lot.currentSizeAbsolute, 0);
-    return totalCurrentSize / totalCount;
+    const totalMarketValue: number = lots.reduce((sum: number, lot: Lot): number => sum + lot.marketValueAbsolute, 0);
+    return totalMarketValue / totalCount;
   });
 }

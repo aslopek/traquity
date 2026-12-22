@@ -19,7 +19,7 @@ describe('setPerformanceDataReducer', (): void => {
     positions = {
       currency: 'EUR',
       purchaseValueAbsolute: 1000,
-      currentSizeAbsolute: 1200,
+      marketValueAbsolute: 1200,
       performanceAbsolute: 200,
       performanceRelative: 20,
       positions: [portfolioPositionFactory({securityIds: [1]})]
@@ -78,7 +78,7 @@ describe('setPerformanceDataReducer', (): void => {
   it('keeps the previous positions when none are given', (): void => {
     const previousPositions: Positions = {
       purchaseValueAbsolute: 500,
-      currentSizeAbsolute: 600,
+      marketValueAbsolute: 600,
       performanceAbsolute: 100,
       performanceRelative: 20,
       positions: [portfolioPositionFactory()]

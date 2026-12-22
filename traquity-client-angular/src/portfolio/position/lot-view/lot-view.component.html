@@ -48,10 +48,12 @@
             }
 
             <div class="lot__row">
-                <span class="lot__label">Current size</span>
+                <span class="lot__label">Market value</span>
                 <span class="lot__value tq-numeric">
-                    {{ lot.currentSizeAbsolute | tqCurrency : lot.currency }}
-                    ({{ lot.count | tqDecimal : '1.0-10' }})
+                    {{ lot.marketValueAbsolute | tqCurrency : lot.currency }}
+                    <span class="lot__sub-value">
+                        {{ lot.count | tqDecimal : '1.0-10' }} × {{ lot.marketValueAbsolute / lot.count | tqCurrency : lot.currency }}
+                    </span>
                 </span>
             </div>
         }
@@ -61,7 +63,7 @@
             <span class="lot__value tq-numeric">
                 @if (lot.cagr != null) {
                     {{ lot.cagr | tqPercent : '1.2-2' : true }}
-                } @else if (lot.purchaseValueAbsolute === 0 && lot.currentSizeAbsolute > 0) {
+                } @else if (lot.purchaseValueAbsolute === 0 && lot.marketValueAbsolute > 0) {
                     +&infin;
                 } @else {
                     &ndash;

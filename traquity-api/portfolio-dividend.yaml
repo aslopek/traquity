@@ -159,15 +159,15 @@ components:
               nullable: false
             currentYieldGross:
               description: >
-                estimatedPaymentGross / current position size as a percentage (e.g. 0.1 meaning 10%). 0 if both are 0. Absent if only the
-                current position size is 0, meaning an infinite yield. Absent if no payment rhythm was determined.
+                estimatedPaymentGross / market value of the position as a percentage (e.g. 0.1 meaning 10%). 0 if both are 0. Absent if
+                only the market value of the position is 0, meaning an infinite yield. Absent if no payment rhythm was determined.
               type: number
               nullable: false
               minimum: 0
             currentYieldNet:
               description: >
-                estimatedPaymentNet / current position size as a percentage (e.g. 0.1 meaning 10%). 0 if both are 0. Absent if only the
-                current position size is 0, meaning an infinite yield. Absent if no payment rhythm was determined.
+                estimatedPaymentNet / market value of the position as a percentage (e.g. 0.1 meaning 10%). 0 if both are 0. Absent if only
+                the market value of the position is 0, meaning an infinite yield. Absent if no payment rhythm was determined.
               type: number
               nullable: false
               minimum: 0
@@ -209,15 +209,15 @@ components:
               minimum: 0
             ttmCurrentYieldGross:
               description: >
-                ttmIncomeGross / current position size as a percentage (e.g. 0.1 meaning 10%). 0 if both are 0. Absent if only the
-                current position size is 0, meaning an infinite yield.
+                ttmIncomeGross / market value of the position as a percentage (e.g. 0.1 meaning 10%). 0 if both are 0. Absent if only the
+                market value of the position is 0, meaning an infinite yield.
               type: number
               nullable: false
               minimum: 0
             ttmCurrentYieldNet:
               description: >
-                ttmIncomeNet / current position size as a percentage (e.g. 0.1 meaning 10%). 0 if both are 0. Absent if only the
-                current position size is 0, meaning an infinite yield.
+                ttmIncomeNet / market value of the position as a percentage (e.g. 0.1 meaning 10%). 0 if both are 0. Absent if only the
+                market value of the position is 0, meaning an infinite yield.
               type: number
               nullable: false
               minimum: 0
