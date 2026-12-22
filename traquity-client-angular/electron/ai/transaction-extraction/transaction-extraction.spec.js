@@ -34,7 +34,7 @@ function tokenFactory(overrides = {}) {
  * @property {number[]} [grossValue]
  * @property {number[]} [tax]
  * @property {number[]} [fee]
- * @property {number[]} [netProceedings]
+ * @property {number[]} [settlementAmount]
  * @property {number[]} [taxableBase]
  */
 
@@ -77,7 +77,7 @@ function sorting(stated) {
       gross: states(stated.grossValue),
       tax: states(stated.tax),
       fee: states(stated.fee),
-      netProceedings: states(stated.netProceedings),
+      settlementAmount: states(stated.settlementAmount),
       taxBase: states(stated.taxableBase)
     },
     tokens
@@ -105,7 +105,7 @@ describe('grammarFor', () => {
     expect(rules[0]).toEqual('root ::= "{" ws "\\"transactionType\\":" ws type ws'
       + ' "," ws "\\"date\\":" ws date ws "," ws "\\"time\\":" ws time ws "," ws "\\"quantity\\":" ws quantity ws'
       + ' "," ws "\\"gross\\":" ws ids ws "," ws "\\"tax\\":" ws ids ws "," ws "\\"fee\\":" ws ids ws'
-      + ' "," ws "\\"netProceedings\\":" ws ids ws "," ws "\\"taxBase\\":" ws ids ws "}"');
+      + ' "," ws "\\"settlementAmount\\":" ws ids ws "," ws "\\"taxBase\\":" ws ids ws "}"');
     expect(rules[1]).toEqual('type ::= "\\"BUY\\"" | "\\"SELL\\"" | "\\"DIVIDEND\\"" | "\\"TAX\\""');
     expect(rules[2]).toEqual('date ::= "3"');
     expect(rules[3]).toEqual('time ::= "7"');
@@ -213,7 +213,7 @@ describe('transactionOfAnswer', () => {
       grossValue: [1700],
       tax: [24, 1.32],
       fee: [4.9],
-      netProceedings: [],
+      settlementAmount: [],
       taxableBase: []
     };
   });
@@ -304,7 +304,7 @@ describe('transactionOfAnswer, an id sorted into a category of another kind', ()
       gross: [8],
       tax: [],
       fee: [],
-      netProceedings: [],
+      settlementAmount: [],
       taxBase: []
     };
   });
@@ -366,7 +366,7 @@ describe('transactionOfAnswer, an answer that leaves a transaction incomplete', 
       grossValue: [1700],
       tax: [],
       fee: [],
-      netProceedings: [],
+      settlementAmount: [],
       taxableBase: []
     };
   });
@@ -399,7 +399,7 @@ describe('transactionOfAnswer, an answer that leaves a transaction incomplete', 
   });
 });
 
-describe('transactionOfAnswer, reconciling against the settlement total', () => {
+describe('transactionOfAnswer, reconciling against the settlement amount', () => {
   /** @type {StatedValues} */
   let answer;
 
@@ -411,7 +411,7 @@ describe('transactionOfAnswer, reconciling against the settlement total', () => 
       grossValue: [3.83],
       tax: [0.58],
       fee: [],
-      netProceedings: [3.25],
+      settlementAmount: [3.25],
       taxableBase: []
     };
   });
@@ -443,7 +443,7 @@ describe('transactionOfAnswer, reconciling against the settlement total', () => 
       ...answer,
       grossValue: [46.83],
       tax: [5.25],
-      netProceedings: [34.55]
+      settlementAmount: [34.55]
     };
 
     expect(transactionOfAnswer(...sorting(answer))).toStrictEqual({
@@ -461,7 +461,7 @@ describe('transactionOfAnswer, reconciling against the settlement total', () => 
       grossValue: [46.83],
       tax: [5.25],
       fee: [2.1],
-      netProceedings: [34.55]
+      settlementAmount: [34.55]
     };
 
     expect(transactionOfAnswer(...sorting(answer))).toStrictEqual({
@@ -480,7 +480,7 @@ describe('transactionOfAnswer, reconciling against the settlement total', () => 
       transactionType: 'BUY',
       grossValue: [1405],
       tax: [],
-      netProceedings: [1417.4]
+      settlementAmount: [1417.4]
     };
 
     expect(transactionOfAnswer(...sorting(answer))).toStrictEqual({
@@ -492,11 +492,11 @@ describe('transactionOfAnswer, reconciling against the settlement total', () => 
     });
   });
 
-  it('infers nothing where the page states no settlement total', () => {
+  it('infers nothing where the page states no settlement amount', () => {
     answer = {
       ...answer,
       tax: [],
-      netProceedings: []
+      settlementAmount: []
     };
 
     expect(transactionOfAnswer(...sorting(answer))).toStrictEqual({
@@ -512,7 +512,7 @@ describe('transactionOfAnswer, reconciling against the settlement total', () => 
       ...answer,
       transactionType: 'TAX',
       tax: [],
-      netProceedings: [3.25]
+      settlementAmount: [3.25]
     };
 
     expect(transactionOfAnswer(...sorting(answer))).toStrictEqual({
@@ -523,11 +523,11 @@ describe('transactionOfAnswer, reconciling against the settlement total', () => 
     });
   });
 
-  it('infers nothing from a total above the gross, which no withholding can produce', () => {
+  it('infers nothing from a settlement amount above the gross, which no withholding can produce', () => {
     answer = {
       ...answer,
       tax: [],
-      netProceedings: [9.31]
+      settlementAmount: [9.31]
     };
 
     expect(transactionOfAnswer(...sorting(answer))).toStrictEqual({
@@ -544,7 +544,7 @@ describe('transactionOfAnswer, reconciling against the settlement total', () => 
       transactionType: 'BUY',
       tax: [],
       grossValue: [100],
-      netProceedings: [500]
+      settlementAmount: [500]
     };
 
     expect(transactionOfAnswer(...sorting(answer))).toStrictEqual({
@@ -569,7 +569,7 @@ describe('transactionOfAnswer, correcting the gross from what the page taxed', (
       grossValue: [8.94],
       tax: [0], // the page prints a withholding line reading zero, which is a stated line and not an absent one
       fee: [],
-      netProceedings: [8.94], // excludes 1.58 unprinted withholding
+      settlementAmount: [8.94], // excludes 1.58 unprinted withholding
       taxableBase: [10.52]
     };
   });
@@ -589,7 +589,7 @@ describe('transactionOfAnswer, correcting the gross from what the page taxed', (
       ...answer,
       grossValue: [11.56],
       taxableBase: [8.09],
-      netProceedings: [9.31],
+      settlementAmount: [9.31],
       tax: [2.25]
     };
 
@@ -632,7 +632,7 @@ describe('transactionOfAnswer, correcting the gross from what the page taxed', (
       transactionType: 'TAX',
       grossValue: [7.1],
       taxableBase: [25.38],
-      netProceedings: [7.1],
+      settlementAmount: [7.1],
       tax: []
     };
 
@@ -672,12 +672,12 @@ describe('transactionOfAnswer, a distribution paid according to German §27 KStG
       grossValue: [42],
       tax: [],
       fee: [],
-      netProceedings: [42],
+      settlementAmount: [42],
       taxableBase: []
     };
   });
 
-  it('states the payment with no tax, the settlement matching the gross exactly', () => {
+  it('states the payment with no tax, the settlement amount matching the gross exactly', () => {
     expect(transactionOfAnswer(...sorting(answer))).toStrictEqual({
       transactionType: 'DIVIDEND',
       date: '2024-05-16',
@@ -693,7 +693,7 @@ describe('transactionOfAnswer, a distribution paid according to German §27 KStG
       transactionType: 'SELL',
       grossValue: [1000],
       tax: [264.5],
-      netProceedings: [735.5],
+      settlementAmount: [735.5],
       taxableBase: [1042]
     };
 
@@ -707,7 +707,7 @@ describe('transactionOfAnswer, a distribution paid according to German §27 KStG
   });
 });
 
-describe('transactionOfAnswer, dropping a line the page\'s own total leaves no room for', () => {
+describe('transactionOfAnswer, dropping a line the page\'s own settlement amount leaves no room for', () => {
   /** @type {StatedValues} */
   let answer;
 
@@ -719,12 +719,12 @@ describe('transactionOfAnswer, dropping a line the page\'s own total leaves no r
       grossValue: [28.95],
       tax: [4.34, 17.36, 2.83, 0.15, 0.25], // sum of all values: 24.93; actual sum after removing 17.36: 7.57
       fee: [],
-      netProceedings: [21.38],
+      settlementAmount: [21.38],
       taxableBase: [11.59]
     };
   });
 
-  it('drops from the tax list the one line whose removal makes the page\'s own total add up', () => {
+  it('drops from the tax list the one line whose removal makes the lines add up to the page\'s own settlement amount', () => {
     expect(transactionOfAnswer(...sorting(answer))).toStrictEqual({
       transactionType: 'DIVIDEND',
       date: '2026-06-09',
@@ -749,7 +749,7 @@ describe('transactionOfAnswer, dropping a line the page\'s own total leaves no r
     });
   });
 
-  it('drops from the fee list the one line whose removal makes the page\'s own total add up', () => {
+  it('drops from the fee list the one line whose removal makes the lines add up to the page\'s own settlement amount', () => {
     answer = {
       ...answer,
       tax: [4.34, 2.83, 0.15, 0.25],
@@ -818,7 +818,7 @@ describe('transactionOfAnswer, dropping a line the page\'s own total leaves no r
     answer = {
       ...answer,
       tax: [8.68, 8.68, 4.02], // sum: 21.38
-      netProceedings: [16.25]
+      settlementAmount: [16.25]
     };
 
     expect(transactionOfAnswer(...sorting(answer))).toStrictEqual({
@@ -835,7 +835,7 @@ describe('transactionOfAnswer, dropping a line the page\'s own total leaves no r
       ...answer,
       transactionType: 'TAX',
       tax: [4.34, 17.36], // sum: 21.7
-      netProceedings: [28.95]
+      settlementAmount: [28.95]
     };
 
     expect(transactionOfAnswer(...sorting(answer))).toStrictEqual({
@@ -860,7 +860,7 @@ describe('transactionOfAnswer, a charge stated as itself and as the lines it was
       grossValue: [7.1],
       tax: [6.21, 0.34, 0.55], // sum: 7.1 equals the gross value of the TAX transaction
       fee: [],
-      netProceedings: [7.1],
+      settlementAmount: [7.1],
       taxableBase: [36.26]
     };
   });
@@ -951,7 +951,7 @@ describe('transactionOfAnswer, a charge stated as itself and as the lines it was
     answer = {
       ...answer,
       transactionType: 'DIVIDEND',
-      netProceedings: [0],
+      settlementAmount: [0],
       taxableBase: [] // a base above the gross is what raises a payment's gross, which is not what this states
     };
 
@@ -968,7 +968,7 @@ describe('transactionOfAnswer, a charge stated as itself and as the lines it was
     answer = {
       ...answer,
       transactionType: 'BUY',
-      netProceedings: [14.2]
+      settlementAmount: [14.2]
     };
 
     expect(transactionOfAnswer(...sorting(answer))).toStrictEqual({
