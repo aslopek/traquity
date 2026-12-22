@@ -273,7 +273,7 @@ components:
         - taxes
         - fees
         - netCashFlow
-        - currentSizeAbsolute
+        - marketValueAbsolute
         - costBasis
         - performanceAbsolute
       properties:
@@ -301,7 +301,7 @@ components:
           description: buysGross + sellsGross + dividendsGross + taxes + fees
           type: number
           nullable: false
-        currentSizeAbsolute:
+        marketValueAbsolute:
           description: The current (latest known) value of the currently held share. May be zero if no shares are held.
           type: number
           nullable: false
@@ -310,7 +310,7 @@ components:
           type: number
           nullable: false
         performanceAbsolute:
-          description: netCashFlow + currentSizeAbsolute
+          description: netCashFlow + marketValueAbsolute
           type: number
           nullable: false
         performanceRelative:

@@ -223,7 +223,7 @@ public class PortfolioReturnsServiceImpl implements PortfolioReturnsService {
 
     Map<Long, Map<LocalDate, BigDecimal>> pricesBySecurity = new HashMap<>();
     BigDecimal sharePrice;
-    BigDecimal positionSize;
+    BigDecimal marketValue;
     LocalDate date;
     long securityId;
 
@@ -247,8 +247,8 @@ public class PortfolioReturnsServiceImpl implements PortfolioReturnsService {
 
         sharePrice = pricesBySecurity.get(securityId).getOrDefault(date, ZERO);
 
-        positionSize = sharePrice.multiply(position.getValue(), mathContext);
-        current.setAbsoluteValue(current.getAbsoluteValue().add(positionSize, mathContext));
+        marketValue = sharePrice.multiply(position.getValue(), mathContext);
+        current.setAbsoluteValue(current.getAbsoluteValue().add(marketValue, mathContext));
       }
 
       // calculate absolute and relative performance

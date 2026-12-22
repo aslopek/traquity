@@ -47,29 +47,29 @@ describe('getGroupedPositions', (): void => {
       displayName: 'Apple Inc.',
       purchaseValueAbsolute: 100,
       purchaseValueRelative: 10,
-      currentSizeAbsolute: 200,
-      currentSizeRelative: 20
+      marketValueAbsolute: 200,
+      marketValueRelative: 20
     });
     pfizer = portfolioPositionFactory({
       securityIds: [2],
       displayName: 'Pfizer Inc.',
       purchaseValueAbsolute: 300,
       purchaseValueRelative: 30,
-      currentSizeAbsolute: 100,
-      currentSizeRelative: 10
+      marketValueAbsolute: 100,
+      marketValueRelative: 10
     });
     microsoft = portfolioPositionFactory({
       securityIds: [3],
       displayName: 'Microsoft Corp.',
       purchaseValueAbsolute: 50,
       purchaseValueRelative: 5,
-      currentSizeAbsolute: 40,
-      currentSizeRelative: 4
+      marketValueAbsolute: 40,
+      marketValueRelative: 4
     });
 
     positions = {
       purchaseValueAbsolute: apple.purchaseValueAbsolute + pfizer.purchaseValueAbsolute + microsoft.purchaseValueAbsolute,
-      currentSizeAbsolute: apple.currentSizeAbsolute + pfizer.currentSizeAbsolute + microsoft.currentSizeAbsolute,
+      marketValueAbsolute: apple.marketValueAbsolute + pfizer.marketValueAbsolute + microsoft.marketValueAbsolute,
       performanceAbsolute: apple.performanceAbsolute + pfizer.performanceAbsolute + microsoft.performanceAbsolute,
       performanceRelative: 0,
       positions: [
@@ -116,16 +116,16 @@ describe('getGroupedPositions', (): void => {
           ],
           purchaseValueAbsolute: apple.purchaseValueAbsolute + microsoft.purchaseValueAbsolute,
           purchaseValueRelative: apple.purchaseValueRelative + microsoft.purchaseValueRelative,
-          currentSizeAbsolute: apple.currentSizeAbsolute + microsoft.currentSizeAbsolute,
-          currentSizeRelative: apple.currentSizeRelative + microsoft.currentSizeRelative
+          marketValueAbsolute: apple.marketValueAbsolute + microsoft.marketValueAbsolute,
+          marketValueRelative: apple.marketValueRelative + microsoft.marketValueRelative
         },
         {
           name: 'Health Care',
           positions: [pfizer],
           purchaseValueAbsolute: pfizer.purchaseValueAbsolute,
           purchaseValueRelative: pfizer.purchaseValueRelative,
-          currentSizeAbsolute: pfizer.currentSizeAbsolute,
-          currentSizeRelative: pfizer.currentSizeRelative
+          marketValueAbsolute: pfizer.marketValueAbsolute,
+          marketValueRelative: pfizer.marketValueRelative
         }
       ]
     });
@@ -170,8 +170,8 @@ describe('getGroupedPositions', (): void => {
           positions: [pfizer],
           purchaseValueAbsolute: pfizer.purchaseValueAbsolute,
           purchaseValueRelative: pfizer.purchaseValueRelative,
-          currentSizeAbsolute: pfizer.currentSizeAbsolute,
-          currentSizeRelative: pfizer.currentSizeRelative
+          marketValueAbsolute: pfizer.marketValueAbsolute,
+          marketValueRelative: pfizer.marketValueRelative
         },
         {
           name: 'Technology',
@@ -181,19 +181,19 @@ describe('getGroupedPositions', (): void => {
           ],
           purchaseValueAbsolute: apple.purchaseValueAbsolute + microsoft.purchaseValueAbsolute,
           purchaseValueRelative: apple.purchaseValueRelative + microsoft.purchaseValueRelative,
-          currentSizeAbsolute: apple.currentSizeAbsolute + microsoft.currentSizeAbsolute,
-          currentSizeRelative: apple.currentSizeRelative + microsoft.currentSizeRelative
+          marketValueAbsolute: apple.marketValueAbsolute + microsoft.marketValueAbsolute,
+          marketValueRelative: apple.marketValueRelative + microsoft.marketValueRelative
         }
       ]
     });
   });
 
-  it('keeps the first-seen group ahead of a later group of the same size', (): void => {
+  it('keeps the first-seen group ahead of a later group of the same market value', (): void => {
     positions = {
       ...positions,
       positions: [
         apple,
-        {...pfizer, currentSizeAbsolute: apple.currentSizeAbsolute + microsoft.currentSizeAbsolute},
+        {...pfizer, marketValueAbsolute: apple.marketValueAbsolute + microsoft.marketValueAbsolute},
         microsoft
       ]
     };
@@ -258,8 +258,8 @@ describe('getGroupedPositions', (): void => {
         positions: [pfizer],
         purchaseValueAbsolute: pfizer.purchaseValueAbsolute,
         purchaseValueRelative: pfizer.purchaseValueRelative,
-        currentSizeAbsolute: pfizer.currentSizeAbsolute,
-        currentSizeRelative: pfizer.currentSizeRelative
+        marketValueAbsolute: pfizer.marketValueAbsolute,
+        marketValueRelative: pfizer.marketValueRelative
       });
     });
 
@@ -288,12 +288,12 @@ describe('getGroupedPositions', (): void => {
           ],
           purchaseValueAbsolute: pfizer.purchaseValueAbsolute + microsoft.purchaseValueAbsolute,
           purchaseValueRelative: pfizer.purchaseValueRelative + microsoft.purchaseValueRelative,
-          currentSizeAbsolute: pfizer.currentSizeAbsolute + microsoft.currentSizeAbsolute,
-          currentSizeRelative: pfizer.currentSizeRelative + microsoft.currentSizeRelative
+          marketValueAbsolute: pfizer.marketValueAbsolute + microsoft.marketValueAbsolute,
+          marketValueRelative: pfizer.marketValueRelative + microsoft.marketValueRelative
         });
       });
 
-      it('sorts the fallback group among the resolved ones by size', (): void => {
+      it('sorts the fallback group among the resolved ones by market value', (): void => {
         const result: GroupedPositions = groupPositions();
 
         expect(namesOf(result)).toEqual([

@@ -12,7 +12,7 @@ export function lotFactory(overrides?: Partial<Lot>): Lot {
     purchaseValueAbsolute: 200,
     fee: 6,
     tax: 0,
-    currentSizeAbsolute: 250,
+    marketValueAbsolute: 250,
     performanceAbsolute: 50,
     performanceRelative: 0.25,
     cagr: 0.25,

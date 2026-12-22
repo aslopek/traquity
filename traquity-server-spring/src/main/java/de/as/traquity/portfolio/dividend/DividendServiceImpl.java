@@ -382,18 +382,18 @@ class DividendServiceImpl implements DividendService {
   }
 
   private void setYields(DividendYieldDto dividendYield, PortfolioPosition portfolioPosition) {
-    BigDecimal currentSize = portfolioPosition.getCurrentSizeAbsolute();
+    BigDecimal marketValue = portfolioPosition.getMarketValueAbsolute();
     BigDecimal purchaseValue = portfolioPosition.getPurchaseValueAbsolute();
 
     if (dividendYield.getRegularDividendPaymentsPerYear() != null) {
-      dividendYield.setCurrentYieldGross(ratioOf(dividendYield.getEstimatedPaymentGross(), currentSize, mathContext));
-      dividendYield.setCurrentYieldNet(ratioOf(dividendYield.getEstimatedPaymentNet(), currentSize, mathContext));
+      dividendYield.setCurrentYieldGross(ratioOf(dividendYield.getEstimatedPaymentGross(), marketValue, mathContext));
+      dividendYield.setCurrentYieldNet(ratioOf(dividendYield.getEstimatedPaymentNet(), marketValue, mathContext));
       dividendYield.setYieldOnCostGross(ratioOf(dividendYield.getEstimatedPaymentGross(), purchaseValue, mathContext));
       dividendYield.setYieldOnCostNet(ratioOf(dividendYield.getEstimatedPaymentNet(), purchaseValue, mathContext));
     }
 
-    dividendYield.setTtmCurrentYieldGross(ratioOf(dividendYield.getTtmIncomeGross(), currentSize, mathContext));
-    dividendYield.setTtmCurrentYieldNet(ratioOf(dividendYield.getTtmIncomeNet(), currentSize, mathContext));
+    dividendYield.setTtmCurrentYieldGross(ratioOf(dividendYield.getTtmIncomeGross(), marketValue, mathContext));
+    dividendYield.setTtmCurrentYieldNet(ratioOf(dividendYield.getTtmIncomeNet(), marketValue, mathContext));
     dividendYield.setTtmYieldOnCostGross(ratioOf(dividendYield.getTtmIncomeGross(), purchaseValue, mathContext));
     dividendYield.setTtmYieldOnCostNet(ratioOf(dividendYield.getTtmIncomeNet(), purchaseValue, mathContext));
   }

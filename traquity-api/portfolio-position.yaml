@@ -112,7 +112,7 @@ components:
       required:
         - currency
         - purchaseValueAbsolute
-        - currentSizeAbsolute
+        - marketValueAbsolute
         - performanceAbsolute
         - positions
       properties:
@@ -121,7 +121,7 @@ components:
         purchaseValueAbsolute:
           type: number
           nullable: false
-        currentSizeAbsolute:
+        marketValueAbsolute:
           type: number
           nullable: false
         performanceAbsolute:
@@ -150,8 +150,8 @@ components:
         - count
         - purchaseValueAbsolute
         - purchaseValueRelative
-        - currentSizeAbsolute
-        - currentSizeRelative
+        - marketValueAbsolute
+        - marketValueRelative
         - performanceAbsolute
       properties:
         securityIds:
@@ -182,10 +182,10 @@ components:
           description: Percentage (e.g. 0.1 meaning 10%)
           type: number
           nullable: false
-        currentSizeAbsolute:
+        marketValueAbsolute:
           type: number
           nullable: false
-        currentSizeRelative:
+        marketValueRelative:
           description: Percentage (e.g. 0.1 meaning 10%)
           type: number
           nullable: false
@@ -221,7 +221,7 @@ components:
         - purchaseValueAbsolute
         - fee
         - tax
-        - currentSizeAbsolute
+        - marketValueAbsolute
         - performanceAbsolute
       properties:
         portfolioId:
@@ -253,7 +253,7 @@ components:
         tax:
           type: number
           nullable: false
-        currentSizeAbsolute:
+        marketValueAbsolute:
           type: number
           nullable: false
         performanceAbsolute:

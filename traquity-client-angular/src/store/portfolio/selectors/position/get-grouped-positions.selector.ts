@@ -43,12 +43,12 @@ export function getGroupedPositions(positions: Positions, securities: Securities
     group.positions.push(position);
     group.purchaseValueAbsolute += position.purchaseValueAbsolute;
     group.purchaseValueRelative += position.purchaseValueRelative;
-    group.currentSizeAbsolute += position.currentSizeAbsolute;
-    group.currentSizeRelative += position.currentSizeRelative;
+    group.marketValueAbsolute += position.marketValueAbsolute;
+    group.marketValueRelative += position.marketValueRelative;
   }
 
   groupOrder.sort((a: PositionGroup, b: PositionGroup): number =>
-    usePurchaseValues ? b.purchaseValueAbsolute - a.purchaseValueAbsolute : b.currentSizeAbsolute - a.currentSizeAbsolute
+    usePurchaseValues ? b.purchaseValueAbsolute - a.purchaseValueAbsolute : b.marketValueAbsolute - a.marketValueAbsolute
   );
 
   return {
@@ -63,7 +63,7 @@ function createEmptyGroup(name: string): PositionGroup {
     positions: [],
     purchaseValueAbsolute: 0,
     purchaseValueRelative: 0,
-    currentSizeAbsolute: 0,
-    currentSizeRelative: 0
+    marketValueAbsolute: 0,
+    marketValueRelative: 0
   };
 }

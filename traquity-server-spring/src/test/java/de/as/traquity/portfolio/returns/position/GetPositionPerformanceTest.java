@@ -72,18 +72,18 @@ class GetPositionPerformanceTest {
     assertThat(body.getTaxes()).isEqualByComparingTo(BigDecimal.valueOf(-60.0)); // -(40 + 8 + 2 + 15 + 5 -10)
     assertThat(body.getFees()).isEqualByComparingTo(BigDecimal.valueOf(-40.0)); // -(20 + 10 + 10)
     assertThat(body.getNetCashFlow()).isEqualByComparingTo(BigDecimal.valueOf(-2160.0)); // sum of lines above
-    assertThat(body.getCurrentSizeAbsolute()).isEqualByComparingTo(BigDecimal.valueOf(2535.2)); // 20 shares still held x 126.76
+    assertThat(body.getMarketValueAbsolute()).isEqualByComparingTo(BigDecimal.valueOf(2535.2)); // 20 shares still held x 126.76
     assertThat(body.getCostBasis()).isEqualByComparingTo(BigDecimal.valueOf(4000.0)); // -(buys - taxes - fees)
-    assertThat(body.getPerformanceAbsolute()).isEqualByComparingTo(BigDecimal.valueOf(375.2)); // net cash flow + current size absolute
+    assertThat(body.getPerformanceAbsolute()).isEqualByComparingTo(BigDecimal.valueOf(375.2)); // net cash flow + market value
     assertThat(body.getPerformanceRelative()).isEqualByComparingTo(BigDecimal.valueOf(0.0938)); // performance absolute / cost basis
 
-    // solves the net values of transactions 401-407 and the current size absolute on today
+    // solves the net values of transactions 401-407 and the market value on today
     assertThat(body.getExtendedInternalRateOfReturn()).isCloseTo(new BigDecimal("0.0370597"), ACCURACY_ONE_MILLIONTH);
 
     assertThat(body.getFirstTransactionDate()).isEqualTo(LocalDate.of(2021, FEBRUARY, 15)); // transaction 401
     assertThat(body.getValuationDate()).isEqualTo(TODAY); // shares still held
 
-    // chains every transaction date's growth factor and the current size absolute on today; the refund of transaction 407 is paid out
+    // chains every transaction date's growth factor and the market value on today; the refund of transaction 407 is paid out
     // at the end of its date, the tax of transaction 406 put in at its start
     assertThat(body.getTrueTimeWeightedRateOfReturn()).isCloseTo(new BigDecimal("0.1156486"), ACCURACY_ONE_MILLIONTH);
     // spread over the 1417 days from transaction 401 to today
@@ -115,12 +115,12 @@ class GetPositionPerformanceTest {
     assertThat(body.getTaxes()).isEqualByComparingTo(ZERO);
     assertThat(body.getFees()).isEqualByComparingTo(ZERO);
     assertThat(body.getNetCashFlow()).isEqualByComparingTo(ZERO);
-    assertThat(body.getCurrentSizeAbsolute()).isEqualByComparingTo(BigDecimal.valueOf(5070.40)); // 40 split-adjusted shares x 126.76
+    assertThat(body.getMarketValueAbsolute()).isEqualByComparingTo(BigDecimal.valueOf(5070.40)); // 40 split-adjusted shares x 126.76
     assertThat(body.getCostBasis()).isEqualByComparingTo(ZERO);
-    assertThat(body.getPerformanceAbsolute()).isEqualByComparingTo(BigDecimal.valueOf(5070.40)); // net cash flow + current size absolute
+    assertThat(body.getPerformanceAbsolute()).isEqualByComparingTo(BigDecimal.valueOf(5070.40)); // net cash flow + market value
     assertThat(body.getPerformanceRelative()).isNull();
 
-    assertThat(body.getExtendedInternalRateOfReturn()).isNull(); // a zero flow and a positive current size have no root
+    assertThat(body.getExtendedInternalRateOfReturn()).isNull(); // a zero flow and a positive market value have no root
     assertThat(body.getFirstTransactionDate()).isEqualTo(LocalDate.of(2020, MARCH, 13)); // transaction 301
     assertThat(body.getValuationDate()).isEqualTo(TODAY); // shares still held
 
@@ -138,8 +138,8 @@ class GetPositionPerformanceTest {
   void getPositionPerformance_purchaseValueZero_googl_noKnownPrice_noRate() throws Exception {
     PositionPerformanceDto body = getPositionPerformance(PURCHASE_VALUE_ZERO, GOOGL);
 
-    assertThat(body.getCurrentSizeAbsolute()).isEqualByComparingTo(ZERO); // share price not known (shares were 'free', no data source)
-    assertThat(body.getExtendedInternalRateOfReturn()).isNull(); // a zero flow and a zero current size are solved by every rate
+    assertThat(body.getMarketValueAbsolute()).isEqualByComparingTo(ZERO); // share price not known (shares were 'free', no data source)
+    assertThat(body.getExtendedInternalRateOfReturn()).isNull(); // a zero flow and a zero market value are solved by every rate
     assertThat(body.getFirstTransactionDate()).isEqualTo(LocalDate.of(2020, MARCH, 13)); // transaction 301
     assertThat(body.getValuationDate()).isEqualTo(TODAY); // shares still held
 
@@ -164,9 +164,9 @@ class GetPositionPerformanceTest {
     assertThat(body.getNetCashFlow()).isEqualByComparingTo(BigDecimal.valueOf(-3160.0)); // sum of lines above
 
     // 20 x 126.76 (GOOGL) + 9 x 127.68 (GOOG) + 10 x 125.0 (QCOM, derived from transaction 409); TMO fully sold
-    assertThat(body.getCurrentSizeAbsolute()).isEqualByComparingTo(BigDecimal.valueOf(4934.32));
+    assertThat(body.getMarketValueAbsolute()).isEqualByComparingTo(BigDecimal.valueOf(4934.32));
     assertThat(body.getCostBasis()).isEqualByComparingTo(BigDecimal.valueOf(12500.0)); // -(buys - taxes - fees)
-    assertThat(body.getPerformanceAbsolute()).isEqualByComparingTo(BigDecimal.valueOf(1774.32)); // net cash flow + current size absolute
+    assertThat(body.getPerformanceAbsolute()).isEqualByComparingTo(BigDecimal.valueOf(1774.32)); // net cash flow + market value
     assertThat(body.getPerformanceRelative()).isEqualByComparingTo(BigDecimal.valueOf(0.1419456)); // performance absolute / cost basis
 
     // every net value in full; keeping sales, dividends and the tax refund as cash for later buys and taxes would yield a different value
@@ -190,7 +190,7 @@ class GetPositionPerformanceTest {
     assertThat(body.getTaxes()).isEqualByComparingTo(ZERO);
     assertThat(body.getFees()).isEqualByComparingTo(ZERO);
     assertThat(body.getNetCashFlow()).isEqualByComparingTo(ZERO);
-    assertThat(body.getCurrentSizeAbsolute()).isEqualByComparingTo(ZERO);
+    assertThat(body.getMarketValueAbsolute()).isEqualByComparingTo(ZERO);
     assertThat(body.getCostBasis()).isEqualByComparingTo(ZERO);
     assertThat(body.getPerformanceAbsolute()).isEqualByComparingTo(ZERO);
     assertThat(body.getPerformanceRelative()).isEqualByComparingTo(ZERO);
@@ -230,9 +230,9 @@ class GetPositionPerformanceTest {
     assertThat(body.getTaxes()).isEqualByComparingTo(ZERO);
     assertThat(body.getFees()).isEqualByComparingTo(ZERO);
     assertThat(body.getNetCashFlow()).isEqualByComparingTo(BigDecimal.valueOf(-1250.0)); // sum of lines above
-    assertThat(body.getCurrentSizeAbsolute()).isEqualByComparingTo(ZERO); // 10 shares without a price
+    assertThat(body.getMarketValueAbsolute()).isEqualByComparingTo(ZERO); // 10 shares without a price
     assertThat(body.getCostBasis()).isEqualByComparingTo(BigDecimal.valueOf(1250.0)); // -(buys - taxes - fees)
-    assertThat(body.getPerformanceAbsolute()).isEqualByComparingTo(BigDecimal.valueOf(-1250.0)); // net cash flow + current size absolute
+    assertThat(body.getPerformanceAbsolute()).isEqualByComparingTo(BigDecimal.valueOf(-1250.0)); // net cash flow + market value
     assertThat(body.getPerformanceRelative()).isEqualByComparingTo(BigDecimal.valueOf(-1.0)); // performance absolute / cost basis
 
     assertThat(body.getExtendedInternalRateOfReturn()).isNull(); // a single outflow and nothing back have no root
@@ -259,8 +259,8 @@ class GetPositionPerformanceTest {
     assertThat(body.getCostBasis()).isEqualByComparingTo(BigDecimal.valueOf(12500.0)); // unaffected by the missing price
 
     // 20 x 126.76 (GOOGL) + 9 x 127.68 (GOOG); QCOM has no price
-    assertThat(body.getCurrentSizeAbsolute()).isEqualByComparingTo(BigDecimal.valueOf(3684.32));
-    assertThat(body.getPerformanceAbsolute()).isEqualByComparingTo(BigDecimal.valueOf(524.32)); // net cash flow + current size absolute
+    assertThat(body.getMarketValueAbsolute()).isEqualByComparingTo(BigDecimal.valueOf(3684.32));
+    assertThat(body.getPerformanceAbsolute()).isEqualByComparingTo(BigDecimal.valueOf(524.32)); // net cash flow + market value
     assertThat(body.getPerformanceRelative()).isEqualByComparingTo(BigDecimal.valueOf(0.0419456)); // performance absolute / cost basis
     assertThat(body.getExtendedInternalRateOfReturn()).isCloseTo(new BigDecimal("0.0373664"), ACCURACY_ONE_MILLIONTH);
     // the BUY 409 loses its 1250.0 on its date
@@ -269,7 +269,7 @@ class GetPositionPerformanceTest {
   }
 
   @Test
-  void getPositionPerformance_thermoFisher_completelySold_zeroCurrentSize() throws Exception {
+  void getPositionPerformance_thermoFisher_completelySold_zeroMarketValue() throws Exception {
     PositionPerformanceDto body = getPositionPerformance(POSITION_PERFORMANCE_PORTFOLIO, TMO);
 
     assertThat(body.getBuysGross()).isEqualByComparingTo(BigDecimal.valueOf(-6000.0)); // -(2500 + 3500)
@@ -278,9 +278,9 @@ class GetPositionPerformanceTest {
     assertThat(body.getTaxes()).isEqualByComparingTo(BigDecimal.valueOf(-150.0)); // -(100 + 20 + 20 +10)
     assertThat(body.getFees()).isEqualByComparingTo(BigDecimal.valueOf(-100.0)); // -(25 + 25 + 30 + 20)
     assertThat(body.getNetCashFlow()).isEqualByComparingTo(BigDecimal.valueOf(1250.0)); // sum of lines above
-    assertThat(body.getCurrentSizeAbsolute()).isEqualByComparingTo(ZERO); // fully sold
+    assertThat(body.getMarketValueAbsolute()).isEqualByComparingTo(ZERO); // fully sold
     assertThat(body.getCostBasis()).isEqualByComparingTo(BigDecimal.valueOf(6250.0)); // -(buys - taxes - fees)
-    assertThat(body.getPerformanceAbsolute()).isEqualByComparingTo(BigDecimal.valueOf(1250.0)); // net cash flow + current size absolute
+    assertThat(body.getPerformanceAbsolute()).isEqualByComparingTo(BigDecimal.valueOf(1250.0)); // net cash flow + market value
     assertThat(body.getPerformanceRelative()).isEqualByComparingTo(BigDecimal.valueOf(0.2)); // 1250.0 / 6250.0
 
     // the net values of transactions 412-417 alone
@@ -425,10 +425,10 @@ class GetPositionPerformanceTest {
     assertThat(body.getTaxes()).isEqualByComparingTo(BigDecimal.valueOf(-354.8)); // -60.0 (portfolio 11) + -294.8 (portfolio 7)
     assertThat(body.getFees()).isEqualByComparingTo(BigDecimal.valueOf(-54.95)); // -50.0 (portfolio 11) + -4.95 (portfolio 7)
     assertThat(body.getNetCashFlow()).isEqualByComparingTo(BigDecimal.valueOf(-6578.31)); // sum of lines above
-    assertThat(body.getCurrentSizeAbsolute()).isEqualByComparingTo(BigDecimal.valueOf(7912.52616)); // 3684.32 (portfolio 11: 20 x 126.76 GOOGL + 9 x
+    assertThat(body.getMarketValueAbsolute()).isEqualByComparingTo(BigDecimal.valueOf(7912.52616)); // 3684.32 (portfolio 11: 20 x 126.76 GOOGL + 9 x
     // 127.68 GOOG) + 4228.20616 (portfolio 7: 20.866 x 126.76 GOOGL + 12.4 x 127.68 GOOG)
     assertThat(body.getCostBasis()).isEqualByComparingTo(BigDecimal.valueOf(10523.95)); // -(buys - taxes - fees)
-    assertThat(body.getPerformanceAbsolute()).isEqualByComparingTo(BigDecimal.valueOf(1334.21616)); // net cash flow + current size absolute
+    assertThat(body.getPerformanceAbsolute()).isEqualByComparingTo(BigDecimal.valueOf(1334.21616)); // net cash flow + market value
     assertThat(body.getPerformanceRelative()).isEqualByComparingTo(new BigDecimal("0.1267790287867198152784838392428698")); // 1334.21616 / 10523.95
 
     // the net values of both portfolios
@@ -451,9 +451,9 @@ class GetPositionPerformanceTest {
     assertThat(body.getTaxes()).isEqualByComparingTo(BigDecimal.valueOf(-680.14)); // -210.0 (portfolio 11) + -470.14 (portfolio 7)
     assertThat(body.getFees()).isEqualByComparingTo(BigDecimal.valueOf(-156.93)); // -150.0 (portfolio 11) + -6.93 (portfolio 7)
     assertThat(body.getNetCashFlow()).isEqualByComparingTo(BigDecimal.valueOf(-9005.35)); // sum of lines above
-    assertThat(body.getCurrentSizeAbsolute()).isEqualByComparingTo(BigDecimal.valueOf(12231.00116)); // 4934.32 (portfolio 11) + 7296.68116 (portfolio 7)
+    assertThat(body.getMarketValueAbsolute()).isEqualByComparingTo(BigDecimal.valueOf(12231.00116)); // 4934.32 (portfolio 11) + 7296.68116 (portfolio 7)
     assertThat(body.getCostBasis()).isEqualByComparingTo(BigDecimal.valueOf(21152.27)); // -(buys - taxes - fees)
-    assertThat(body.getPerformanceAbsolute()).isEqualByComparingTo(BigDecimal.valueOf(3225.65116)); // net cash flow + current size absolute
+    assertThat(body.getPerformanceAbsolute()).isEqualByComparingTo(BigDecimal.valueOf(3225.65116)); // net cash flow + market value
     assertThat(body.getPerformanceRelative()).isEqualByComparingTo(new BigDecimal("0.1524966899533714348389085426765071")); // 3225.65116 / 21152.27
   }
 

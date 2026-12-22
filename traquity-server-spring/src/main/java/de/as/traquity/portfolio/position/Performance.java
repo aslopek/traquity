@@ -12,9 +12,9 @@ interface Performance {
 
   void setPurchaseValueAbsolute(BigDecimal purchaseValueAbsolute);
 
-  BigDecimal getCurrentSizeAbsolute();
+  BigDecimal getMarketValueAbsolute();
 
-  void setCurrentSizeAbsolute(BigDecimal currentSizeAbsolute);
+  void setMarketValueAbsolute(BigDecimal marketValueAbsolute);
 
   BigDecimal getPerformanceAbsolute();
 
