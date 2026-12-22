@@ -1,6 +1,6 @@
-import {ReturnsBreakdownDialogPosition} from './returns-breakdown-dialog.component';
+import {ReturnsBreakdownDialogHolding} from './returns-breakdown-dialog.component';
 
-export function breakdownSecurityIds(portfolioPositions: ReturnsBreakdownDialogPosition[]): number[] | undefined {
-  return portfolioPositions.length === 0 ? undefined : portfolioPositions.flatMap(
-    (position: ReturnsBreakdownDialogPosition): number[] => position.securityIds);
+export function breakdownSecurityIds(holdings: ReturnsBreakdownDialogHolding[]): number[] | undefined {
+  return holdings.length === 0 ? undefined : holdings.flatMap(
+    (holding: ReturnsBreakdownDialogHolding): number[] => holding.securityIds);
 }

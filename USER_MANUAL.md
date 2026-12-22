@@ -413,14 +413,14 @@ A portfolio has a name, a currency, an optional logo, and the transactions recor
 3. Enter a name, pick the currency, and press **Create**.
 
 The currency is the portfolio's currency: every transaction amount is entered in it, and every figure the portfolio's tabs show is expressed
-in it. A security priced in another currency is converted when its position value is computed (see [Currency
+in it. A security priced in another currency is converted when the value of its holding is computed (see [Currency
 conversion](#currency-conversion)), so a portfolio may hold securities from any market. To delete a portfolio, select it and press the bin
 button next to the dropdown.
 
 ### Selecting one or several portfolios
 
 The **Portfolio** dropdown in the header selects which portfolio the page shows. It allows several portfolios at once, and then the
-Positions, Dividends and Performance tabs treat them as a single merged portfolio.
+Holdings, Dividends and Performance tabs treat them as a single merged portfolio.
 
 Four rules govern the selection:
 
@@ -437,7 +437,7 @@ Four rules govern the selection:
 there is no merged transaction list.
 
 A transaction belongs to exactly one portfolio, and every action on that tab — adding, importing, editing, deleting — has to name the
-portfolio it applies to. Positions, dividends and performance are aggregations, so merging several portfolios into one view is well-defined
+portfolio it applies to. Holdings, dividends and performance are aggregations, so merging several portfolios into one view is well-defined
 there; a transaction list is not an aggregation, and a merged one would leave every action on it ambiguous.
 
 To get to the tab, open the **Portfolio** dropdown and click a single portfolio. That reduces the selection to that one portfolio and
@@ -447,31 +447,31 @@ enables the tab.
 
 | Tab              | Shows                                                                             | Needs exactly one portfolio |
 |------------------|-----------------------------------------------------------------------------------|-----------------------------|
-| **Positions**    | Current holdings, per-position return, income, allocation chart, position details | no                          |
+| **Holdings**     | Current holdings, per-holding return, income, allocation chart, holding details   | no                          |
 | **Dividends**    | Received dividends over time, per-security yield tables                           | no                          |
 | **Performance**  | Portfolio value over time, KPI tiles, invested capital, XIRR, benchmarks          | no                          |
 | **Transactions** | The transaction history, and the actions to add, import, edit and delete          | **yes**                     |
 
-On the **Positions** tab, a *Group by* control groups both the list and the chart by the sector kept in the security's master data.
-Positions whose security has no sector fall into an `Others` group. Each group shows its name and its share of the portfolio, with the
+On the **Holdings** tab, a *Group by* control groups both the list and the chart by the sector kept in the security's master data.
+Holdings whose security has no sector fall into an `Others` group. Each group shows its name and its share of the portfolio, with the
 group's value in the tooltip. The chosen grouping is remembered for the next start.
 
-![Positions tab: current holdings with per-position returns and income](./doc-assets/portfolio-positions-list.png)
+![Holdings tab: current holdings with per-holding returns and income](./doc-assets/portfolio-holdings-list.png)
 
-![Positions tab: the same list grouped by sector](./doc-assets/portfolio-positions-list-grouped-by-sector.png)
+![Holdings tab: the same list grouped by sector](./doc-assets/portfolio-holdings-list-grouped-by-sector.png)
 
-![Positions tab: allocation donut chart](./doc-assets/portfolio-positions-allocation.png)
+![Holdings tab: allocation donut chart](./doc-assets/portfolio-holdings-allocation.png)
 
-![Positions tab: allocation donut with an outer ring of sector groups](./doc-assets/portfolio-positions-allocation-grouped-by-sector.png)
+![Holdings tab: allocation donut with an outer ring of sector groups](./doc-assets/portfolio-holdings-allocation-grouped-by-sector.png)
 
-The **Dividends** tab switches between a bar chart of the received dividends and a yield table with one row per held position that has paid
-a dividend. **Payments per Year** is the position's regular payment rhythm. **Estimated Payment per Year** extends its latest regular
-payment over a year, and **Current Yield (estimated)** and **Yield on Cost (estimated)** put that estimate against the market value and the
-purchase value. These columns stay empty for a position without a regular payment rhythm: fewer than three regular payments, or no monthly,
-quarterly or annual interval between them. **Dividends (TTM)** is what the position paid over the last twelve months, up to and including
-today. **Current Yield (TTM)** and **Yield on Cost (TTM)** put that amount against the same two values. All yields are per-year rates, and
-`∞` marks a yield without a base to divide by, such as a purchase value of zero. **Include Special Dividends** changes the (TTM) columns
-only. **Hide Absolute Values** hides **Estimated Payment per Year** and **Dividends (TTM)** and keeps the yields.
+The **Dividends** tab switches between a bar chart of the received dividends and a yield table with one row per holding that has paid
+a dividend. **Payments per Year** is the holding's regular payment rhythm. **Estimated Payment per Year** extends its latest regular payment
+over a year, and **Current Yield (estimated)** and **Yield on Cost (estimated)** put that estimate against the market value and the purchase
+value. These columns stay empty for a holding without a regular payment rhythm: fewer than three regular payments, or no monthly, quarterly
+or annual interval between them. **Dividends (TTM)** is what the holding paid over the last twelve months, up to and including today.
+**Current Yield (TTM)** and **Yield on Cost (TTM)** put that amount against the same two values. All yields are per-year rates, and `∞`
+marks a yield without a base to divide by, such as a purchase value of zero. **Include Special Dividends** changes the (TTM) columns only.
+**Hide Absolute Values** hides **Estimated Payment per Year** and **Dividends (TTM)** and keeps the yields.
 
 ![Dividends tab: received dividends per month, grouped by year](./doc-assets/portfolio-dividends.png)
 
@@ -483,7 +483,7 @@ only. **Hide Absolute Values** hides **Estimated Payment per Year** and **Divide
 
 | Type                 | Meaning                                                              |
 |----------------------|----------------------------------------------------------------------|
-| **Buy**              | Shares bought; increases the position and the invested capital       |
+| **Buy**              | Shares bought; increases the holding and the invested capital        |
 | **Sell**             | Shares sold; the proceeds stay in the portfolio as cash              |
 | **Dividend**         | A dividend received for a holding, also increasing the cash position |
 | **Special Dividend** | A dividend marked as non-recurring/extraordinary                     |
@@ -650,7 +650,7 @@ On the **Securities** page, press **Add**. The wizard has four steps, and each s
 | **ISIN** | yes      | Also drives the country flag shown in the securities list                            |
 | Symbols  | no       | Ticker symbols; type one and press Enter to add it as a chip, several are allowed    |
 | WKN      | no       | German securities identification number                                              |
-| Sector   | no       | Free text; this is what *Group by sector* on the Positions tab groups by             |
+| Sector   | no       | Free text; this is what *Group by sector* on the Holdings tab groups by              |
 | Type     | yes      | `Stock`, `ETF`, …                                                                    |
 
 **Step 2 — Historical Prices.** Which data source delivers this security's prices, and how it is identified there:
@@ -1101,7 +1101,7 @@ figures do not look contradictory.
 
 ### There are no withdrawals
 
-TraQuity does not model money leaving your portfolio. When you sell a position or receive a dividend, the proceeds become **cash held inside
+TraQuity does not model money leaving your portfolio. When you sell a holding or receive a dividend, the proceeds become **cash held inside
 the portfolio**, available to fund your next buy, or sitting there earning nothing until you reinvest it. If a tax payment (for example a
 German "Vorabpauschale") exceeds the available cash, the shortfall is treated as freshly invested capital, exactly like a deposit.
 
@@ -1235,21 +1235,21 @@ The [Security Benchmark (Lucky Investor)](#security-benchmark-lucky-investor) sh
 With **Hide Absolute Values** on, the outcome masks **Portfolio lead abs.** and **Growth abs.**, and the benchmark masks the amounts in
 **Initial Investment** and **Investment Amount**. Benchmarks stay fully usable: every one can be configured, started and stopped as before.
 
-### Position-level returns
+### Holding-level returns
 
-The Positions view is the exception: the return shown per holding is deliberately **cash-exclusive**. It is the gain or loss on that
-specific position relative to what you paid for it, the same figure any broker or stock screener shows. Cash sitting elsewhere in the
-portfolio has no bearing on how one particular stock performed.
+The Holdings view is the exception: the return shown per holding is deliberately **cash-exclusive**. It is the gain or loss on that specific
+holding relative to what you paid for it, the same figure any broker or stock screener shows. Cash sitting elsewhere in the portfolio has no
+bearing on how one particular stock performed.
 
-For every position you currently hold, the view also shows net income, which is dividends and special dividends minus taxes.
+For every current holding, the view also shows net income, which is dividends and special dividends minus taxes.
 
-Clicking a position opens its details dialog on the **Lots** tab. **Lots** on the left lists every lot you currently hold, each with its buy
+Clicking a holding opens its details dialog on the **Lots** tab. **Lots** on the left lists every lot you currently hold, each with its buy
 date and time, holding period, purchase value, cost basis (purchase value plus the fees and taxes of that purchase, shown when there were
-any), market value, CAGR and return. **Sell Simulation** on the right estimates what selling part of the position would yield.
+any), market value, CAGR and return. **Sell Simulation** on the right estimates what selling part of the holding would yield.
 
-![Position details: the lots on the left, the sell simulation on the right](doc-assets/portfolio-position-details-lots.png)
+![Holding details: the lots on the left, the sell simulation on the right](doc-assets/portfolio-holding-details-lots.png)
 
-The **Performance Breakdown** tab sums up the position's whole transaction history, including shares already sold: Buys, Sells,
+The **Performance Breakdown** tab sums up the holding's whole transaction history, including shares already sold: Buys, Sells,
 Dividends, Taxes and Fees add up to Net cash flow, which together with Market value sums to the Total return and its percentage. Cost
 basis carries an info tooltip breaking it into buys, taxes and fees. With **Hide Absolute Values** on, every figure is hidden except the
 relative total, the rates of return and their period.
@@ -1274,9 +1274,9 @@ nothing about how well those two were timed.
 
 A security you still hold that has no price counts as worth nothing in Market value, and so in Total return, XIRR and TTWROR.
 
-![Performance breakdown of a position](doc-assets/portfolio-position-details-performance-breakdown.png)
+![Performance breakdown of a holding](doc-assets/portfolio-holding-details-performance-breakdown.png)
 
-The same breakdown exists for more than a single position: clicking a group's label in the list or its arc in the allocation chart opens it
+The same breakdown exists for more than a single holding: clicking a group's label in the list or its arc in the allocation chart opens it
 for that group, and clicking the total above the list or the center of the allocation chart opens it for the whole portfolio selection. The
 whole portfolio selection's breakdown shows no rates of return: they would leave out cash, and the **Performance** tab shows the portfolio's
 XIRR with cash included. Also see [Why these numbers differ from each other](#why-these-numbers-differ-from-each-other).
@@ -1284,7 +1284,7 @@ XIRR with cash included. Also see [Why these numbers differ from each other](#wh
 #### Sell Simulation
 
 Enter **Shares to Sell** — the hint below the field states how many you hold, and more than that is refused — and a **Price per Share**,
-which starts out pre-filled with the position's current price per share. **Tax-free Gains %** is the portion of the gain that stays untaxed,
+which starts out pre-filled with the holding's current price per share. **Tax-free Gains %** is the portion of the gain that stays untaxed,
 **Tax Rate %** the rate applied to the rest, and **Fee** the cost of the sale itself. Two toggles decide what the taxable gain is measured
 against: **Fees Reduce the Taxable Gain** subtracts the buy fees of the lots being sold and the selling fee, **Buy Taxes Reduce the Taxable
 Gain** subtracts the taxes paid on those purchases. Switched off, a fee or tax still lowers the net value, just not the taxable gain.
@@ -1293,8 +1293,8 @@ Lots are consumed oldest first (FIFO). The lots on the left shade over to show h
 purchases a given quantity would sell. The four figures update while you type: **Gross Value** (shares × price), **Taxable Gain**, **Taxes**
 and **Net Value**, which is the gross value minus the full fee and the taxes.
 
-The simulation needs a position of a single security, and it needs absolute values to be visible — with **Hide Absolute Values** on, or
-for a position that merges several securities, it shows a notice instead of the form.
+The simulation needs a holding of a single security, and it needs absolute values to be visible — with **Hide Absolute Values** on, or
+for a holding that merges several securities, it shows a notice instead of the form.
 
 The result is arithmetic over the numbers and transactions you provide, nothing more. It is not tax or investment advice, and what you
 actually receive and owe depends on your broker's settlement and your own tax situation, which the app knows nothing about. **Your actions
@@ -1302,15 +1302,15 @@ remain your own responsibility.**
 
 ### Why these numbers differ from each other
 
-A position's line in the **Positions** list, its **Performance Breakdown** and the **Performance** tab look at the same portfolio from three
+A holding's line in the **Holdings** list, its **Performance Breakdown** and the **Performance** tab look at the same portfolio from three
 different angles. Their figures mostly differ, which is not a malfunction of the app but an expected behavior:
 
 - **A line in the list, and the group and portfolio totals above it** answer "what are the shares I hold right now worth, compared to what I
   paid for them?". They cover the shares still held and their purchase value. They ignore shares already sold and reinvesting cash.
-- **A Performance Breakdown** — of a position, of a group, or of the whole portfolio selection — answers "what did this cost me, and what
+- **A Performance Breakdown** — of a holding, of a group, or of the whole portfolio selection — answers "what did this cost me, and what
   came back out of it?". It covers every buy, sell, dividend, tax and fee ever booked for those securities, plus the market value of what
   is still held. It ignores reinvested cash. Its total return also ignores how long your money was invested, while its XIRR, shown for a
-  position or a group, takes that into account.
+  holding or a group, takes that into account.
 - **The Performance tab** answers "how did the portfolio's total value develop over the period I selected?". It covers stocks and cash
   together, counts money deposited during the period as growth, and expresses return as an annual rate via XIRR. Most importantly, it
   is aware of reinvesting cash: When you sell shares or receive dividends or tax refunds, that money goes into your cash position. The next
@@ -1320,10 +1320,10 @@ What follows from that:
 
 - A security you sold completely is gone from the list and from the total above it, while its buys, sells and dividends keep counting in
   the breakdown of its group and of the portfolio.
-- A position you once sold at a loss and bought again can show a gain in the list and a loss in its breakdown. The list only knows the
-  shares you hold today; the breakdown also knows the gains and losses you realized before, as well as all taxes and fees.
+- A holding you once sold at a loss and bought again can show a gain in the list and a loss in its breakdown. The list only knows the shares
+  you hold today; the breakdown also knows the gains and losses you realized before, as well as all taxes and fees.
 - Dividends (less taxes) are reported as net income of their own in the list and are folded into the total return in the breakdown. A
-  position whose price went nowhere is therefore flat in the list and up in its breakdown.
+  holding whose price went nowhere is therefore flat in the list and up in its breakdown.
 - The portfolio total above the list and the portfolio's breakdown differ by exactly the realized part of your history: the proceeds of sold
   shares against what those shares cost, the dividends, and every tax and fee. Neither of the two contains cash.
 - Growth on the Performance tab measures value, not return, so money you deposited during the period counts as growth there. The
@@ -1333,7 +1333,7 @@ What follows from that:
 - Total return in the breakdown is not comparable to any XIRR either: 40% total over eight years is not 40% a year. XIRR annualizes and
   weighs every contribution by how long it was invested.
 - The breakdown's XIRR and the Performance tab's XIRR differ as well. The breakdown pays every sale and dividend out to you and counts every
-  buy as fresh money. The Performance tab keeps that money as cash in the portfolio and spends it on the next buy. Sell one position and buy
+  buy as fresh money. The Performance tab keeps that money as cash in the portfolio and spends it on the next buy. Sell one holding and buy
   another of the same group from the proceeds: the group's breakdown counts both in full, the Performance tab only the part of the buy the
   cash did not cover.
 - The breakdown's XIRR and TTWROR differ too. XIRR weighs every stretch of time by how much of your money was in it, TTWROR weighs them all

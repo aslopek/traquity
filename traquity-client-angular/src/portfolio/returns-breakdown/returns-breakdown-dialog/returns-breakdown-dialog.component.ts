@@ -3,16 +3,16 @@ import {MAT_DIALOG_DATA, MatDialogRef} from '@angular/material/dialog';
 import {MatTooltipModule} from '@angular/material/tooltip';
 import {SecurityLogoComponent} from '../../../common/components/security-logo/security-logo.component';
 import {TitleToolbarComponent} from '../../../common/components/title-toolbar/title-toolbar.component';
-import {PortfolioPosition} from '../../../gen/api/portfolio-position';
+import {PortfolioHolding} from '../../../gen/api/portfolio-holding';
 import {ReturnsBreakdownComponent} from '../returns-breakdown.component';
 import {breakdownSecurityIds} from './breakdown-security-ids';
 
-export type ReturnsBreakdownDialogPosition = Pick<PortfolioPosition, 'securityIds' | 'displayName'>;
+export type ReturnsBreakdownDialogHolding = Pick<PortfolioHolding, 'securityIds' | 'displayName'>;
 
 export type ReturnsBreakdownDialogData = {
   title: string
   portfolioIds: number[]
-  portfolioPositions: ReturnsBreakdownDialogPosition[]
+  holdings: ReturnsBreakdownDialogHolding[]
 };
 
 @Component({
@@ -26,7 +26,7 @@ export class ReturnsBreakdownDialogComponent {
   private readonly dialogRef: MatDialogRef<ReturnsBreakdownDialogComponent> = inject(MatDialogRef);
 
   protected readonly securityIds: Signal<number[] | undefined> = computed(
-    (): number[] | undefined => breakdownSecurityIds(this.dialogData.portfolioPositions)
+    (): number[] | undefined => breakdownSecurityIds(this.dialogData.holdings)
   );
 
   protected close(): void {

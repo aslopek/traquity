@@ -32,7 +32,7 @@ parse JSON numbers into doubles get no protection from this, which is a property
 **Status:** ACCEPTED
 
 **Decision:** Responses aggregating over a set of portfolios — `/portfolio-dividends`, `/portfolio-returns`, `/portfolio-returns/income`,
-`/portfolio-positions` and the transaction endpoints — do not repeat a currency next to each amount, and no currency field is added to
+`/portfolio-holdings` and the transaction endpoints — do not repeat a currency next to each amount, and no currency field is added to
 `Dividends`, `Income`, `PortfolioReturns`, `PortfolioValue` or `TransactionRead`. Where a response already has a currency it keeps it.
 
 **Rationale:** Every one of these endpoints requires the client to name the portfolios it is asking about, and rejects a selection whose
@@ -90,7 +90,7 @@ does not do that for it.
 **Decision:**
 
 - **Paths** are kebab-case throughout, including compound words: `/historical-prices`, not `/historicalprices`.
-- **Portfolio-scoped aggregate collections** are prefixed with the resource they aggregate over: `/portfolio-positions`,
+- **Portfolio-scoped aggregate collections** are prefixed with the resource they aggregate over: `/portfolio-holdings`,
   `/portfolio-returns`, `/portfolio-dividends`.
 - **Query parameters holding identifiers** are named `<resource>Ids`: `portfolioIds`, `securityIds` — never the bare plural resource name.
 - **A figure qualified as absolute or relative** puts the figure first and the qualifier last: `purchaseValueAbsolute`,
@@ -237,7 +237,7 @@ An endpoint added later paginates if and only if all three of these hold:
 3. the collection is a stored list read out, rather than a whole computed per request.
 
 **Rationale:** The two paginated collections are the ones that only ever grow: every security a user ever adds, every transaction they ever
-record. The unpaginated ones are bounded by something the caller already holds or already narrows — the positions of the portfolios named in
+record. The unpaginated ones are bounded by something the caller already holds or already narrows — the holdings of the portfolios named in
 `portfolioIds`, the configured data sources, the supported currencies — or by a filter in the request, the way
 `GET /securities/{securityId}/historical-prices` does with `startDate`, which is a better instrument than a page number for a series a
 client wants a date range of anyway.

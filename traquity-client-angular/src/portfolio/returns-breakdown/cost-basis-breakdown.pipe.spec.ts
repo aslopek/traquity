@@ -1,18 +1,18 @@
 import {beforeEach, describe, expect, it, jest} from '@jest/globals';
 import {TqCurrencyPipe} from '../../common/pipe/tq-currency.pipe';
-import {PositionReturns} from '../../gen/api/portfolio-returns';
-import {positionReturnsFactory} from '../../testing/position-returns.factory';
+import {HoldingReturns} from '../../gen/api/portfolio-returns';
+import {holdingReturnsFactory} from '../../testing/holding-returns.factory';
 import {CostBasisBreakdownPipe} from './cost-basis-breakdown.pipe';
 
 type Transform = (value: number, currencyCode: string) => string;
 
 describe('CostBasisBreakdownPipe', (): void => {
-  let returns: PositionReturns;
+  let returns: HoldingReturns;
   let transformMock: jest.Mock<Transform>;
   let pipe: CostBasisBreakdownPipe;
 
   beforeEach((): void => {
-    returns = positionReturnsFactory();
+    returns = holdingReturnsFactory();
     transformMock = jest.fn((value: number, currencyCode: string): string => `${value} ${currencyCode}`);
     pipe = new CostBasisBreakdownPipe({transform: transformMock} as unknown as TqCurrencyPipe);
   });

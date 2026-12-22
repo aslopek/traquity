@@ -121,14 +121,14 @@ class GetPortfoliosTest {
 
     portfolio = portfolios.get(10);
     assertThat(portfolio.getId()).isEqualTo(11);
-    assertThat(portfolio.getName()).isEqualTo("Position Returns");
+    assertThat(portfolio.getName()).isEqualTo("Holding Returns");
     assertThat(portfolio.getCurrency()).isEqualTo("EUR");
     assertThat(portfolio.getVersion()).isEqualTo(0);
     verifyLogoLink(portfolio, false);
 
     portfolio = portfolios.get(11);
     assertThat(portfolio.getId()).isEqualTo(12);
-    assertThat(portfolio.getName()).isEqualTo("Position Returns - Latest Price Fallback");
+    assertThat(portfolio.getName()).isEqualTo("Holding Returns - Latest Price Fallback");
     assertThat(portfolio.getCurrency()).isEqualTo("EUR");
     assertThat(portfolio.getVersion()).isEqualTo(0);
     verifyLogoLink(portfolio, false);

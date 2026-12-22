@@ -3,7 +3,7 @@ import {MatIcon} from '@angular/material/icon';
 import {MatTabsModule} from '@angular/material/tabs';
 import {PortfolioRead} from '../../gen/api/portfolio';
 import {DividendPageComponent} from '../dividend/dividend-page/dividend-page.component';
-import {PositionPageComponent} from '../position/position-page/position-page.component';
+import {HoldingPageComponent} from '../holding/holding-page/holding-page.component';
 import {TransactionPageComponent} from '../transaction/transaction-page/transaction-page.component';
 import {Store} from '@ngrx/store';
 import {AppState} from '../../store/app.state';
@@ -19,7 +19,7 @@ import {PortfolioReturnsComponent} from '../portfolio-returns/portfolio-returns.
     MatTabsModule,
     MatIcon,
     TransactionPageComponent,
-    PositionPageComponent,
+    HoldingPageComponent,
     DividendPageComponent,
     PortfolioReturnsComponent,
   ],
@@ -47,7 +47,7 @@ export class PortfolioPageComponent {
           PortfolioActions.selectPortfolioTab({
             tab: {
               index: 0,
-              tab: 'positions',
+              tab: 'holdings',
             },
           }),
         );

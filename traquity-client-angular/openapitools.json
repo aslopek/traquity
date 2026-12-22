@@ -47,10 +47,10 @@
         "inputSpec": "../traquity-api/portfolio-dividend.yaml",
         "config": "api/openapi-config.json"
       },
-      "traquity-portfolio-position": {
+      "traquity-portfolio-holding": {
         "generatorName": "typescript-angular",
-        "output": "src/gen/api/portfolio-position",
-        "inputSpec": "../traquity-api/portfolio-position.yaml",
+        "output": "src/gen/api/portfolio-holding",
+        "inputSpec": "../traquity-api/portfolio-holding.yaml",
         "config": "api/openapi-config.json"
       },
       "traquity-portfolio-returns": {

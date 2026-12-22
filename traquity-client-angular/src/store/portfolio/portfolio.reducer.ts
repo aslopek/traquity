@@ -7,9 +7,9 @@ import {
   dividendIncludeSpecialDividends,
   dividendSelectedView,
   dividendUseGrossValues,
-  positionGroupBy,
-  positionSelectedView,
-  positionUsePurchaseValues,
+  holdingGroupBy,
+  holdingSelectedView,
+  holdingUsePurchaseValues,
   selectedPortfolioIds,
   selectedTabIndex
 } from './portfolio-config-keys';
@@ -17,15 +17,15 @@ import {addPortfolioReducer} from './reducers/add-portfolio.reducer';
 import {deletePortfolioReducer} from './reducers/delete-portfolio.reducer';
 import {selectPortfolioTabReducer} from './reducers/select-portfolio-tab.reducer';
 import {togglePortfolioSelectionReducer} from './reducers/toggle-portfolio-selection.reducer';
-import {setDividendsPositionsReducer} from './reducers/set-dividends-positions.reducer';
+import {setDividendsHoldingsReducer} from './reducers/set-dividends-holdings.reducer';
 import {setIncludeSpecialDividendsReducer} from './reducers/dividend/set-include-special-dividends.reducer';
 import {setUseDividendGrossValuesReducer} from './reducers/dividend/set-use-dividend-gross-values.reducer';
 import {setDividendAggregationTimespanReducer} from './reducers/dividend/set-dividend-aggregation-timespan.reducer';
 import {setSelectedDividendViewReducer} from './reducers/dividend/set-selected-dividend-view.reducer';
-import {setUsePositionPurchaseValuesReducer} from './reducers/position/set-use-position-purchase-values.reducer';
-import {setSelectedPositionViewReducer} from './reducers/position/set-selected-position-view.reducer';
+import {setUseHoldingPurchaseValuesReducer} from './reducers/holding/set-use-holding-purchase-values.reducer';
+import {setSelectedHoldingViewReducer} from './reducers/holding/set-selected-holding-view.reducer';
 import {setReturnsReducer} from './reducers/returns/set-returns.reducer';
-import {setPositionGroupByReducer} from './reducers/position/set-position-group-by.reducer';
+import {setHoldingGroupByReducer} from './reducers/holding/set-holding-group-by.reducer';
 import {defaultCurrency} from './default-currency';
 
 export const initialState: PortfolioState = {
@@ -41,12 +41,12 @@ export const initialState: PortfolioState = {
     selectedView: dividendSelectedView.default,
     useGrossValues: dividendUseGrossValues.default
   },
-  position: {
-    positions: null,
-    selectedView: positionSelectedView.default,
-    usePurchaseValues: positionUsePurchaseValues.default,
-    incomeByPosition: {},
-    groupBy: positionGroupBy.default
+  holding: {
+    holdings: null,
+    selectedView: holdingSelectedView.default,
+    usePurchaseValues: holdingUsePurchaseValues.default,
+    incomeByHolding: {},
+    groupBy: holdingGroupBy.default
   },
   returns: {
     returns: null
@@ -57,7 +57,7 @@ export const portfolioReducer = createReducer(
   initialState,
   on(PortfolioActions.addPortfolioSuccess, addPortfolioReducer),
   on(PortfolioActions.deletePortfolioSuccess, deletePortfolioReducer),
-  on(PortfolioActions.loadDividendsPositionsSuccess, setDividendsPositionsReducer),
+  on(PortfolioActions.loadDividendsHoldingsSuccess, setDividendsHoldingsReducer),
   on(PortfolioActions.setPortfoliosSlice, setPortfolioSliceReducer),
   on(PortfolioActions.togglePortfolioSelection, togglePortfolioSelectionReducer),
   on(PortfolioActions.selectPortfolioTab, selectPortfolioTabReducer),
@@ -66,10 +66,10 @@ export const portfolioReducer = createReducer(
   on(PortfolioActions.setIncludeSpecialDividends, setIncludeSpecialDividendsReducer),
   on(PortfolioActions.setSelectedDividendView, setSelectedDividendViewReducer),
   on(PortfolioActions.setUseDividendGrossValues, setUseDividendGrossValuesReducer),
-  // portfolio.position reducers
-  on(PortfolioActions.setSelectedPositionView, setSelectedPositionViewReducer),
-  on(PortfolioActions.setUsePositionPurchaseValues, setUsePositionPurchaseValuesReducer),
-  on(PortfolioActions.setPositionGroupBy, setPositionGroupByReducer),
+  // portfolio.holding reducers
+  on(PortfolioActions.setSelectedHoldingView, setSelectedHoldingViewReducer),
+  on(PortfolioActions.setUseHoldingPurchaseValues, setUseHoldingPurchaseValuesReducer),
+  on(PortfolioActions.setHoldingGroupBy, setHoldingGroupByReducer),
   // portfolio/returns reducers
   on(PortfolioActions.loadReturnsDone, setReturnsReducer)
 );
