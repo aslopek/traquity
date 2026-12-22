@@ -5,30 +5,30 @@ import {Store} from '@ngrx/store';
 import {inject} from '@angular/core';
 import {AppState} from '../../../store/app.state';
 import {persist} from './methods/persist';
-import {setMasterData} from './methods/set-master-data';
+import {setDetails} from './methods/set-details';
 import {setLogo} from './methods/set-logo';
 import {HistoricalSecurityPriceConfigCreate} from '../../../gen/api/historical-security-price';
 import {setHistoricalSecurityPriceConfig} from './methods/set-historical-security-price-config';
 import {DividendAnnouncementConfigCreate} from '../../../gen/api/notification/dividend-announcement';
 import {setDividendAnnouncementConfig} from './methods/set-dividend-announcement-config';
-import {masterDataStepOk} from './computed/master-data-step-ok';
+import {detailsStepOk} from './computed/details-step-ok';
 import {allStepsOk} from './computed/all-steps-ok';
 
 export type AddSecurityWizardComputed = {
   allStepsOk: () => boolean
-  masterDataStepOk: () => boolean
+  detailsStepOk: () => boolean
 };
 
 type Methods = {
   persist: () => void
   setHistoricalSecurityPriceConfig: (config: HistoricalSecurityPriceConfigCreate | null) => void,
   setLogo: (logo: File) => void
-  setMasterData: (masterData: SecurityCreate | null) => void
+  setDetails: (details: SecurityCreate | null) => void
   setDividendAnnouncementConfig: (dividendAnnouncementConfig: DividendAnnouncementConfigCreate | null) => void
 };
 
 export type AddSecurityWizardState = {
-  masterData: SecurityCreate | null
+  details: SecurityCreate | null
   logo: File | null
   historicalSecurityPriceConfig: HistoricalSecurityPriceConfigCreate | null
   historicalSecurityPriceConfigStepOk: boolean
@@ -37,7 +37,7 @@ export type AddSecurityWizardState = {
 };
 
 const initialState: AddSecurityWizardState = {
-  masterData: null,
+  details: null,
   logo: null,
   historicalSecurityPriceConfig: null,
   historicalSecurityPriceConfigStepOk: true,
@@ -52,7 +52,7 @@ export const addSecurityWizardStore = signalStore(
   withComputed((signalStore: ReadableSignalStore<AddSecurityWizardState>): AddSecurityWizardComputed => {
     return {
       allStepsOk: () => allStepsOk(signalStore),
-      masterDataStepOk: () => masterDataStepOk(signalStore)
+      detailsStepOk: () => detailsStepOk(signalStore)
     };
   }),
   withMethods((signalStore: WritableSignalStore<AddSecurityWizardState, AddSecurityWizardComputed>,
@@ -62,7 +62,7 @@ export const addSecurityWizardStore = signalStore(
       setHistoricalSecurityPriceConfig: (config: HistoricalSecurityPriceConfigCreate | null) =>
         setHistoricalSecurityPriceConfig(signalStore, config),
       setLogo: (logo: File) => setLogo(signalStore, logo),
-      setMasterData: (masterData: SecurityCreate | null) => setMasterData(signalStore, masterData),
+      setDetails: (details: SecurityCreate | null) => setDetails(signalStore, details),
       setDividendAnnouncementConfig: (dividendAnnouncementConfig: DividendAnnouncementConfigCreate | null) =>
         setDividendAnnouncementConfig(signalStore, dividendAnnouncementConfig)
     };

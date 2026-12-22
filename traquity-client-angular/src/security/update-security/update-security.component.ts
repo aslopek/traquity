@@ -8,12 +8,12 @@ import {AppState} from '../../store/app.state';
 import {getHistoricalSecurityPriceConfig} from '../../store/security/security.selector';
 import {HistoricalSecurityPriceConfigRead} from '../../gen/api/historical-security-price';
 import {TitleToolbarComponent} from '../../common/components/title-toolbar/title-toolbar.component';
-import {SecurityMasterDataComponent} from '../details/security-master-data/security-master-data.component';
+import {SecurityDetailsComponent} from '../security-details/security-details.component';
 import {MAT_DIALOG_DATA, MatDialogRef} from '@angular/material/dialog';
 import {ReadableUpdateSecurityStore, updateSecurityStore,} from './store/update-security.store';
 import {HistoricalPriceConfigComponent} from '../historical-price/historical-price-config/historical-price-config.component';
-import {StockSplitComponent} from '../details/stock-split/stock-split.component';
-import {DividendAnnouncementConfigComponent} from '../details/dividend-announcement/dividend-announcement-config.component';
+import {StockSplitComponent} from '../stock-split/stock-split.component';
+import {DividendAnnouncementConfigComponent} from '../dividend-announcement/dividend-announcement-config.component';
 
 export type UpdateSecurityDialogData = {
   securityId: number;
@@ -27,7 +27,7 @@ export type UpdateSecurityDialogData = {
     MatIconModule,
     MatSlideToggleModule,
     TitleToolbarComponent,
-    SecurityMasterDataComponent,
+    SecurityDetailsComponent,
     HistoricalPriceConfigComponent,
     StockSplitComponent,
     DividendAnnouncementConfigComponent,

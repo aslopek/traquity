@@ -4,9 +4,9 @@ import {TitleToolbarComponent} from '../../common/components/title-toolbar/title
 import {MatDialogRef} from '@angular/material/dialog';
 import {MatStep, MatStepper, MatStepperNext} from '@angular/material/stepper';
 import {MatButton} from '@angular/material/button';
-import {SecurityMasterDataComponent} from '../details/security-master-data/security-master-data.component';
+import {SecurityDetailsComponent} from '../security-details/security-details.component';
 import {HistoricalPriceConfigComponent} from '../historical-price/historical-price-config/historical-price-config.component';
-import {DividendAnnouncementConfigComponent} from '../details/dividend-announcement/dividend-announcement-config.component';
+import {DividendAnnouncementConfigComponent} from '../dividend-announcement/dividend-announcement-config.component';
 import {SummaryComponent} from './summary/summary.component';
 
 @Component({
@@ -14,7 +14,7 @@ import {SummaryComponent} from './summary/summary.component';
   imports: [
     TitleToolbarComponent,
     MatStepper,
-    SecurityMasterDataComponent,
+    SecurityDetailsComponent,
     MatStep,
     MatButton,
     MatStepperNext,
