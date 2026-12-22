@@ -265,108 +265,108 @@
                             </configOptions>
                         </configuration>
                     </execution>
-                    <!-- Generate source code for the Depot API -->
+                    <!-- Generate source code for the Portfolio API -->
                     <execution>
-                        <id>generate-depot-api</id>
+                        <id>generate-portfolio-api</id>
                         <phase>generate-sources</phase>
                         <goals>
                             <goal>generate</goal>
                         </goals>
                         <configuration>
                             <inputSpec>
-                                ${project.basedir}/../traquity-api/depot.yaml
+                                ${project.basedir}/../traquity-api/portfolio.yaml
                             </inputSpec>
                             <generatorName>spring</generatorName>
                             <configurationFile>
                                 ${project.basedir}/api/openapi-config.json
                             </configurationFile>
                             <configOptions>
-                                <apiPackage>de.as.traquity.depot.api.controller</apiPackage>
-                                <modelPackage>de.as.traquity.depot.api.model</modelPackage>
+                                <apiPackage>de.as.traquity.portfolio.api.controller</apiPackage>
+                                <modelPackage>de.as.traquity.portfolio.api.model</modelPackage>
                             </configOptions>
                         </configuration>
                     </execution>
                     <!-- Generate source code for the Dividend API-->
                     <execution>
-                        <id>generate-depot-dividend-api</id>
+                        <id>generate-portfolio-dividend-api</id>
                         <phase>generate-sources</phase>
                         <goals>
                             <goal>generate</goal>
                         </goals>
                         <configuration>
                             <inputSpec>
-                                ${project.basedir}/../traquity-api/depot-dividend.yaml
+                                ${project.basedir}/../traquity-api/portfolio-dividend.yaml
                             </inputSpec>
                             <generatorName>spring</generatorName>
                             <configurationFile>
                                 ${project.basedir}/api/openapi-config.json
                             </configurationFile>
                             <configOptions>
-                                <apiPackage>de.as.traquity.depot.dividend.api.controller</apiPackage>
-                                <modelPackage>de.as.traquity.depot.dividend.api.model</modelPackage>
+                                <apiPackage>de.as.traquity.portfolio.dividend.api.controller</apiPackage>
+                                <modelPackage>de.as.traquity.portfolio.dividend.api.model</modelPackage>
                             </configOptions>
                         </configuration>
                     </execution>
-                    <!-- Generate source code for the Depot Performance API -->
+                    <!-- Generate source code for the Portfolio Returns API -->
                     <execution>
-                        <id>generate-depot-performance-api</id>
+                        <id>generate-portfolio-returns-api</id>
                         <phase>generate-sources</phase>
                         <goals>
                             <goal>generate</goal>
                         </goals>
                         <configuration>
                             <inputSpec>
-                                ${project.basedir}/../traquity-api/depot-performance.yaml
+                                ${project.basedir}/../traquity-api/portfolio-returns.yaml
                             </inputSpec>
                             <generatorName>spring</generatorName>
                             <configurationFile>
                                 ${project.basedir}/api/openapi-config.json
                             </configurationFile>
                             <configOptions>
-                                <apiPackage>de.as.traquity.depot.performance.api.controller</apiPackage>
-                                <modelPackage>de.as.traquity.depot.performance.api.model</modelPackage>
+                                <apiPackage>de.as.traquity.portfolio.returns.api.controller</apiPackage>
+                                <modelPackage>de.as.traquity.portfolio.returns.api.model</modelPackage>
                             </configOptions>
                         </configuration>
                     </execution>
-                    <!-- Generate source code for the Depot Position API -->
+                    <!-- Generate source code for the Portfolio Position API -->
                     <execution>
-                        <id>generate-depot-position-api</id>
+                        <id>generate-portfolio-position-api</id>
                         <phase>generate-sources</phase>
                         <goals>
                             <goal>generate</goal>
                         </goals>
                         <configuration>
                             <inputSpec>
-                                ${project.basedir}/../traquity-api/depot-position.yaml
+                                ${project.basedir}/../traquity-api/portfolio-position.yaml
                             </inputSpec>
                             <generatorName>spring</generatorName>
                             <configurationFile>
                                 ${project.basedir}/api/openapi-config.json
                             </configurationFile>
                             <configOptions>
-                                <apiPackage>de.as.traquity.depot.position.api.controller</apiPackage>
-                                <modelPackage>de.as.traquity.depot.position.api.model</modelPackage>
+                                <apiPackage>de.as.traquity.portfolio.position.api.controller</apiPackage>
+                                <modelPackage>de.as.traquity.portfolio.position.api.model</modelPackage>
                             </configOptions>
                         </configuration>
                     </execution>
-                    <!-- Generate source code for the Depot Transaction API -->
+                    <!-- Generate source code for the Portfolio Transaction API -->
                     <execution>
-                        <id>generate-depot-transaction-api</id>
+                        <id>generate-portfolio-transaction-api</id>
                         <phase>generate-sources</phase>
                         <goals>
                             <goal>generate</goal>
                         </goals>
                         <configuration>
                             <inputSpec>
-                                ${project.basedir}/../traquity-api/depot-transaction.yaml
+                                ${project.basedir}/../traquity-api/portfolio-transaction.yaml
                             </inputSpec>
                             <generatorName>spring</generatorName>
                             <configurationFile>
                                 ${project.basedir}/api/openapi-config.json
                             </configurationFile>
                             <configOptions>
-                                <apiPackage>de.as.traquity.depot.transaction.api.controller</apiPackage>
-                                <modelPackage>de.as.traquity.depot.transaction.api.model</modelPackage>
+                                <apiPackage>de.as.traquity.portfolio.transaction.api.controller</apiPackage>
+                                <modelPackage>de.as.traquity.portfolio.transaction.api.model</modelPackage>
                             </configOptions>
                         </configuration>
                     </execution>

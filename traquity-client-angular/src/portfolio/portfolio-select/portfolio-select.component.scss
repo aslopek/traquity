@@ -1,0 +1,34 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.portfolio-select {
+  display: flex;
+  align-items: center;
+  gap: var(--tq-space-1);
+  min-width: 0;
+}
+
+.portfolio-select__field {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.portfolio-select__option {
+  display: flex;
+  align-items: center;
+  gap: var(--tq-space-2);
+}
+
+.portfolio-select__option-logo {
+  max-height: 1.5rem;
+  max-width: 1.5rem;
+  display: inline-block;
+  object-fit: contain;
+}
+
+.portfolio-select__count {
+  color: var(--tq-text-muted);
+  font-size: var(--tq-font-size-sm);
+}

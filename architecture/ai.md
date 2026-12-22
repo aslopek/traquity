@@ -395,7 +395,7 @@ therefore the unit of the question, and the id list makes that expressible witho
 text it governs. A dividend printing a foreign amount and its converted counterpart states each figure twice, and taking both is how a total
 silently doubles. Which tokens carry that code is settled before the request is built (ADR-009), never during inference.
 
-*Leaving the choice of currency to the model is declined.* The transaction's currency is known before the document is opened — the depot
+*Leaving the choice of currency to the model is declined.* The transaction's currency is known before the document is opened — the portfolio
 states it — so asking a 2B–9B model to re-decide it per figure trades a fact for an inference, on exactly the comparison it is least
 reliable at.
 

@@ -1,4 +1,4 @@
-import {DividendYield} from '../gen/api/depot-dividend';
+import {DividendYield} from '../gen/api/portfolio-dividend';
 
 export function dividendYieldFactory(overrides?: Partial<DividendYield>): DividendYield {
   return {

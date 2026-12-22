@@ -1,4 +1,4 @@
-import {TransactionRead, TransactionType} from '../gen/api/depot-transaction';
+import {TransactionRead, TransactionType} from '../gen/api/portfolio-transaction';
 
 export function transactionReadFactory(overrides?: Partial<TransactionRead>): TransactionRead {
   return {

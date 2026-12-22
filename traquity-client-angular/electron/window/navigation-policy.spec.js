@@ -43,7 +43,7 @@ describe('isSameDocument', () => {
   });
 
   it('admits the document with a fragment the router appended', () => {
-    expect(isSameDocument(`${documentUrl}#/depot/1`, documentUrl)).toBe(true);
+    expect(isSameDocument(`${documentUrl}#/portfolio/1`, documentUrl)).toBe(true);
   });
 
   it('admits the document with a query string', () => {

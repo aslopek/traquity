@@ -31,16 +31,16 @@ import {GridComponent, LegendComponent, TooltipComponent,} from 'echarts/compone
 import {
   aiSlice,
   appConfigSlice,
-  depotSlice,
   dividendAnnouncementSlice,
   notificationSlice,
+  portfolioSlice,
   securitySlice,
   updateSlice,
 } from '../store/app.state';
 import {securityReducer} from '../store/security/security.reducer';
 import {SecurityEffects} from '../store/security/security.effects';
-import {depotReducer} from '../store/depot/depot.reducer';
-import {DepotEffects} from '../store/depot/depot.effects';
+import {portfolioReducer} from '../store/portfolio/portfolio.reducer';
+import {PortfolioEffects} from '../store/portfolio/portfolio.effects';
 
 registerLocaleData(localeDe, 'de-DE', localeDeExtra);
 
@@ -72,7 +72,7 @@ export const appConfig: ApplicationConfig = {
     provideStore({
       [aiSlice]: aiReducer,
       [appConfigSlice]: appConfigReducer,
-      [depotSlice]: depotReducer,
+      [portfolioSlice]: portfolioReducer,
       [dividendAnnouncementSlice]: dividendAnnouncementReducer,
       [notificationSlice]: notificationReducer,
       [securitySlice]: securityReducer,
@@ -81,7 +81,7 @@ export const appConfig: ApplicationConfig = {
     provideEffects(
       AiEffects,
       AppConfigEffects,
-      DepotEffects,
+      PortfolioEffects,
       DividendAnnouncementEffects,
       NotificationEffects,
       SecurityEffects,

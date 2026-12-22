@@ -5,7 +5,7 @@ import static java.math.BigDecimal.ONE;
 import de.as.traquity.common.error.BadRequestException;
 import de.as.traquity.common.error.ConflictException;
 import de.as.traquity.common.error.NotFoundException;
-import de.as.traquity.depot.transaction.TransactionService;
+import de.as.traquity.portfolio.transaction.TransactionService;
 import de.as.traquity.price.security.historical.HistoricalSecurityPriceService;
 import de.as.traquity.security.SecurityService;
 import java.math.BigDecimal;

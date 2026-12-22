@@ -8,7 +8,7 @@ import {securityPageStore} from '../../security/security-page-store/security-pag
 import {AppConfigActions} from '../../store/app-config/app-config.actions';
 import {getOpenPage, isSideMenuOpen,} from '../../store/app-config/app-config.selector';
 import {AppState} from '../../store/app.state';
-import {isDepotSliceInitialized} from '../../store/depot/depot.selector';
+import {isPortfolioSliceInitialized} from '../../store/portfolio/portfolio.selector';
 import {ChristmasOverlayComponent} from '../christmas-overlay/christmas-overlay.component';
 import {HeaderComponent} from '../header/header.component';
 import {Page} from '../page.type';
@@ -34,8 +34,8 @@ import {SplashScreenComponent} from '../splash-screen/splash-screen.component';
 export class ShellComponent {
 
   private readonly store: Store<AppState> = inject(Store);
-  // no page shows before the depot slice is set, so none sends a request before the currency of the selected depots is known
-  protected readonly ready: Signal<boolean> = this.store.selectSignal(isDepotSliceInitialized);
+  // no page shows before the portfolio slice is set, so none sends a request before the currency of the selected portfolios is known
+  protected readonly ready: Signal<boolean> = this.store.selectSignal(isPortfolioSliceInitialized);
   protected readonly sideMenuOpen: Signal<boolean> = this.store.selectSignal(isSideMenuOpen);
   protected readonly openPage: Signal<Page> = this.store.selectSignal(getOpenPage);
 

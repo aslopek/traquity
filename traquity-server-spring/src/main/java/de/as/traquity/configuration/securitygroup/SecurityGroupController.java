@@ -14,7 +14,7 @@ import org.springframework.stereotype.Controller;
 @RequiredArgsConstructor
 class SecurityGroupController implements SecurityGroupApiDelegate {
 
-  private static final String DEPOT_URI_PATTERN = "/config/security-groups/%d";
+  private static final String PORTFOLIO_URI_PATTERN = "/config/security-groups/%d";
 
   private final SecurityGroupService securityGroupService;
   private final SecurityGroupMapper securityGroupMapper;
@@ -24,7 +24,7 @@ class SecurityGroupController implements SecurityGroupApiDelegate {
     SecurityGroup securityGroup = securityGroupMapper.fromCreateDto(securityGroupCreateDto);
     securityGroup = securityGroupService.createSecurityGroup(securityGroup);
     SecurityGroupReadDto responseBody = securityGroupMapper.toDto(securityGroup);
-    URI locationHeader = URI.create(String.format(DEPOT_URI_PATTERN, securityGroup.getId()));
+    URI locationHeader = URI.create(String.format(PORTFOLIO_URI_PATTERN, securityGroup.getId()));
     return ResponseEntity.created(locationHeader).body(responseBody);
   }
 
