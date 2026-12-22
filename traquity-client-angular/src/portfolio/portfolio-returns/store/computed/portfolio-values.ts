@@ -8,7 +8,7 @@ import {DataRange, fromDateRange} from '../../../../common/types/data-range';
 import {portfolioReturns as portfolioReturnsSelector} from '../../../../store/portfolio/portfolio.selector';
 import {format} from 'date-fns';
 import {RebasedPortfolioValue} from './rebased-portfolio-value.type';
-import {RelativePerformance} from '../../../../common/types/relative-performance';
+import {MonetaryRatio} from '../../../../common/types/monetary-ratio';
 
 export type PortfolioValuesResult = {
   values: RebasedPortfolioValue[]
@@ -16,7 +16,7 @@ export type PortfolioValuesResult = {
   isRebased: boolean
 };
 
-export function relativeTo(numerator: number, baseline: number): RelativePerformance {
+export function relativeTo(numerator: number, baseline: number): MonetaryRatio {
   if (baseline < 0) {
     return 'none';
   }
@@ -46,12 +46,14 @@ export function portfolioValues(signalStore: ReadableSignalStore<PortfolioReturn
     if (filtered.length <= 1 || filtered.length === allValues.length) {
       const values: RebasedPortfolioValue[] = filtered.map((item: PortfolioValue): RebasedPortfolioValue => {
         const absoluteValue: number = cashAdjustedAbsoluteValue(item, addCashToAbsoluteValue());
-        const performanceAbsolute: number = absoluteValue - item.investedCapital;
+        const growthAbsolute: number = absoluteValue - item.investedCapital;
         return {
-          ...item,
+          date: item.date,
+          investedCapital: item.investedCapital,
+          cashPosition: item.cashPosition,
           absoluteValue,
-          performanceAbsolute,
-          performanceRelative: relativeTo(performanceAbsolute, item.investedCapital)
+          growthAbsolute,
+          growthRelative: relativeTo(growthAbsolute, item.investedCapital)
         };
       });
       return {values, isRebased: false};
@@ -62,23 +64,25 @@ export function portfolioValues(signalStore: ReadableSignalStore<PortfolioReturn
     const values: RebasedPortfolioValue[] = filtered.map((item: PortfolioValue, index: number): RebasedPortfolioValue => {
       if (index === 0) {
         return {
-          ...item,
+          date: item.date,
+          investedCapital: item.investedCapital,
+          cashPosition: item.cashPosition,
           absoluteValue: baselineAbsoluteValue,
-          performanceAbsolute: 0,
-          performanceRelative: 0
+          growthAbsolute: 0,
+          growthRelative: 0
         };
       }
 
       const absoluteValue: number = cashAdjustedAbsoluteValue(item, addCashToAbsoluteValue());
-      const performanceAbsolute: number = absoluteValue - baselineAbsoluteValue;
+      const growthAbsolute: number = absoluteValue - baselineAbsoluteValue;
 
       return {
         date: item.date,
         investedCapital: item.investedCapital,
         cashPosition: item.cashPosition,
         absoluteValue,
-        performanceAbsolute,
-        performanceRelative: relativeTo(performanceAbsolute, baselineAbsoluteValue)
+        growthAbsolute,
+        growthRelative: relativeTo(growthAbsolute, baselineAbsoluteValue)
       };
     });
     return {values, isRebased: true};

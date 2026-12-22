@@ -6,8 +6,8 @@ export function rebasedPortfolioValueFactory(overrides?: Partial<RebasedPortfoli
     investedCapital: 100,
     cashPosition: 0,
     absoluteValue: 100,
-    performanceAbsolute: 0,
-    performanceRelative: 0,
+    growthAbsolute: 0,
+    growthRelative: 0,
     ...overrides
   };
 }

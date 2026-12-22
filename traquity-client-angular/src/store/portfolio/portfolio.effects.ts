@@ -77,7 +77,7 @@ export class PortfolioEffects {
     store: this.store
   } satisfies LoadDividendsEffectArgs));
 
-  readonly loadPerformanceData = createEffect(() => loadDividendsPositions({
+  readonly loadDividendsPositions = createEffect(() => loadDividendsPositions({
     actions$: this.actions$,
     portfolioReturnsIncomeApi: this.portfolioReturnsIncomeApi,
     portfolioPositionApi: this.portfolioPositionApi,

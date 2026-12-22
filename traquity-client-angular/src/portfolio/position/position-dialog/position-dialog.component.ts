@@ -4,7 +4,7 @@ import {MatTabsModule} from '@angular/material/tabs';
 import {SecurityLogoComponent} from '../../../common/components/security-logo/security-logo.component';
 import {TitleToolbarComponent} from '../../../common/components/title-toolbar/title-toolbar.component';
 import {SecurityNamePipe} from '../../../common/pipe/security-name.pipe';
-import {PerformanceBreakdownComponent} from '../../performance-breakdown/performance-breakdown.component';
+import {ReturnsBreakdownComponent} from '../../returns-breakdown/returns-breakdown.component';
 import {LotViewComponent} from '../lot-view/lot-view.component';
 import {SellSimulationComponent} from '../sell-simulation/sell-simulation.component';
 import {PositionDialogStore} from './store/position-dialog.store';
@@ -18,7 +18,7 @@ export type PositionDialogData = {
 @Component({
   selector: 'app-position-dialog',
   imports: [
-    TitleToolbarComponent, MatTabsModule, LotViewComponent, SellSimulationComponent, PerformanceBreakdownComponent,
+    TitleToolbarComponent, MatTabsModule, LotViewComponent, SellSimulationComponent, ReturnsBreakdownComponent,
     SecurityNamePipe, SecurityLogoComponent
   ],
   providers: [PositionDialogStore],

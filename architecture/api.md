@@ -33,7 +33,7 @@ parse JSON numbers into doubles get no protection from this, which is a property
 
 **Decision:** Responses aggregating over a set of portfolios — `/portfolio-dividends`, `/portfolio-returns`, `/portfolio-returns/income`,
 `/portfolio-positions` and the transaction endpoints — do not repeat a currency next to each amount, and no currency field is added to
-`Dividends`, `Performance`, `PortfolioReturns`, `PortfolioValue` or `TransactionRead`. Where a response already has a currency it keeps it.
+`Dividends`, `Income`, `PortfolioReturns`, `PortfolioValue` or `TransactionRead`. Where a response already has a currency it keeps it.
 
 **Rationale:** Every one of these endpoints requires the client to name the portfolios it is asking about, and rejects a selection whose
 portfolios do not all share a currency with `400`. The currency of the answer is therefore always exactly the currency of the portfolios the
@@ -94,7 +94,7 @@ does not do that for it.
   `/portfolio-returns`, `/portfolio-dividends`.
 - **Query parameters holding identifiers** are named `<resource>Ids`: `portfolioIds`, `securityIds` — never the bare plural resource name.
 - **A quantity qualified as absolute or relative** puts the quantity first and the qualifier last: `purchaseValueAbsolute`,
-  `marketValueRelative`, `performanceAbsolute`, `performanceRelative`.
+  `marketValueRelative`, `returnAbsolute`, `returnRelative`.
 - **Operation IDs** are `get*` / `create*` / `update*` / `delete*`, with `set*` reserved for `PUT` on a value resource that carries
   no version (a logo, a config scalar). A `GET` is never named `is*`.
 - **Schema names are singular** unless the schema is itself a collection.

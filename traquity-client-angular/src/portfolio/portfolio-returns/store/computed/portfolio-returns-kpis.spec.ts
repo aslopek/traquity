@@ -23,8 +23,8 @@ describe('portfolioReturnsKpis', (): void => {
       investedCapital: 100,
       cashPosition: 25,
       absoluteValue: 125,
-      performanceAbsolute: 25,
-      performanceRelative: 0.25
+      growthAbsolute: 25,
+      growthRelative: 0.25
     };
     portfolioValues = signal<RebasedPortfolioValue[]>([last]);
     isRebased = signal<boolean>(false);

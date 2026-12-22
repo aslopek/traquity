@@ -3,7 +3,7 @@ import {BenchmarkResult} from '../benchmark/benchmark.type';
 import {RebasedPortfolioValue} from './rebased-portfolio-value.type';
 import {DateRangeGrowth, dateRangeGrowth} from './date-range-growth';
 import {relativeTo} from './portfolio-values';
-import {RelativePerformance} from '../../../../common/types/relative-performance';
+import {MonetaryRatio} from '../../../../common/types/monetary-ratio';
 
 export type BenchmarkOutcome = DateRangeGrowth & {
   /** the line's name */
@@ -13,7 +13,7 @@ export type BenchmarkOutcome = DateRangeGrowth & {
   /** the portfolio value minus the line's value, both on the last shown day */
   portfolioLeadAbsolute: number
   /** `portfolioLeadAbsolute` relative to the line's value on the last shown day */
-  portfolioLeadRelative: RelativePerformance
+  portfolioLeadRelative: MonetaryRatio
 };
 
 /**

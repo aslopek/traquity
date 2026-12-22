@@ -11,9 +11,9 @@ import {openPositionDialog} from '../position-dialog/open-position-dialog';
 import {PositionDialogData} from '../position-dialog/position-dialog.component';
 import {
   groupBreakdownDialogData,
-  openPerformanceBreakdownDialog,
+  openReturnsBreakdownDialog,
   portfolioBreakdownDialogData,
-} from '../../performance-breakdown/performance-breakdown-dialog/open-performance-breakdown-dialog';
+} from '../../returns-breakdown/returns-breakdown-dialog/open-returns-breakdown-dialog';
 import {hideAbsoluteValues} from '../../../store/app-config/app-config.selector';
 import {ECElementEvent, ECharts} from 'echarts/core';
 import {AppState} from '../../../store/app.state';
@@ -122,11 +122,11 @@ export class PositionPieChartComponent implements OnDestroy {
       return;
     }
 
-    openPerformanceBreakdownDialog(this.dialog, groupBreakdownDialogData(group, this.portfolioIds()));
+    openReturnsBreakdownDialog(this.dialog, groupBreakdownDialogData(group, this.portfolioIds()));
   }
 
   protected openPortfolioBreakdown(): void {
-    openPerformanceBreakdownDialog(this.dialog, portfolioBreakdownDialogData(this.portfolioIds()));
+    openReturnsBreakdownDialog(this.dialog, portfolioBreakdownDialogData(this.portfolioIds()));
   }
 
   protected onGroupArcMouseMove(event: MouseEvent, arc: PositionGroupArc): void {

@@ -176,7 +176,7 @@ class CorsIntegrationTest {
   // /portfolio-returns/position
 
   @Test
-  void getPositionPerformance() throws Exception {
+  void getPositionReturns() throws Exception {
     testEndpoint(HttpMethod.GET, "/portfolio-returns/position", null);
   }
 

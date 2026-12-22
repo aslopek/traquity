@@ -70,8 +70,8 @@ describe('getGroupedPositions', (): void => {
     positions = {
       purchaseValueAbsolute: apple.purchaseValueAbsolute + pfizer.purchaseValueAbsolute + microsoft.purchaseValueAbsolute,
       marketValueAbsolute: apple.marketValueAbsolute + pfizer.marketValueAbsolute + microsoft.marketValueAbsolute,
-      performanceAbsolute: apple.performanceAbsolute + pfizer.performanceAbsolute + microsoft.performanceAbsolute,
-      performanceRelative: 0,
+      returnAbsolute: apple.returnAbsolute + pfizer.returnAbsolute + microsoft.returnAbsolute,
+      returnRelative: 0,
       positions: [
         apple,
         pfizer,

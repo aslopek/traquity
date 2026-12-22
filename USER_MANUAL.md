@@ -1245,7 +1245,7 @@ For every position you currently hold, the view also shows net income, which is 
 
 Clicking a position opens its details dialog on the **Lots** tab. **Lots** on the left lists every lot you currently hold, each with its buy
 date and time, holding period, purchase value, cost basis (purchase value plus the fees and taxes of that purchase, shown when there were
-any), market value, CAGR and performance. **Sell Simulation** on the right estimates what selling part of the position would yield.
+any), market value, CAGR and return. **Sell Simulation** on the right estimates what selling part of the position would yield.
 
 ![Position details: the lots on the left, the sell simulation on the right](doc-assets/portfolio-position-details-lots.png)
 
@@ -1327,7 +1327,7 @@ What follows from that:
 - The portfolio total above the list and the portfolio's breakdown differ by exactly the realized part of your history: the proceeds of sold
   shares against what those shares cost, the dividends, and every tax and fee. Neither of the two contains cash.
 - Growth on the Performance tab measures value, not return, so money you deposited during the period counts as growth there. The
-  breakdown's **Total** measures against what you put in, so a deposit alone does not move it.
+  breakdown's **Total return** measures against what you put in, so a deposit alone does not move it.
 - The breakdown's percentage divides by everything ever paid in for that selection — buys plus the taxes and fees of every transaction,
   taxes on sales and dividends included. The list's percentage divides by the purchase value of the shares you still hold.
 - Total return in the breakdown is not comparable to any XIRR either: 40% total over eight years is not 40% a year. XIRR annualizes and

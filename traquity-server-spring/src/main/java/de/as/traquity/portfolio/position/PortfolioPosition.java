@@ -7,7 +7,7 @@ import java.util.List;
 import lombok.Data;
 
 @Data
-public class PortfolioPosition implements Comparable<PortfolioPosition>, Performance {
+public class PortfolioPosition implements Comparable<PortfolioPosition> {
 
   private List<Long> securityIds;
   private String displayName;
@@ -17,8 +17,8 @@ public class PortfolioPosition implements Comparable<PortfolioPosition>, Perform
   private BigDecimal purchaseValueRelative;
   private BigDecimal marketValueAbsolute;
   private BigDecimal marketValueRelative;
-  private BigDecimal performanceAbsolute;
-  private BigDecimal performanceRelative;
+  private BigDecimal returnAbsolute;
+  private BigDecimal returnRelative;
 
   PortfolioPosition() {
     count = ZERO;
@@ -26,8 +26,8 @@ public class PortfolioPosition implements Comparable<PortfolioPosition>, Perform
     purchaseValueRelative = ZERO;
     marketValueAbsolute = ZERO;
     marketValueRelative = ZERO;
-    performanceAbsolute = ZERO;
-    performanceRelative = ZERO;
+    returnAbsolute = ZERO;
+    returnRelative = ZERO;
   }
 
   @Override

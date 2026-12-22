@@ -6,7 +6,7 @@ import {PortfolioConfigKey} from './portfolio-config-keys';
 import {Dividends} from '../../gen/api/portfolio-dividend';
 import {PortfolioComposition} from '../../gen/api/portfolio-position';
 import {Timespan} from '../../common/types/timespan';
-import {Performance, PortfolioReturns} from '../../gen/api/portfolio-returns';
+import {Income, PortfolioReturns} from '../../gen/api/portfolio-returns';
 import {PositionGroupBy} from './position-grouping/position-group.type';
 
 export type AddPortfolioActionArgs = {
@@ -32,7 +32,7 @@ export type DeletePortfolioErrorActionArgs = {
 export type LoadDividendsPositionsSuccessActionArgs = {
   positions?: PortfolioComposition | null
   dividends?: Dividends | null
-  income?: Performance[] | null
+  income?: Income[] | null
 };
 
 export type SetPortfoliosSliceActionArgs = Omit<PortfolioState, 'initialized' | 'selectedPortfolioCurrency'>;
@@ -130,7 +130,7 @@ export const PortfolioActions = createActionGroup({
   }
 });
 
-export const ActionsTriggeringPerformanceDataReload = [
+export const ActionsTriggeringPortfolioDataReload = [
   PortfolioActions.setPortfoliosSlice,
   PortfolioActions.addPortfolioSuccess,
   PortfolioActions.deletePortfolioSuccess,
