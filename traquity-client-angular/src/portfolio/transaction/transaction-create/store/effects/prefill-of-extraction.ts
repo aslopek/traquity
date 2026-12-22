@@ -19,7 +19,7 @@ export function prefillOfExtraction(transaction: ExtractedTransaction, isin: str
       securityId,
       date: dateOf(transaction.date),
       time: transaction.time == null ? '' : transaction.time.slice(0, 5),
-      securityCountOriginal: numberOf(transaction.securityCountOriginal),
+      quantityOriginal: numberOf(transaction.quantityOriginal),
       grossValue: numberOf(transaction.grossValue),
       tax: numberOf(transaction.tax),
       fee: numberOf(transaction.fee),

@@ -47,7 +47,7 @@ export class PositionPieChartPipe implements PipeTransform {
         currency
       );
 
-      const absoluteCount: string = this.tqDecimalPipe.transform(pos.count, '1.0-3');
+      const quantity: string = this.tqDecimalPipe.transform(pos.quantity, '1.0-3');
       const logoUrl: string = this.securityLogoUrlPipe.transform(pos.securityIds[0]);
       const logoRichOverride = {
         rich: {
@@ -66,7 +66,7 @@ export class PositionPieChartPipe implements PipeTransform {
         relative,
         absolute: hideAbsoluteValues
           ? ''
-          : ` ${absoluteCurrency} (${absoluteCount}) `,
+          : ` ${absoluteCurrency} (${quantity}) `,
         label: logoRichOverride
       };
     });

@@ -29,7 +29,7 @@ class TransactionRepositoryTest {
   // the buy has the higher ID and the later time, so only ordering by date puts it first
   private static final String TRADES = """
       DELETE FROM TRANSACTION;
-      INSERT INTO TRANSACTION(ID, DATE, TIME, PORTFOLIO_ID, SECURITY_ID, TRANSACTION_TYPE, SECURITY_COUNT_ORIGINAL, SECURITY_COUNT_SPLIT_ADJUSTED, GROSS_VALUE, TAX, FEE, CREATED_AT, UPDATED_AT, VERSION)
+      INSERT INTO TRANSACTION(ID, DATE, TIME, PORTFOLIO_ID, SECURITY_ID, TRANSACTION_TYPE, QUANTITY_ORIGINAL, QUANTITY_SPLIT_ADJUSTED, GROSS_VALUE, TAX, FEE, CREATED_AT, UPDATED_AT, VERSION)
       VALUES (1001, '2024-01-10', '10:00:00', 1, (SELECT ID FROM SECURITY WHERE NAME = 'Salesforce'), 'SELL', '1', null, '110', null, null, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 0),
              (1002, '2024-01-09', '11:00:00', 1, (SELECT ID FROM SECURITY WHERE NAME = 'Salesforce'), 'BUY', '2', null, '200', null, null, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 0);
       """;
@@ -91,13 +91,13 @@ class TransactionRepositoryTest {
   }
 
   @Test
-  @Sql(statements = {TRADES, "UPDATE TRANSACTION SET SECURITY_COUNT_ORIGINAL = '0.0' WHERE ID = " + SELL_ID})
+  @Sql(statements = {TRADES, "UPDATE TRANSACTION SET QUANTITY_ORIGINAL = '0.0' WHERE ID = " + SELL_ID})
   void findAllTradesExceptFreeBuys_tradeOfZeroShares_isLeftOut() {
     assertThat(streamTrades()).containsExactly(buy);
   }
 
   @Test
-  @Sql(statements = {TRADES, "UPDATE TRANSACTION SET SECURITY_COUNT_ORIGINAL = '0.0001' WHERE ID = " + SELL_ID})
+  @Sql(statements = {TRADES, "UPDATE TRANSACTION SET QUANTITY_ORIGINAL = '0.0001' WHERE ID = " + SELL_ID})
   void findAllTradesExceptFreeBuys_tradeOfFractionalShare_isIncluded() {
     Trade fractionalSell = new Trade(CRM, sellDate, FIRST_PORTFOLIO, new BigDecimal("0.0001"), new BigDecimal("110"));
 

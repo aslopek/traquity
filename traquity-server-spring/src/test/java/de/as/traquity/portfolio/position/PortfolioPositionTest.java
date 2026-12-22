@@ -89,7 +89,7 @@ class PortfolioPositionTest {
     assertThat(position.getSecurityIds()).containsExactlyInAnyOrder(AMZN);
     assertThat(position.getDisplayName()).isEqualTo("Amazon");
     assertThat(position.getSecurityGroupId()).isNull();
-    assertThat(position.getCount()).isEqualByComparingTo(BigDecimal.valueOf(54.0));
+    assertThat(position.getQuantity()).isEqualByComparingTo(BigDecimal.valueOf(54.0));
     assertThat(position.getPurchaseValueAbsolute()).isEqualByComparingTo(BigDecimal.valueOf(7221.16));
     assertThat(position.getPurchaseValueRelative().doubleValue()).isCloseTo(0.5296548, PERCENTAGE_ACCURACY_ONE_THOUSANDTH);
     assertThat(position.getMarketValueAbsolute()).isEqualByComparingTo(BigDecimal.valueOf(7483.32));
@@ -101,7 +101,7 @@ class PortfolioPositionTest {
     assertThat(position.getSecurityIds()).containsExactlyInAnyOrder(NVDA);
     assertThat(position.getDisplayName()).isEqualTo("Nvidia");
     assertThat(position.getSecurityGroupId()).isNull();
-    assertThat(position.getCount()).isEqualByComparingTo(BigDecimal.valueOf(21.6));
+    assertThat(position.getQuantity()).isEqualByComparingTo(BigDecimal.valueOf(21.6));
     assertThat(position.getPurchaseValueAbsolute()).isEqualByComparingTo(BigDecimal.valueOf(3317.44));
     assertThat(position.getPurchaseValueRelative().doubleValue()).isCloseTo(0.2433263, PERCENTAGE_ACCURACY_ONE_THOUSANDTH);
     // 21.6 * 178.96, the price derived from the portfolio 2 buy on 2021-09-28 (transaction 17)
@@ -114,7 +114,7 @@ class PortfolioPositionTest {
     assertThat(position.getSecurityIds()).containsExactlyInAnyOrder(LVMH);
     assertThat(position.getDisplayName()).isEqualTo("LVMH");
     assertThat(position.getSecurityGroupId()).isNull();
-    assertThat(position.getCount()).isEqualByComparingTo(BigDecimal.valueOf(4.25));
+    assertThat(position.getQuantity()).isEqualByComparingTo(BigDecimal.valueOf(4.25));
     assertThat(position.getPurchaseValueAbsolute()).isEqualByComparingTo(BigDecimal.valueOf(3095.11));
     assertThat(position.getPurchaseValueRelative().doubleValue()).isCloseTo(0.2270189, PERCENTAGE_ACCURACY_ONE_THOUSANDTH);
     // 4.25 * 702.50196, the price derived from the sell on 2023-11-27 (transaction 25)
@@ -143,7 +143,7 @@ class PortfolioPositionTest {
     assertThat(position.getSecurityIds()).containsExactlyInAnyOrder(HAG);
     assertThat(position.getDisplayName()).isEqualTo("Hensoldt");
     assertThat(position.getSecurityGroupId()).isNull();
-    assertThat(position.getCount()).isEqualByComparingTo(BigDecimal.valueOf(250.0));
+    assertThat(position.getQuantity()).isEqualByComparingTo(BigDecimal.valueOf(250.0));
     assertThat(position.getPurchaseValueAbsolute()).isEqualByComparingTo(BigDecimal.valueOf(3159.0));
     assertThat(position.getPurchaseValueRelative().doubleValue()).isCloseTo(0.7624394, PERCENTAGE_ACCURACY_ONE_THOUSANDTH);
     // 250 * 12.6, the price derived from the buy on 2022-01-19 (transaction 20)
@@ -156,7 +156,7 @@ class PortfolioPositionTest {
     assertThat(position.getSecurityIds()).containsExactlyInAnyOrder(NVDA);
     assertThat(position.getDisplayName()).isEqualTo("Nvidia");
     assertThat(position.getSecurityGroupId()).isNull();
-    assertThat(position.getCount()).isEqualByComparingTo(BigDecimal.valueOf(5.5));
+    assertThat(position.getQuantity()).isEqualByComparingTo(BigDecimal.valueOf(5.5));
     assertThat(position.getPurchaseValueAbsolute()).isEqualByComparingTo(BigDecimal.valueOf(984.28));
     assertThat(position.getPurchaseValueRelative().doubleValue()).isCloseTo(0.2375606, PERCENTAGE_ACCURACY_ONE_THOUSANDTH);
     // 5.5 * 178.96, the price derived from this position's only buy (transaction 17)
@@ -186,7 +186,7 @@ class PortfolioPositionTest {
     assertThat(position.getSecurityIds()).containsExactlyInAnyOrder(VNGGF);
     assertThat(position.getDisplayName()).isEqualTo("Vanguard FTSE All-World High Dividend Yield UCITS DIST");
     assertThat(position.getSecurityGroupId()).isNull();
-    assertThat(position.getCount()).isEqualByComparingTo(BigDecimal.valueOf(51.063));
+    assertThat(position.getQuantity()).isEqualByComparingTo(BigDecimal.valueOf(51.063));
     assertThat(position.getPurchaseValueAbsolute()).isEqualByComparingTo(BigDecimal.valueOf(2849.82));
     assertThat(position.getPurchaseValueRelative()).isEqualByComparingTo(BigDecimal.valueOf(1.0));
     assertThat(position.getMarketValueAbsolute().doubleValue()).isCloseTo(2896.73126, ACCURACY_ONE_THOUSANDTH);
@@ -214,7 +214,7 @@ class PortfolioPositionTest {
     assertThat(position.getSecurityIds()).containsExactlyInAnyOrder(PINS);
     assertThat(position.getDisplayName()).isEqualTo("Pinterest");
     assertThat(position.getSecurityGroupId()).isNull();
-    assertThat(position.getCount()).isEqualByComparingTo(BigDecimal.valueOf(130.5));
+    assertThat(position.getQuantity()).isEqualByComparingTo(BigDecimal.valueOf(130.5));
     assertThat(position.getPurchaseValueAbsolute()).isEqualByComparingTo(BigDecimal.valueOf(3326.45));
     assertThat(position.getPurchaseValueRelative().doubleValue()).isCloseTo(0.7147938, PERCENTAGE_ACCURACY_ONE_THOUSANDTH);
     assertThat(position.getMarketValueAbsolute()).isEqualByComparingTo(BigDecimal.valueOf(4833.72));
@@ -226,7 +226,7 @@ class PortfolioPositionTest {
     assertThat(position.getSecurityIds()).containsExactlyInAnyOrder(GOOGL);
     assertThat(position.getDisplayName()).isEqualTo("Alphabet A");
     assertThat(position.getSecurityGroupId()).isEqualTo(2);
-    assertThat(position.getCount()).isEqualByComparingTo(BigDecimal.valueOf(9.75));
+    assertThat(position.getQuantity()).isEqualByComparingTo(BigDecimal.valueOf(9.75));
     assertThat(position.getPurchaseValueAbsolute()).isEqualByComparingTo(BigDecimal.valueOf(1327.27));
     assertThat(position.getPurchaseValueRelative().doubleValue()).isCloseTo(0.2852062, PERCENTAGE_ACCURACY_ONE_THOUSANDTH);
     assertThat(position.getMarketValueAbsolute().doubleValue()).isCloseTo(1331.94019, ACCURACY_ONE_THOUSANDTH);
@@ -254,7 +254,7 @@ class PortfolioPositionTest {
     assertThat(position.getSecurityIds()).containsExactlyInAnyOrder(GOOGL);
     assertThat(position.getDisplayName()).isEqualTo("Alphabet A");
     assertThat(position.getSecurityGroupId()).isEqualTo(2);
-    assertThat(position.getCount()).isEqualByComparingTo(BigDecimal.valueOf(40.0));
+    assertThat(position.getQuantity()).isEqualByComparingTo(BigDecimal.valueOf(40.0));
     assertThat(position.getPurchaseValueAbsolute()).isEqualByComparingTo(BigDecimal.valueOf(0.0));
     assertThat(position.getPurchaseValueRelative()).isEqualByComparingTo(BigDecimal.valueOf(0.0));
     assertThat(position.getMarketValueAbsolute()).isEqualByComparingTo(BigDecimal.valueOf(5070.4));
@@ -282,7 +282,7 @@ class PortfolioPositionTest {
     assertThat(position.getSecurityIds()).containsExactlyInAnyOrder(GOOGL, GOOG);
     assertThat(position.getDisplayName()).isEqualTo("Alphabet");
     assertThat(position.getSecurityGroupId()).isEqualTo(2);
-    assertThat(position.getCount()).isEqualByComparingTo(BigDecimal.valueOf(33.266));
+    assertThat(position.getQuantity()).isEqualByComparingTo(BigDecimal.valueOf(33.266));
     assertThat(position.getPurchaseValueAbsolute()).isEqualByComparingTo(BigDecimal.valueOf(4297.74));
     assertThat(position.getPurchaseValueRelative().doubleValue()).isCloseTo(0.5928948, PERCENTAGE_ACCURACY_ONE_THOUSANDTH);
     assertThat(position.getMarketValueAbsolute().doubleValue()).isCloseTo(4228.20616, ACCURACY_ONE_THOUSANDTH);
@@ -294,7 +294,7 @@ class PortfolioPositionTest {
     assertThat(position.getSecurityIds()).containsExactlyInAnyOrder(VW_VZ, VW_STAMM);
     assertThat(position.getDisplayName()).isEqualTo("Volkswagen");
     assertThat(position.getSecurityGroupId()).isEqualTo(1);
-    assertThat(position.getCount()).isEqualByComparingTo(BigDecimal.valueOf(27.0));
+    assertThat(position.getQuantity()).isEqualByComparingTo(BigDecimal.valueOf(27.0));
     assertThat(position.getPurchaseValueAbsolute()).isEqualByComparingTo(BigDecimal.valueOf(2951.0));
     assertThat(position.getPurchaseValueRelative().doubleValue()).isCloseTo(0.4071052, PERCENTAGE_ACCURACY_ONE_THOUSANDTH);
     assertThat(position.getMarketValueAbsolute()).isEqualByComparingTo(BigDecimal.valueOf(3068.475));
@@ -322,7 +322,7 @@ class PortfolioPositionTest {
     assertThat(position.getSecurityIds()).containsExactlyInAnyOrder(GOOGL);
     assertThat(position.getDisplayName()).isEqualTo("Alphabet A");
     assertThat(position.getSecurityGroupId()).isEqualTo(2);
-    assertThat(position.getCount()).isEqualByComparingTo(BigDecimal.valueOf(34.5));
+    assertThat(position.getQuantity()).isEqualByComparingTo(BigDecimal.valueOf(34.5));
     assertThat(position.getPurchaseValueAbsolute()).isEqualByComparingTo(BigDecimal.valueOf(2904.55));
     assertThat(position.getPurchaseValueRelative().doubleValue()).isCloseTo(0.7654148, PERCENTAGE_ACCURACY_ONE_THOUSANDTH);
     assertThat(position.getMarketValueAbsolute()).isEqualByComparingTo(BigDecimal.valueOf(4373.22));
@@ -334,7 +334,7 @@ class PortfolioPositionTest {
     assertThat(position.getSecurityIds()).containsExactlyInAnyOrder(VW_VZ);
     assertThat(position.getDisplayName()).isEqualTo("Volkswagen VZ");
     assertThat(position.getSecurityGroupId()).isEqualTo(1);
-    assertThat(position.getCount()).isEqualByComparingTo(BigDecimal.valueOf(9));
+    assertThat(position.getQuantity()).isEqualByComparingTo(BigDecimal.valueOf(9));
     assertThat(position.getPurchaseValueAbsolute()).isEqualByComparingTo(BigDecimal.valueOf(890.19));
     assertThat(position.getPurchaseValueRelative().doubleValue()).isCloseTo(0.2345852, PERCENTAGE_ACCURACY_ONE_THOUSANDTH);
     assertThat(position.getMarketValueAbsolute()).isEqualByComparingTo(BigDecimal.valueOf(1006.2));
@@ -362,7 +362,7 @@ class PortfolioPositionTest {
     assertThat(position.getSecurityIds()).containsExactlyInAnyOrder(GOOGL, GOOG);
     assertThat(position.getDisplayName()).isEqualTo("Alphabet");
     assertThat(position.getSecurityGroupId()).isEqualTo(2);
-    assertThat(position.getCount()).isEqualByComparingTo(BigDecimal.valueOf(67.766));
+    assertThat(position.getQuantity()).isEqualByComparingTo(BigDecimal.valueOf(67.766));
     assertThat(position.getPurchaseValueAbsolute()).isEqualByComparingTo(BigDecimal.valueOf(7202.29));
     assertThat(position.getPurchaseValueRelative().doubleValue()).isCloseTo(0.6521758, PERCENTAGE_ACCURACY_ONE_THOUSANDTH);
     assertThat(position.getMarketValueAbsolute().doubleValue()).isCloseTo(8601.42616, ACCURACY_ONE_THOUSANDTH);
@@ -374,7 +374,7 @@ class PortfolioPositionTest {
     assertThat(position.getSecurityIds()).containsExactlyInAnyOrder(VW_VZ, VW_STAMM);
     assertThat(position.getDisplayName()).isEqualTo("Volkswagen");
     assertThat(position.getSecurityGroupId()).isEqualTo(1);
-    assertThat(position.getCount()).isEqualByComparingTo(BigDecimal.valueOf(36));
+    assertThat(position.getQuantity()).isEqualByComparingTo(BigDecimal.valueOf(36));
     assertThat(position.getPurchaseValueAbsolute()).isEqualByComparingTo(BigDecimal.valueOf(3841.19));
     assertThat(position.getPurchaseValueRelative().doubleValue()).isCloseTo(0.3478242, PERCENTAGE_ACCURACY_ONE_THOUSANDTH);
     assertThat(position.getMarketValueAbsolute()).isEqualByComparingTo(BigDecimal.valueOf(4074.675));
@@ -401,7 +401,7 @@ class PortfolioPositionTest {
     assertThat(position.getSecurityIds()).containsExactlyInAnyOrder(GOOGL);
     assertThat(position.getDisplayName()).isEqualTo("Alphabet A");
     assertThat(position.getSecurityGroupId()).isEqualTo(2);
-    assertThat(position.getCount()).isEqualByComparingTo("41");
+    assertThat(position.getQuantity()).isEqualByComparingTo("41");
     assertThat(position.getPurchaseValueAbsolute()).isEqualByComparingTo("0");
     assertThat(position.getPurchaseValueRelative()).isEqualByComparingTo("0");
     assertThat(position.getMarketValueAbsolute()).isEqualByComparingTo("5197.16"); // 41 * 126.76
@@ -413,7 +413,7 @@ class PortfolioPositionTest {
     assertThat(position.getSecurityIds()).containsExactlyInAnyOrder(VW_VZ);
     assertThat(position.getDisplayName()).isEqualTo("Volkswagen VZ");
     assertThat(position.getSecurityGroupId()).isEqualTo(1);
-    assertThat(position.getCount()).isEqualByComparingTo("1");
+    assertThat(position.getQuantity()).isEqualByComparingTo("1");
     assertThat(position.getPurchaseValueAbsolute()).isEqualByComparingTo("100");
     assertThat(position.getPurchaseValueRelative()).isEqualByComparingTo("1");
     assertThat(position.getMarketValueAbsolute()).isEqualByComparingTo("111.8");
@@ -440,7 +440,7 @@ class PortfolioPositionTest {
     assertThat(position.getSecurityIds()).containsExactlyInAnyOrder(GOOGL);
     assertThat(position.getDisplayName()).isEqualTo("Alphabet A");
     assertThat(position.getSecurityGroupId()).isEqualTo(2);
-    assertThat(position.getCount()).isEqualByComparingTo("40");
+    assertThat(position.getQuantity()).isEqualByComparingTo("40");
     assertThat(position.getPurchaseValueAbsolute()).isEqualByComparingTo("0");
     assertThat(position.getPurchaseValueRelative()).isEqualByComparingTo("0");
     assertThat(position.getMarketValueAbsolute()).isEqualByComparingTo("5070.4");
@@ -476,7 +476,7 @@ class PortfolioPositionTest {
     assertThat(position.getSecurityIds()).containsExactlyInAnyOrder(O);
     assertThat(position.getDisplayName()).isEqualTo("Realty Income");
     assertThat(position.getSecurityGroupId()).isNull();
-    assertThat(position.getCount()).isEqualByComparingTo("1");
+    assertThat(position.getQuantity()).isEqualByComparingTo("1");
     assertThat(position.getPurchaseValueAbsolute()).isEqualByComparingTo("0");
     assertThat(position.getPurchaseValueRelative()).isEqualByComparingTo("0");
     assertThat(position.getMarketValueAbsolute()).isEqualByComparingTo("0");

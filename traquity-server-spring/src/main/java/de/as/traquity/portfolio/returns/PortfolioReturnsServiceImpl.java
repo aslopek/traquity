@@ -169,7 +169,7 @@ public class PortfolioReturnsServiceImpl implements PortfolioReturnsService {
     Map<Long, BigDecimal> positions = new HashMap<>(previousDay.getPositions());
 
     TransactionTypeDto transactionType;
-    BigDecimal positionSize;
+    BigDecimal quantity;
     BigDecimal cashPositionDifference;
     long securityId;
 
@@ -177,20 +177,20 @@ public class PortfolioReturnsServiceImpl implements PortfolioReturnsService {
       transactionType = transaction.getTransactionType();
       securityId = transaction.getSecurityId();
 
-      // adjust position size
+      // adjust the quantity held
       if (transactionType == BUY || transactionType == SELL) {
-        positionSize = positions.getOrDefault(securityId, ZERO);
+        quantity = positions.getOrDefault(securityId, ZERO);
 
         if (transactionType == BUY) {
-          positionSize = positionSize.add(transaction.getCountForArithmeticOperations(), mathContext);
+          quantity = quantity.add(transaction.getQuantityForArithmeticOperations(), mathContext);
         } else {
-          positionSize = positionSize.subtract(transaction.getCountForArithmeticOperations(), mathContext);
+          quantity = quantity.subtract(transaction.getQuantityForArithmeticOperations(), mathContext);
         }
 
-        if (positionSize.compareTo(ZERO) == 0) {
+        if (quantity.compareTo(ZERO) == 0) {
           positions.remove(securityId);
         } else {
-          positions.put(securityId, positionSize);
+          positions.put(securityId, quantity);
         }
       }
 

@@ -12,7 +12,7 @@ public class PortfolioPosition implements Comparable<PortfolioPosition> {
   private List<Long> securityIds;
   private String displayName;
   private Long securityGroupId;
-  private BigDecimal count;
+  private BigDecimal quantity;
   private BigDecimal purchaseValueAbsolute;
   private BigDecimal purchaseValueRelative;
   private BigDecimal marketValueAbsolute;
@@ -21,7 +21,7 @@ public class PortfolioPosition implements Comparable<PortfolioPosition> {
   private BigDecimal returnRelative;
 
   PortfolioPosition() {
-    count = ZERO;
+    quantity = ZERO;
     purchaseValueAbsolute = ZERO;
     purchaseValueRelative = ZERO;
     marketValueAbsolute = ZERO;

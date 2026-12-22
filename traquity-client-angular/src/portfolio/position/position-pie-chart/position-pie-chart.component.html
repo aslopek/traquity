@@ -78,7 +78,7 @@
                         <span class="pie-chart__tag-absolute tq-numeric">
                             {{ (usePurchaseValues() ? position.purchaseValueAbsolute : position.marketValueAbsolute)
                                | tqCurrency:currency() }}
-                            ({{ position.count | tqDecimal:'1.0-3' }})
+                            ({{ position.quantity | tqDecimal:'1.0-3' }})
                         </span>
                     }
 

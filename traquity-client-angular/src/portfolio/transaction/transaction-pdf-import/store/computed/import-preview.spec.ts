@@ -17,9 +17,9 @@ describe('importPreview', (): void => {
 
   it('counts transactions per type and states the date range across them', (): void => {
     const collected: CollectedTransaction[] = [
-      collectedTransactionFactory({draft: {date: '2024-02-02', transactionType: 'BUY', securityCountOriginal: 1, grossValue: 100}}),
-      collectedTransactionFactory({draft: {date: '2024-05-05', transactionType: 'SELL', securityCountOriginal: 1, grossValue: 100}}),
-      collectedTransactionFactory({draft: {date: '2024-01-01', transactionType: 'BUY', securityCountOriginal: 1, grossValue: 100}})
+      collectedTransactionFactory({draft: {date: '2024-02-02', transactionType: 'BUY', quantityOriginal: 1, grossValue: 100}}),
+      collectedTransactionFactory({draft: {date: '2024-05-05', transactionType: 'SELL', quantityOriginal: 1, grossValue: 100}}),
+      collectedTransactionFactory({draft: {date: '2024-01-01', transactionType: 'BUY', quantityOriginal: 1, grossValue: 100}})
     ];
     const store: SignalState<TransactionPdfImportState> = signalState<TransactionPdfImportState>({...initialState, collected});
 

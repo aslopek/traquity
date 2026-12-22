@@ -27,7 +27,7 @@ public class Lot {
       throw new IllegalArgumentException();
     }
 
-    if (transaction.getCountForArithmeticOperations().compareTo(ZERO) == 0) {
+    if (transaction.getQuantityForArithmeticOperations().compareTo(ZERO) == 0) {
       // do not add empty lots
       return;
     }
@@ -42,7 +42,7 @@ public class Lot {
         .date(transaction.getDate())
         .time(transaction.getTime())
         .holdingPeriodInDays(holdingPeriodInDays)
-        .count(transaction.getCountForArithmeticOperations())
+        .quantity(transaction.getQuantityForArithmeticOperations())
         .purchaseValueAbsolute(transaction.getGrossValue())
         .fee(fee)
         .tax(tax)
@@ -54,31 +54,31 @@ public class Lot {
       throw new IllegalArgumentException();
     }
 
-    BigDecimal remainingCount = transaction.getCountForArithmeticOperations();
+    BigDecimal remainingQuantity = transaction.getQuantityForArithmeticOperations();
     Lot lot;
     int lotIndex = 0;
-    boolean remainingCountGreaterThanZero = remainingCount.compareTo(ZERO) > 0;
+    boolean remainingQuantityGreaterThanZero = remainingQuantity.compareTo(ZERO) > 0;
     boolean nextIndexAvailable = lotIndex < lots.size();
 
-    while (remainingCountGreaterThanZero && nextIndexAvailable) {
+    while (remainingQuantityGreaterThanZero && nextIndexAvailable) {
       lot = lots.get(lotIndex);
 
-      if (remainingCount.compareTo(lot.getCount()) > 0) {
-        // lot will be removed, as more count remains than the current lot has
-        remainingCount = remainingCount.subtract(lot.getCount());
-        lot.setCount(ZERO);
+      if (remainingQuantity.compareTo(lot.getQuantity()) > 0) {
+        // lot will be removed, as more quantity remains than the current lot has
+        remainingQuantity = remainingQuantity.subtract(lot.getQuantity());
+        lot.setQuantity(ZERO);
       } else {
-        // lot remains with lower count
-        lot.subtract(remainingCount, mathContext);
+        // lot remains with a lower quantity
+        lot.subtract(remainingQuantity, mathContext);
         break;
       }
 
       lotIndex++;
-      remainingCountGreaterThanZero = remainingCount.compareTo(ZERO) > 0;
+      remainingQuantityGreaterThanZero = remainingQuantity.compareTo(ZERO) > 0;
       nextIndexAvailable = lotIndex < lots.size();
     }
 
-    while (!lots.isEmpty() && lots.getFirst().getCount().compareTo(ZERO) == 0) {
+    while (!lots.isEmpty() && lots.getFirst().getQuantity().compareTo(ZERO) == 0) {
       // remove empty lots until first non-empty lot is encountered
       lots.removeFirst();
     }
@@ -104,7 +104,7 @@ public class Lot {
         continue;
       }
 
-      marketValueAbsolute = lot.count.multiply(price, mathContext);
+      marketValueAbsolute = lot.quantity.multiply(price, mathContext);
       returnAbsolute = marketValueAbsolute.subtract(purchaseValueAbsolute, mathContext);
 
       lot.marketValueAbsolute = marketValueAbsolute;
@@ -135,7 +135,7 @@ public class Lot {
   private long holdingPeriodInDays;
 
   @Builder.Default
-  private BigDecimal count = ZERO;
+  private BigDecimal quantity = ZERO;
 
   @Builder.Default
   private BigDecimal purchaseValueAbsolute = ZERO;
@@ -158,10 +158,10 @@ public class Lot {
   @Builder.Default
   private BigDecimal cagr = ZERO;
 
-  private void subtract(BigDecimal countToBeSubtracted, MathContext mathContext) {
-    BigDecimal newCount = count.subtract(countToBeSubtracted, mathContext);
-    BigDecimal factor = newCount.divide(count, mathContext);
-    count = newCount;
+  private void subtract(BigDecimal quantityToBeSubtracted, MathContext mathContext) {
+    BigDecimal newQuantity = quantity.subtract(quantityToBeSubtracted, mathContext);
+    BigDecimal factor = newQuantity.divide(quantity, mathContext);
+    quantity = newQuantity;
     purchaseValueAbsolute = purchaseValueAbsolute.multiply(factor, mathContext);
     fee = fee.multiply(factor, mathContext);
     tax = tax.multiply(factor, mathContext);

@@ -5,13 +5,13 @@ import {TransactionCreate, TransactionType} from '../../../../../gen/api/portfol
 import {stockSplitFactory} from '../../../../../testing/stock-split.factory';
 import {ColumnMapping, CsvRow} from './csv.type';
 import {buildTransactionCreate} from './build-transaction-create';
-import {splitAdjustedCount} from '../../../transaction-split-adjustment/split-adjusted-count';
+import {splitAdjustedQuantity} from '../../../transaction-split-adjustment/split-adjusted-quantity';
 import {padTimeWithSeconds} from '../../../../../common/functions/pad-time-with-seconds';
 import {parseDecimal} from './parse-decimal';
 import {lookupTransactionType} from './lookup-transaction-type';
 
 jest.mock('date-fns', (): unknown => ({format: jest.fn(), parse: jest.fn()}));
-jest.mock('../../../transaction-split-adjustment/split-adjusted-count', (): unknown => ({splitAdjustedCount: jest.fn()}));
+jest.mock('../../../transaction-split-adjustment/split-adjusted-quantity', (): unknown => ({splitAdjustedQuantity: jest.fn()}));
 jest.mock('../../../../../common/functions/pad-time-with-seconds', (): unknown => ({padTimeWithSeconds: jest.fn()}));
 jest.mock('./parse-decimal', (): unknown => ({parseDecimal: jest.fn()}));
 jest.mock('./lookup-transaction-type', (): unknown => ({lookupTransactionType: jest.fn()}));
@@ -35,7 +35,7 @@ describe('buildTransactionCreate', (): void => {
   beforeEach((): void => {
     jest.useFakeTimers({now: new Date(2026, 10, 22)});
 
-    columnMapping = {date: 0, time: 1, transactionType: 2, securityCountOriginal: 3, grossValue: 4};
+    columnMapping = {date: 0, time: 1, transactionType: 2, quantityOriginal: 3, grossValue: 4};
     row = {index: 0, rawLine: '', values: [' 02.02.2024 ', ' 10:30 ', ' BUY ', '10', '1700']};
     transactionTypeMapping = {BUY: TransactionType.BUY};
     stockSplits = [stockSplitFactory({exDate: '2024-05-20', quantityOld: 1, quantityNew: 4})];
@@ -58,8 +58,8 @@ describe('buildTransactionCreate', (): void => {
     jest.mocked(padTimeWithSeconds).mockReset();
     jest.mocked(padTimeWithSeconds).mockReturnValue('10:30:00');
 
-    jest.mocked(splitAdjustedCount).mockReset();
-    jest.mocked(splitAdjustedCount).mockReturnValue(40);
+    jest.mocked(splitAdjustedQuantity).mockReset();
+    jest.mocked(splitAdjustedQuantity).mockReturnValue(40);
   });
 
   afterEach((): void => {
@@ -75,8 +75,8 @@ describe('buildTransactionCreate', (): void => {
       time: '10:30:00',
       securityId: 42,
       transactionType: TransactionType.BUY,
-      securityCountOriginal: 10,
-      securityCountSplitAdjusted: 40,
+      quantityOriginal: 10,
+      quantitySplitAdjusted: 40,
       grossValue: 1700,
       tax: undefined,
       fee: undefined
@@ -86,13 +86,13 @@ describe('buildTransactionCreate', (): void => {
     expect(jest.mocked(lookupTransactionType).mock.calls).toEqual([[{BUY: TransactionType.BUY}, 'BUY']]);
     expect(jest.mocked(parseDecimal).mock.calls).toEqual([['10', '.'], ['1700', '.']]);
     expect(jest.mocked(padTimeWithSeconds).mock.calls).toEqual([['10:30']]);
-    expect(jest.mocked(splitAdjustedCount).mock.calls).toEqual([
+    expect(jest.mocked(splitAdjustedQuantity).mock.calls).toEqual([
       [10, '2024-02-02', [stockSplitFactory({exDate: '2024-05-20', quantityOld: 1, quantityNew: 4})]]
     ]);
   });
 
   it('leaves the split-adjusted quantity undefined when the split adjustment yields none', (): void => {
-    jest.mocked(splitAdjustedCount).mockReturnValue(undefined);
+    jest.mocked(splitAdjustedQuantity).mockReturnValue(undefined);
 
     const result: TransactionCreate = buildTransactionCreate(row, columnMapping, securityId, dateFormat, decimalSeparator,
       transactionTypeMapping, stockSplits);
@@ -102,8 +102,8 @@ describe('buildTransactionCreate', (): void => {
       time: '10:30:00',
       securityId: 42,
       transactionType: TransactionType.BUY,
-      securityCountOriginal: 10,
-      securityCountSplitAdjusted: undefined,
+      quantityOriginal: 10,
+      quantitySplitAdjusted: undefined,
       grossValue: 1700,
       tax: undefined,
       fee: undefined

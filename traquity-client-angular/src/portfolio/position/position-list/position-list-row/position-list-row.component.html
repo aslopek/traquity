@@ -25,7 +25,7 @@
                 {{ absolute | tqCurrency:portfolioCurrency() }}
             </span>
             <span class="position-row__sub-value tq-numeric">
-                {{ pos.count | tqDecimal:'1.0-10' }} × {{ absolute / pos.count | tqCurrency:portfolioCurrency() }}
+                {{ pos.quantity | tqDecimal:'1.0-10' }} × {{ absolute / pos.quantity | tqCurrency:portfolioCurrency() }}
             </span>
         </div>
     }

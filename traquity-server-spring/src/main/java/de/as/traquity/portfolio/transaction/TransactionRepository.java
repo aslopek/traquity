@@ -41,20 +41,20 @@ interface TransactionRepository extends JpaRepository<TransactionEntity, Long> {
   List<TransactionEntity> findAllBySecurityIdAndDateLessThan(Long securityId, LocalDate date);
 
   @Query("""
-      SELECT new de.as.traquity.portfolio.transaction.Trade(t.securityId, t.date, t.portfolioId, t.securityCountOriginal, t.grossValue)
+      SELECT new de.as.traquity.portfolio.transaction.Trade(t.securityId, t.date, t.portfolioId, t.quantityOriginal, t.grossValue)
       FROM TransactionEntity t
       WHERE t.transactionType IN (BUY, SELL)
-      AND cast(t.securityCountOriginal as Double) > 0
+      AND cast(t.quantityOriginal as Double) > 0
       AND (t.transactionType = SELL OR cast(t.grossValue as Double) <> 0)
       ORDER BY t.date, t.time, t.id
       """)
   Stream<Trade> findAllTradesExceptFreeBuys();
 
   @Query("""
-      SELECT new de.as.traquity.portfolio.transaction.Trade(t.securityId, t.date, t.portfolioId, t.securityCountOriginal, t.grossValue)
+      SELECT new de.as.traquity.portfolio.transaction.Trade(t.securityId, t.date, t.portfolioId, t.quantityOriginal, t.grossValue)
       FROM TransactionEntity t
       WHERE t.transactionType IN (BUY, SELL)
-      AND cast(t.securityCountOriginal as Double) > 0
+      AND cast(t.quantityOriginal as Double) > 0
       AND (t.transactionType = SELL OR cast(t.grossValue as Double) <> 0)
       AND t.securityId = :securityId
       AND t.date = :date

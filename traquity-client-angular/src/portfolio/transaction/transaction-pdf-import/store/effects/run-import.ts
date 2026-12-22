@@ -12,7 +12,7 @@ import {SecuritiesByIsin} from '../../../../../store/security/selectors/get-secu
 import {SecurityApi, SecurityCreate, SecurityRead, StockSplit, StockSplitApi} from '../../../../../gen/api/security';
 import {TransactionApi, TransactionCreate} from '../../../../../gen/api/portfolio-transaction';
 import {ReadableTransactionPageStore} from '../../../transaction-store/transaction-page.store';
-import {splitAdjustedCount} from '../../../transaction-split-adjustment/split-adjusted-count';
+import {splitAdjustedQuantity} from '../../../transaction-split-adjustment/split-adjusted-quantity';
 import {stockSplitsBySecurityId} from '../../../transaction-split-adjustment/stock-splits-by-security-id';
 import {CollectedTransaction, TransactionPdfImportState} from '../transaction-pdf-import.type';
 import {TransactionPdfImportComputed} from '../transaction-pdf-import.store';
@@ -113,8 +113,8 @@ function importTransaction(signalStore: ImportStore, transactionApi: Transaction
   const transactionCreate: TransactionCreate = {
     ...entry.draft,
     securityId,
-    securityCountSplitAdjusted:
-      splitAdjustedCount(entry.draft.securityCountOriginal, entry.draft.date, splitsBySecurityId.get(securityId) ?? [])
+    quantitySplitAdjusted:
+      splitAdjustedQuantity(entry.draft.quantityOriginal, entry.draft.date, splitsBySecurityId.get(securityId) ?? [])
   };
   return transactionApi.createTransaction(args.portfolioId, transactionCreate).pipe(
     map((): void => {

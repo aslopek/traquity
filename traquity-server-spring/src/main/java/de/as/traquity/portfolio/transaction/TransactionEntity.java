@@ -62,11 +62,11 @@ class TransactionEntity {
 
   @Column(nullable = false)
   @Convert(converter = BigDecimalConverter.class)
-  private BigDecimal securityCountOriginal;
+  private BigDecimal quantityOriginal;
 
   @Column
   @Convert(converter = BigDecimalConverter.class)
-  private BigDecimal securityCountSplitAdjusted;
+  private BigDecimal quantitySplitAdjusted;
 
   @Column(nullable = false)
   @Convert(converter = BigDecimalConverter.class)

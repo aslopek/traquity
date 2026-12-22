@@ -30,7 +30,7 @@ import {securitiesByIsin, securityIdsMatchingName} from '../../../store/security
 import {SecuritiesByIsin} from '../../../store/security/selectors/get-securities-by-isin.selector';
 import {ReadableTransactionImportStore, TransactionImportStore} from './store/transaction-import.store';
 import {TransactionPrefill} from './store/transaction-import.type';
-import {countPattern} from '../transaction-count';
+import {quantityPattern} from '../transaction-quantity';
 
 type TransactionFormModel = {
   transactionType: TransactionType | null;
@@ -38,8 +38,8 @@ type TransactionFormModel = {
   securityId: number | null;
   date: Date;
   time: string;
-  securityCountOriginal: string;
-  securityCountSplitAdjusted: string;
+  quantityOriginal: string;
+  quantitySplitAdjusted: string;
   grossValue: string;
   tax: string;
   fee: string;
@@ -111,8 +111,8 @@ export class TransactionCreateComponent {
     securityId: null,
     date: new Date(),
     time: '',
-    securityCountOriginal: '',
-    securityCountSplitAdjusted: '',
+    quantityOriginal: '',
+    quantitySplitAdjusted: '',
     grossValue: '',
     tax: '',
     fee: '',
@@ -129,10 +129,10 @@ export class TransactionCreateComponent {
 
       pattern(schemaPath.time, timeRegex);
 
-      required(schemaPath.securityCountOriginal);
-      pattern(schemaPath.securityCountOriginal, countPattern);
+      required(schemaPath.quantityOriginal);
+      pattern(schemaPath.quantityOriginal, quantityPattern);
 
-      pattern(schemaPath.securityCountSplitAdjusted, countPattern);
+      pattern(schemaPath.quantitySplitAdjusted, quantityPattern);
 
       required(schemaPath.grossValue);
       pattern(schemaPath.grossValue, monetaryRegex);
@@ -177,8 +177,8 @@ export class TransactionCreateComponent {
       securityId: prefill.securityId,
       date: prefill.date ?? values.date,
       time: prefill.time,
-      securityCountOriginal: prefill.securityCountOriginal,
-      securityCountSplitAdjusted: '',
+      quantityOriginal: prefill.quantityOriginal,
+      quantitySplitAdjusted: '',
       grossValue: prefill.grossValue,
       tax: prefill.tax,
       fee: prefill.fee,
@@ -246,8 +246,8 @@ export class TransactionCreateComponent {
       time = `${values.time}:00`;
     }
 
-    const securityCountOriginal: number = this.getRequiredNumber(values.securityCountOriginal);
-    const securityCountSplitAdjusted: number | undefined = this.getOptionalNumber(values.securityCountSplitAdjusted);
+    const quantityOriginal: number = this.getRequiredNumber(values.quantityOriginal);
+    const quantitySplitAdjusted: number | undefined = this.getOptionalNumber(values.quantitySplitAdjusted);
     const grossValue: number = this.getRequiredNumber(values.grossValue);
     const tax: number | undefined = this.getOptionalNumber(values.tax);
     const fee: number | undefined = this.getOptionalNumber(values.fee);
@@ -257,8 +257,8 @@ export class TransactionCreateComponent {
       securityId: values.securityId!,
       date: dateString,
       time,
-      securityCountOriginal,
-      securityCountSplitAdjusted,
+      quantityOriginal,
+      quantitySplitAdjusted,
       grossValue,
       tax,
       fee,

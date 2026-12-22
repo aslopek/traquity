@@ -78,7 +78,7 @@ export type AiExtractionRequest = {
 
 /**
  * The keys of `TransactionCreate` a model can state off a document. The security is none of them: it is read off
- * the parsed document itself, and `securityCountSplitAdjusted` is derived from stock splits no document prints.
+ * the parsed document itself, and `quantitySplitAdjusted` is derived from stock splits no document prints.
  */
 export type ExtractedTransaction = {
   transactionType: 'BUY' | 'SELL' | 'DIVIDEND' | 'TAX'
@@ -86,7 +86,7 @@ export type ExtractedTransaction = {
   date: string
   /** `HH:mm:ss`. */
   time?: string
-  securityCountOriginal: number
+  quantityOriginal: number
   grossValue: number
   /** The document's tax lines, summed. */
   tax?: number

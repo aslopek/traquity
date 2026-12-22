@@ -10,8 +10,8 @@ describe('currentPricePerShare', (): void => {
   let lot2: Lot;
 
   beforeEach((): void => {
-    lot1 = lotFactory({date: '2024-01-15', holdingPeriodInDays: 365, count: 20, marketValueAbsolute: 250});
-    lot2 = lotFactory({date: '2024-07-15', holdingPeriodInDays: 183, count: 25, marketValueAbsolute: 300});
+    lot1 = lotFactory({date: '2024-01-15', holdingPeriodInDays: 365, quantity: 20, marketValueAbsolute: 250});
+    lot2 = lotFactory({date: '2024-07-15', holdingPeriodInDays: 183, quantity: 25, marketValueAbsolute: 300});
     lots = signal<Lot[]>([lot1, lot2]);
   });
 
@@ -19,8 +19,8 @@ describe('currentPricePerShare', (): void => {
     return currentPricePerShare({lots});
   }
 
-  it('is the combined market value divided by the combined share count', (): void => {
-    expect(result()()).toBe((lot1.marketValueAbsolute + lot2.marketValueAbsolute) / (lot1.count + lot2.count));
+  it('is the combined market value divided by the combined quantity', (): void => {
+    expect(result()()).toBe((lot1.marketValueAbsolute + lot2.marketValueAbsolute) / (lot1.quantity + lot2.quantity));
   });
 
   it('is null while no lot is loaded', (): void => {
@@ -29,8 +29,8 @@ describe('currentPricePerShare', (): void => {
     expect(result()()).toBeNull();
   });
 
-  it('is null while every lot\'s share count is 0', (): void => {
-    lots.set([lotFactory({count: 0})]);
+  it('is null while every lot\'s quantity is 0', (): void => {
+    lots.set([lotFactory({quantity: 0})]);
 
     expect(result()()).toBeNull();
   });

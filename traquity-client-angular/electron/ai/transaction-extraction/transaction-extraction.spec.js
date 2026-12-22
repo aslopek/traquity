@@ -30,7 +30,7 @@ function tokenFactory(overrides = {}) {
  * @property {'BUY' | 'SELL' | 'DIVIDEND' | 'TAX'} transactionType
  * @property {string} [date]
  * @property {string} [time]
- * @property {number} [securityCountOriginal]
+ * @property {number} [quantityOriginal]
  * @property {number[]} [grossValue]
  * @property {number[]} [tax]
  * @property {number[]} [fee]
@@ -58,7 +58,7 @@ function sorting(stated) {
   /** @type {(values: number[] | undefined) => number[]} */
   const states = values => (values ?? []).map(value => state('number', String(value)));
 
-  /** @type {{date?: number, time?: number, count?: number}} */
+  /** @type {{date?: number, time?: number, quantity?: number}} */
   const picked = {};
   if (stated.date != null) {
     picked.date = state('date', stated.date);
@@ -66,8 +66,8 @@ function sorting(stated) {
   if (stated.time != null) {
     picked.time = state('time', stated.time);
   }
-  if (stated.securityCountOriginal != null) {
-    picked.count = state('number', String(stated.securityCountOriginal));
+  if (stated.quantityOriginal != null) {
+    picked.quantity = state('number', String(stated.quantityOriginal));
   }
 
   return [
@@ -103,13 +103,13 @@ describe('grammarFor', () => {
 
     expect(rules).toHaveLength(8);
     expect(rules[0]).toEqual('root ::= "{" ws "\\"transactionType\\":" ws type ws'
-      + ' "," ws "\\"date\\":" ws date ws "," ws "\\"time\\":" ws time ws "," ws "\\"count\\":" ws count ws'
+      + ' "," ws "\\"date\\":" ws date ws "," ws "\\"time\\":" ws time ws "," ws "\\"quantity\\":" ws quantity ws'
       + ' "," ws "\\"gross\\":" ws ids ws "," ws "\\"tax\\":" ws ids ws "," ws "\\"fee\\":" ws ids ws'
       + ' "," ws "\\"netProceedings\\":" ws ids ws "," ws "\\"taxBase\\":" ws ids ws "}"');
     expect(rules[1]).toEqual('type ::= "\\"BUY\\"" | "\\"SELL\\"" | "\\"DIVIDEND\\"" | "\\"TAX\\""');
     expect(rules[2]).toEqual('date ::= "3"');
     expect(rules[3]).toEqual('time ::= "7"');
-    expect(rules[4]).toEqual('count ::= "11" | "12"');
+    expect(rules[4]).toEqual('quantity ::= "11" | "12"');
     expect(rules[5]).toEqual('ids ::= "[" ws ( amount ( ws "," ws amount )* ws )? "]"');
     expect(rules[6]).toEqual('amount ::= "11" | "12"');
     expect(rules[7]).toEqual('ws ::= [ \\t\\r\\n]{0,20}');
@@ -133,11 +133,11 @@ describe('grammarFor', () => {
     expect(grammarFor(tokens)).not.toContain('time');
   });
 
-  it('asks for no count and no amount where the page states no candidates', () => {
+  it('asks for no quantity and no amount where the page states no candidates', () => {
     tokens = [tokenFactory({id: 5, kind: 'date', value: '2024-02-02'})];
 
     expect(grammarFor(tokens).split('\n')).toContain('ids ::= "[" ws "]"');
-    expect(grammarFor(tokens)).not.toContain('count');
+    expect(grammarFor(tokens)).not.toContain('quantity');
     expect(grammarFor(tokens)).not.toContain('amount');
   });
 });
@@ -209,7 +209,7 @@ describe('transactionOfAnswer', () => {
       transactionType: 'SELL',
       date: '2024-02-02',
       time: '14:05:00',
-      securityCountOriginal: 10,
+      quantityOriginal: 10,
       grossValue: [1700],
       tax: [24, 1.32],
       fee: [4.9],
@@ -223,7 +223,7 @@ describe('transactionOfAnswer', () => {
       transactionType: 'SELL',
       date: '2024-02-02',
       time: '14:05:00',
-      securityCountOriginal: 10,
+      quantityOriginal: 10,
       grossValue: 1700,
       tax: 25.32,
       fee: 4.9
@@ -237,7 +237,7 @@ describe('transactionOfAnswer', () => {
       transactionType: 'SELL',
       date: '2024-02-02',
       time: '14:05:00',
-      securityCountOriginal: 10,
+      quantityOriginal: 10,
       grossValue: 1.305,
       tax: 25.32,
       fee: 4.9
@@ -251,7 +251,7 @@ describe('transactionOfAnswer', () => {
       transactionType: 'SELL',
       date: '2024-02-02',
       time: '14:05:00',
-      securityCountOriginal: 10,
+      quantityOriginal: 10,
       grossValue: 1700,
       fee: 4.9
     });
@@ -264,7 +264,7 @@ describe('transactionOfAnswer', () => {
       transactionType: 'SELL',
       date: '2024-02-02',
       time: '14:05:00',
-      securityCountOriginal: 10,
+      quantityOriginal: 10,
       grossValue: 1700,
       tax: 25.32
     });
@@ -277,7 +277,7 @@ describe('transactionOfAnswer', () => {
       transactionType: 'SELL',
       date: '2024-02-02',
       time: '14:05:00',
-      securityCountOriginal: 10,
+      quantityOriginal: 10,
       grossValue: 1700,
       tax: 0,
       fee: 4.9
@@ -300,7 +300,7 @@ describe('transactionOfAnswer, an id sorted into a category of another kind', ()
     answer = {
       transactionType: 'SELL',
       date: 2,
-      count: 5,
+      quantity: 5,
       gross: [8],
       tax: [],
       fee: [],
@@ -313,7 +313,7 @@ describe('transactionOfAnswer, an id sorted into a category of another kind', ()
     expect(transactionOfAnswer(answer, tokens)).toStrictEqual({
       transactionType: 'SELL',
       date: '2024-02-02',
-      securityCountOriginal: 10,
+      quantityOriginal: 10,
       grossValue: 1700
     });
   });
@@ -324,7 +324,7 @@ describe('transactionOfAnswer, an id sorted into a category of another kind', ()
     expect(transactionOfAnswer(answer, tokens)).toStrictEqual({
       transactionType: 'SELL',
       date: '2024-02-02',
-      securityCountOriginal: 10,
+      quantityOriginal: 10,
       grossValue: 1700
     });
   });
@@ -335,8 +335,8 @@ describe('transactionOfAnswer, an id sorted into a category of another kind', ()
     expect(transactionOfAnswer(answer, tokens)).toBeNull();
   });
 
-  it('drops a date sorted into the count, that leaving the transaction without one', () => {
-    answer = {...answer, count: 2};
+  it('drops a date sorted into the quantity, that leaving the transaction without one', () => {
+    answer = {...answer, quantity: 2};
 
     expect(transactionOfAnswer(answer, tokens)).toBeNull();
   });
@@ -347,7 +347,7 @@ describe('transactionOfAnswer, an id sorted into a category of another kind', ()
     expect(transactionOfAnswer(answer, tokens)).toStrictEqual({
       transactionType: 'SELL',
       date: '2024-02-02',
-      securityCountOriginal: 10,
+      quantityOriginal: 10,
       grossValue: 1700
     });
   });
@@ -358,11 +358,11 @@ describe('transactionOfAnswer, an answer that leaves a transaction incomplete', 
   let answer;
 
   beforeEach(() => {
-    // the minimum a transaction needs (type, date, securityCountOriginal, grossValue)
+    // the minimum a transaction needs (type, date, quantityOriginal, grossValue)
     answer = {
       transactionType: 'SELL',
       date: '2024-02-02',
-      securityCountOriginal: 10,
+      quantityOriginal: 10,
       grossValue: [1700],
       tax: [],
       fee: [],
@@ -371,11 +371,11 @@ describe('transactionOfAnswer, an answer that leaves a transaction incomplete', 
     };
   });
 
-  it('states the transaction where the sorting leaves the date, the count and the gross', () => {
+  it('states the transaction where the sorting leaves the date, the quantity and the gross', () => {
     expect(transactionOfAnswer(...sorting(answer))).toStrictEqual({
       transactionType: 'SELL',
       date: '2024-02-02',
-      securityCountOriginal: 10,
+      quantityOriginal: 10,
       grossValue: 1700
     });
   });
@@ -386,10 +386,10 @@ describe('transactionOfAnswer, an answer that leaves a transaction incomplete', 
     expect(transactionOfAnswer(...sorting(statingNoDate))).toBeNull();
   });
 
-  it('states none where the sorting leaves no count', () => {
-    const {securityCountOriginal, ...statingNoCount} = answer;
+  it('states none where the sorting leaves no quantity', () => {
+    const {quantityOriginal, ...statingNoQuantity} = answer;
 
-    expect(transactionOfAnswer(...sorting(statingNoCount))).toBeNull();
+    expect(transactionOfAnswer(...sorting(statingNoQuantity))).toBeNull();
   });
 
   it('states none where the sorting leaves no gross and nothing implies one', () => {
@@ -407,7 +407,7 @@ describe('transactionOfAnswer, reconciling against the settlement total', () => 
     answer = {
       transactionType: 'DIVIDEND',
       date: '2022-07-15',
-      securityCountOriginal: 13,
+      quantityOriginal: 13,
       grossValue: [3.83],
       tax: [0.58],
       fee: [],
@@ -420,7 +420,7 @@ describe('transactionOfAnswer, reconciling against the settlement total', () => 
     expect(transactionOfAnswer(...sorting(answer))).toStrictEqual({
       transactionType: 'DIVIDEND',
       date: '2022-07-15',
-      securityCountOriginal: 13,
+      quantityOriginal: 13,
       grossValue: 3.83,
       tax: 0.58
     });
@@ -432,7 +432,7 @@ describe('transactionOfAnswer, reconciling against the settlement total', () => 
     expect(transactionOfAnswer(...sorting(answer))).toStrictEqual({
       transactionType: 'DIVIDEND',
       date: '2022-07-15',
-      securityCountOriginal: 13,
+      quantityOriginal: 13,
       grossValue: 3.83,
       tax: 0.58
     });
@@ -449,7 +449,7 @@ describe('transactionOfAnswer, reconciling against the settlement total', () => 
     expect(transactionOfAnswer(...sorting(answer))).toStrictEqual({
       transactionType: 'DIVIDEND',
       date: '2022-07-15',
-      securityCountOriginal: 13,
+      quantityOriginal: 13,
       grossValue: 46.83,
       tax: 12.28 // includes 7.03 unprinted withholding
     });
@@ -467,7 +467,7 @@ describe('transactionOfAnswer, reconciling against the settlement total', () => 
     expect(transactionOfAnswer(...sorting(answer))).toStrictEqual({
       transactionType: 'DIVIDEND',
       date: '2022-07-15',
-      securityCountOriginal: 13,
+      quantityOriginal: 13,
       grossValue: 46.83,
       tax: 10.18, // includes 4.93 unprinted withholding
       fee: 2.1
@@ -486,7 +486,7 @@ describe('transactionOfAnswer, reconciling against the settlement total', () => 
     expect(transactionOfAnswer(...sorting(answer))).toStrictEqual({
       transactionType: 'BUY',
       date: '2022-07-15',
-      securityCountOriginal: 13,
+      quantityOriginal: 13,
       grossValue: 1405,
       tax: 12.4
     });
@@ -502,7 +502,7 @@ describe('transactionOfAnswer, reconciling against the settlement total', () => 
     expect(transactionOfAnswer(...sorting(answer))).toStrictEqual({
       transactionType: 'DIVIDEND',
       date: '2022-07-15',
-      securityCountOriginal: 13,
+      quantityOriginal: 13,
       grossValue: 3.83
     });
   });
@@ -518,7 +518,7 @@ describe('transactionOfAnswer, reconciling against the settlement total', () => 
     expect(transactionOfAnswer(...sorting(answer))).toStrictEqual({
       transactionType: 'TAX',
       date: '2022-07-15',
-      securityCountOriginal: 13,
+      quantityOriginal: 13,
       grossValue: 3.83
     });
   });
@@ -533,7 +533,7 @@ describe('transactionOfAnswer, reconciling against the settlement total', () => 
     expect(transactionOfAnswer(...sorting(answer))).toStrictEqual({
       transactionType: 'DIVIDEND',
       date: '2022-07-15',
-      securityCountOriginal: 13,
+      quantityOriginal: 13,
       grossValue: 3.83
     });
   });
@@ -550,7 +550,7 @@ describe('transactionOfAnswer, reconciling against the settlement total', () => 
     expect(transactionOfAnswer(...sorting(answer))).toStrictEqual({
       transactionType: 'BUY',
       date: '2022-07-15',
-      securityCountOriginal: 13,
+      quantityOriginal: 13,
       grossValue: 100
     });
   });
@@ -565,7 +565,7 @@ describe('transactionOfAnswer, correcting the gross from what the page taxed', (
     answer = {
       transactionType: 'DIVIDEND',
       date: '2026-05-05',
-      securityCountOriginal: 65,
+      quantityOriginal: 65,
       grossValue: [8.94],
       tax: [0], // the page prints a withholding line reading zero, which is a stated line and not an absent one
       fee: [],
@@ -578,7 +578,7 @@ describe('transactionOfAnswer, correcting the gross from what the page taxed', (
     expect(transactionOfAnswer(...sorting(answer))).toStrictEqual({
       transactionType: 'DIVIDEND',
       date: '2026-05-05',
-      securityCountOriginal: 65,
+      quantityOriginal: 65,
       grossValue: 10.52,
       tax: 1.58
     });
@@ -596,7 +596,7 @@ describe('transactionOfAnswer, correcting the gross from what the page taxed', (
     expect(transactionOfAnswer(...sorting(answer))).toStrictEqual({
       transactionType: 'DIVIDEND',
       date: '2026-05-05',
-      securityCountOriginal: 65,
+      quantityOriginal: 65,
       grossValue: 11.56,
       tax: 2.25
     });
@@ -608,7 +608,7 @@ describe('transactionOfAnswer, correcting the gross from what the page taxed', (
     expect(transactionOfAnswer(...sorting(answer))).toStrictEqual({
       transactionType: 'DIVIDEND',
       date: '2026-05-05',
-      securityCountOriginal: 65,
+      quantityOriginal: 65,
       grossValue: 8.94,
       tax: 0
     });
@@ -620,7 +620,7 @@ describe('transactionOfAnswer, correcting the gross from what the page taxed', (
     expect(transactionOfAnswer(...sorting(answer))).toStrictEqual({
       transactionType: 'DIVIDEND',
       date: '2026-05-05',
-      securityCountOriginal: 65,
+      quantityOriginal: 65,
       grossValue: 8.96,
       tax: 0.02
     });
@@ -639,7 +639,7 @@ describe('transactionOfAnswer, correcting the gross from what the page taxed', (
     expect(transactionOfAnswer(...sorting(answer))).toStrictEqual({
       transactionType: 'TAX',
       date: '2026-05-05',
-      securityCountOriginal: 65,
+      quantityOriginal: 65,
       grossValue: 7.1
     });
   });
@@ -653,7 +653,7 @@ describe('transactionOfAnswer, correcting the gross from what the page taxed', (
     expect(transactionOfAnswer(...sorting(answer))).toStrictEqual({
       transactionType: 'DIVIDEND',
       date: '2026-05-05',
-      securityCountOriginal: 65,
+      quantityOriginal: 65,
       grossValue: 8.94,
       tax: 0
     });
@@ -668,7 +668,7 @@ describe('transactionOfAnswer, a distribution paid according to German §27 KStG
     answer = {
       transactionType: 'DIVIDEND',
       date: '2024-05-16',
-      securityCountOriginal: 100,
+      quantityOriginal: 100,
       grossValue: [42],
       tax: [],
       fee: [],
@@ -681,7 +681,7 @@ describe('transactionOfAnswer, a distribution paid according to German §27 KStG
     expect(transactionOfAnswer(...sorting(answer))).toStrictEqual({
       transactionType: 'DIVIDEND',
       date: '2024-05-16',
-      securityCountOriginal: 100,
+      quantityOriginal: 100,
       grossValue: 42
     });
   });
@@ -700,7 +700,7 @@ describe('transactionOfAnswer, a distribution paid according to German §27 KStG
     expect(transactionOfAnswer(...sorting(answer))).toStrictEqual({
       transactionType: 'SELL',
       date: '2024-05-16',
-      securityCountOriginal: 100,
+      quantityOriginal: 100,
       grossValue: 1000,
       tax: 264.5
     });
@@ -715,7 +715,7 @@ describe('transactionOfAnswer, dropping a line the page\'s own total leaves no r
     answer = {
       transactionType: 'DIVIDEND',
       date: '2026-06-09',
-      securityCountOriginal: 25,
+      quantityOriginal: 25,
       grossValue: [28.95],
       tax: [4.34, 17.36, 2.83, 0.15, 0.25], // sum of all values: 24.93; actual sum after removing 17.36: 7.57
       fee: [],
@@ -728,7 +728,7 @@ describe('transactionOfAnswer, dropping a line the page\'s own total leaves no r
     expect(transactionOfAnswer(...sorting(answer))).toStrictEqual({
       transactionType: 'DIVIDEND',
       date: '2026-06-09',
-      securityCountOriginal: 25,
+      quantityOriginal: 25,
       grossValue: 28.95,
       tax: 7.57
     });
@@ -743,7 +743,7 @@ describe('transactionOfAnswer, dropping a line the page\'s own total leaves no r
     expect(transactionOfAnswer(...sorting(answer))).toStrictEqual({
       transactionType: 'DIVIDEND',
       date: '2026-06-09',
-      securityCountOriginal: 25,
+      quantityOriginal: 25,
       grossValue: 28.95,
       tax: 7.57
     });
@@ -759,7 +759,7 @@ describe('transactionOfAnswer, dropping a line the page\'s own total leaves no r
     expect(transactionOfAnswer(...sorting(answer))).toStrictEqual({
       transactionType: 'DIVIDEND',
       date: '2026-06-09',
-      securityCountOriginal: 25,
+      quantityOriginal: 25,
       grossValue: 28.95,
       tax: 7.57
     });
@@ -775,7 +775,7 @@ describe('transactionOfAnswer, dropping a line the page\'s own total leaves no r
     expect(transactionOfAnswer(...sorting(answer))).toStrictEqual({
       transactionType: 'DIVIDEND',
       date: '2026-06-09',
-      securityCountOriginal: 25,
+      quantityOriginal: 25,
       grossValue: 28.95,
       tax: 7.17,
       fee: 0.4
@@ -791,7 +791,7 @@ describe('transactionOfAnswer, dropping a line the page\'s own total leaves no r
     expect(transactionOfAnswer(...sorting(answer))).toStrictEqual({
       transactionType: 'DIVIDEND',
       date: '2026-06-09',
-      securityCountOriginal: 25,
+      quantityOriginal: 25,
       grossValue: 28.95,
       tax: 7.57
     });
@@ -806,7 +806,7 @@ describe('transactionOfAnswer, dropping a line the page\'s own total leaves no r
     expect(transactionOfAnswer(...sorting(answer))).toStrictEqual({
       transactionType: 'DIVIDEND',
       date: '2026-06-09',
-      securityCountOriginal: 25,
+      quantityOriginal: 25,
       grossValue: 28.95,
       tax: 24.93
     });
@@ -824,7 +824,7 @@ describe('transactionOfAnswer, dropping a line the page\'s own total leaves no r
     expect(transactionOfAnswer(...sorting(answer))).toStrictEqual({
       transactionType: 'DIVIDEND',
       date: '2026-06-09',
-      securityCountOriginal: 25,
+      quantityOriginal: 25,
       grossValue: 28.95,
       tax: 12.70
     });
@@ -841,7 +841,7 @@ describe('transactionOfAnswer, dropping a line the page\'s own total leaves no r
     expect(transactionOfAnswer(...sorting(answer))).toStrictEqual({
       transactionType: 'TAX',
       date: '2026-06-09',
-      securityCountOriginal: 25,
+      quantityOriginal: 25,
       grossValue: 28.95,
       tax: 21.7
     });
@@ -856,7 +856,7 @@ describe('transactionOfAnswer, a charge stated as itself and as the lines it was
     answer = {
       transactionType: 'TAX',
       date: '2026-01-02',
-      securityCountOriginal: 80,
+      quantityOriginal: 80,
       grossValue: [7.1],
       tax: [6.21, 0.34, 0.55], // sum: 7.1 equals the gross value of the TAX transaction
       fee: [],
@@ -869,7 +869,7 @@ describe('transactionOfAnswer, a charge stated as itself and as the lines it was
     expect(transactionOfAnswer(...sorting(answer))).toStrictEqual({
       transactionType: 'TAX',
       date: '2026-01-02',
-      securityCountOriginal: 80,
+      quantityOriginal: 80,
       grossValue: 7.1
     });
   });
@@ -883,7 +883,7 @@ describe('transactionOfAnswer, a charge stated as itself and as the lines it was
     expect(transactionOfAnswer(...sorting(answer))).toStrictEqual({
       transactionType: 'TAX',
       date: '2026-01-02',
-      securityCountOriginal: 80,
+      quantityOriginal: 80,
       grossValue: 7.1
     });
   });
@@ -898,7 +898,7 @@ describe('transactionOfAnswer, a charge stated as itself and as the lines it was
     expect(transactionOfAnswer(...sorting(answer))).toStrictEqual({
       transactionType: 'TAX',
       date: '2026-01-02',
-      securityCountOriginal: 80,
+      quantityOriginal: 80,
       grossValue: 7.1
     });
   });
@@ -912,7 +912,7 @@ describe('transactionOfAnswer, a charge stated as itself and as the lines it was
     expect(transactionOfAnswer(...sorting(answer))).toStrictEqual({
       transactionType: 'TAX',
       date: '2026-01-02',
-      securityCountOriginal: 80,
+      quantityOriginal: 80,
       grossValue: 7.1
     });
   });
@@ -926,7 +926,7 @@ describe('transactionOfAnswer, a charge stated as itself and as the lines it was
     expect(transactionOfAnswer(...sorting(answer))).toStrictEqual({
       transactionType: 'TAX',
       date: '2026-01-02',
-      securityCountOriginal: 80,
+      quantityOriginal: 80,
       grossValue: 7.1,
       tax: 6.55
     });
@@ -941,7 +941,7 @@ describe('transactionOfAnswer, a charge stated as itself and as the lines it was
     expect(transactionOfAnswer(...sorting(answer))).toStrictEqual({
       transactionType: 'TAX',
       date: '2026-01-02',
-      securityCountOriginal: 80,
+      quantityOriginal: 80,
       grossValue: 7.1,
       tax: 8.3
     });
@@ -958,7 +958,7 @@ describe('transactionOfAnswer, a charge stated as itself and as the lines it was
     expect(transactionOfAnswer(...sorting(answer))).toStrictEqual({
       transactionType: 'DIVIDEND',
       date: '2026-01-02',
-      securityCountOriginal: 80,
+      quantityOriginal: 80,
       grossValue: 7.1,
       tax: 7.1
     });
@@ -974,7 +974,7 @@ describe('transactionOfAnswer, a charge stated as itself and as the lines it was
     expect(transactionOfAnswer(...sorting(answer))).toStrictEqual({
       transactionType: 'BUY',
       date: '2026-01-02',
-      securityCountOriginal: 80,
+      quantityOriginal: 80,
       grossValue: 7.1,
       tax: 7.1
     });
@@ -989,7 +989,7 @@ describe('transactionOfAnswer, a charge stated as itself and as the lines it was
     expect(transactionOfAnswer(...sorting(answer))).toStrictEqual({
       transactionType: 'TAX',
       date: '2026-01-02',
-      securityCountOriginal: 80,
+      quantityOriginal: 80,
       grossValue: 7.1
     });
   });

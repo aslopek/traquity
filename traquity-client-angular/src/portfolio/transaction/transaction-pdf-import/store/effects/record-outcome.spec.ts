@@ -33,7 +33,7 @@ describe('recordOutcome', (): void => {
     store = signalState<TransactionPdfImportState>({...initialState});
     picked = pickedPdfFileFactory();
     transaction = extractedTransactionFactory({transactionType: 'BUY'});
-    draft = {date: '2024-02-02', transactionType: 'BUY', securityCountOriginal: 10, grossValue: 1700};
+    draft = {date: '2024-02-02', transactionType: 'BUY', quantityOriginal: 10, grossValue: 1700};
     outcome = {status: 'extracted', transaction, isin};
 
     transactionOfExtractionMock = transactionOfExtraction as unknown as jest.Mock<TransactionOfExtraction>;
