@@ -63,11 +63,6 @@ updates:
       - dependency-name: "*"
         update-types:
           - "version-update:semver-major"
-      # Crash-recovery data-loss bugs: h2database#4387 (2.5.250), #4446 and #4457 (2.5.252).
-      - dependency-name: "com.h2database:h2"
-        versions:
-          - "2.5.250"
-          - "2.5.252"
 
   - package-ecosystem: github-actions
     directory: /
