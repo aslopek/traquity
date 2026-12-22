@@ -13,8 +13,8 @@ public class PortfolioPosition implements Comparable<PortfolioPosition>, Perform
   private String displayName;
   private Long securityGroupId;
   private BigDecimal count;
-  private BigDecimal buyInAbsolute;
-  private BigDecimal buyInRelative;
+  private BigDecimal purchaseValueAbsolute;
+  private BigDecimal purchaseValueRelative;
   private BigDecimal currentSizeAbsolute;
   private BigDecimal currentSizeRelative;
   private BigDecimal performanceAbsolute;
@@ -22,8 +22,8 @@ public class PortfolioPosition implements Comparable<PortfolioPosition>, Perform
 
   PortfolioPosition() {
     count = ZERO;
-    buyInAbsolute = ZERO;
-    buyInRelative = ZERO;
+    purchaseValueAbsolute = ZERO;
+    purchaseValueRelative = ZERO;
     currentSizeAbsolute = ZERO;
     currentSizeRelative = ZERO;
     performanceAbsolute = ZERO;

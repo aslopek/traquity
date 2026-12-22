@@ -111,14 +111,14 @@ components:
       nullable: false
       required:
         - currency
-        - buyInAbsolute
+        - purchaseValueAbsolute
         - currentSizeAbsolute
         - performanceAbsolute
         - positions
       properties:
         currency:
           $ref: '#/components/schemas/Currency'
-        buyInAbsolute:
+        purchaseValueAbsolute:
           type: number
           nullable: false
         currentSizeAbsolute:
@@ -129,8 +129,8 @@ components:
           nullable: false
         performanceRelative:
           description: >
-            performanceAbsolute / buyInAbsolute as a percentage (e.g. 0.1 meaning 10%). 0 if both are 0. Absent if only buyInAbsolute is 0,
-            meaning infinite performance.
+            performanceAbsolute / purchaseValueAbsolute as a percentage (e.g. 0.1 meaning 10%). 0 if both are 0. Absent if only
+            purchaseValueAbsolute is 0, meaning infinite performance.
           type: number
           nullable: false
           minimum: -1
@@ -148,8 +148,8 @@ components:
         - securityIds
         - displayName
         - count
-        - buyInAbsolute
-        - buyInRelative
+        - purchaseValueAbsolute
+        - purchaseValueRelative
         - currentSizeAbsolute
         - currentSizeRelative
         - performanceAbsolute
@@ -175,10 +175,10 @@ components:
         count:
           type: number
           nullable: false
-        buyInAbsolute:
+        purchaseValueAbsolute:
           type: number
           nullable: false
-        buyInRelative:
+        purchaseValueRelative:
           description: Percentage (e.g. 0.1 meaning 10%)
           type: number
           nullable: false
@@ -194,8 +194,8 @@ components:
           nullable: false
         performanceRelative:
           description: >
-            performanceAbsolute / buyInAbsolute as a percentage (e.g. 0.1 meaning 10%). 0 if both are 0. Absent if only buyInAbsolute is 0,
-            meaning infinite performance.
+            performanceAbsolute / purchaseValueAbsolute as a percentage (e.g. 0.1 meaning 10%). 0 if both are 0. Absent if only
+            purchaseValueAbsolute is 0, meaning infinite performance.
           type: number
           nullable: false
           minimum: -1
@@ -218,7 +218,7 @@ components:
         - time
         - holdingPeriodInDays
         - count
-        - buyInAbsolute
+        - purchaseValueAbsolute
         - fee
         - tax
         - currentSizeAbsolute
@@ -244,7 +244,7 @@ components:
         count:
           type: number
           nullable: false
-        buyInAbsolute:
+        purchaseValueAbsolute:
           type: number
           nullable: false
         fee:
@@ -261,15 +261,15 @@ components:
           nullable: false
         performanceRelative:
           description: >
-            performanceAbsolute / buyInAbsolute as a percentage (e.g. 0.1 meaning 10%). 0 if both are 0. Absent if only  buyInAbsolute is 0,
-            meaning infinite performance.
+            performanceAbsolute / purchaseValueAbsolute as a percentage (e.g. 0.1 meaning 10%). 0 if both are 0. Absent if only
+            purchaseValueAbsolute is 0, meaning infinite performance.
           type: number
           nullable: false
           minimum: -1
         cagr:
           description: >
             Compound Annual Growth Rate, denoted as a percentage per year (e.g. 0.1 meaning 10% p.a.). Absent if none can be computed: for a
-            buy-in of 0, for a lot dated today or later, or for a security without any price.
+            purchase value of 0, for a lot dated today or later, or for a security without any price.
           type: number
           nullable: false
           minimum: -1

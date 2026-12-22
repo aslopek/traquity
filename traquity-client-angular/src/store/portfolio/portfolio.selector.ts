@@ -19,7 +19,7 @@ import {Timespan} from '../../common/types/timespan';
 import {getDividendAggregationTimespan} from './selectors/dividend/get-dividend-aggregation-timespan.selector';
 import {getUseDividendGrossValues} from './selectors/dividend/get-use-dividend-gross-values.selector';
 import {getSelectedDividendView} from './selectors/dividend/get-selected-dividend-view.selector';
-import {getUseBuyIn} from './selectors/position/get-use-buy-in.selector';
+import {getUsePurchaseValues} from './selectors/position/get-use-purchase-values.selector';
 import {getSelectedPositionView} from './selectors/position/get-selected-position-view.selector';
 import {getPositions} from './selectors/position/get-positions.selector';
 import {getIncomeByPosition} from './selectors/position/get-income-by-position.selector';
@@ -92,8 +92,8 @@ export const positions: MemoizedSelector<AppState, Positions>
 export const incomeByPosition: MemoizedSelector<AppState, IncomeByPosition>
   = createSelector(portfolioSelector, getIncomeByPosition);
 
-export const usePositionBuyInValues: MemoizedSelector<AppState, boolean>
-  = createSelector(portfolioSelector, getUseBuyIn);
+export const usePositionPurchaseValues: MemoizedSelector<AppState, boolean>
+  = createSelector(portfolioSelector, getUsePurchaseValues);
 
 export const selectedPositionView: MemoizedSelector<AppState, PositionView>
   = createSelector(portfolioSelector, getSelectedPositionView);
@@ -102,7 +102,7 @@ export const positionGroupBy: MemoizedSelector<AppState, PositionGroupBy>
   = createSelector(portfolioSelector, getPositionGroupBy);
 
 export const groupedPositions: MemoizedSelector<AppState, GroupedPositions>
-  = createSelector(positions, securitiesById, positionGroupBy, usePositionBuyInValues, getGroupedPositions);
+  = createSelector(positions, securitiesById, positionGroupBy, usePositionPurchaseValues, getGroupedPositions);
 
 // state.returns selectors
 

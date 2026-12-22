@@ -18,7 +18,7 @@ import {hideAbsoluteValues} from '../../../store/app-config/app-config.selector'
 import {ECElementEvent, ECharts} from 'echarts/core';
 import {AppState} from '../../../store/app.state';
 import {
-  groupedPositions, positions, selectedPortfolioCurrency, selectedPortfolioIds, usePositionBuyInValues,
+  groupedPositions, positions, selectedPortfolioCurrency, selectedPortfolioIds, usePositionPurchaseValues,
 } from '../../../store/portfolio/portfolio.selector';
 import {Positions} from '../../../store/portfolio/portfolio.state';
 import {GroupedPositions, PositionGroup} from '../../../store/portfolio/position-grouping/position-group.type';
@@ -48,7 +48,7 @@ export class PositionPieChartComponent implements OnDestroy {
 
   protected readonly hideAbsoluteValues: Signal<boolean>;
   protected readonly currency: Signal<string>;
-  protected readonly useBuyIn: Signal<boolean>;
+  protected readonly usePurchaseValues: Signal<boolean>;
   protected readonly portfolioComposition: Signal<Positions>;
   protected readonly grouping: Signal<GroupedPositions>;
 
@@ -64,7 +64,7 @@ export class PositionPieChartComponent implements OnDestroy {
   constructor(store: Store<AppState>) {
     this.hideAbsoluteValues = store.selectSignal(hideAbsoluteValues);
     this.currency = store.selectSignal(selectedPortfolioCurrency);
-    this.useBuyIn = store.selectSignal(usePositionBuyInValues);
+    this.usePurchaseValues = store.selectSignal(usePositionPurchaseValues);
     this.portfolioComposition = store.selectSignal(positions);
     this.grouping = store.selectSignal(groupedPositions);
     this.portfolioIds = store.selectSignal(selectedPortfolioIds);

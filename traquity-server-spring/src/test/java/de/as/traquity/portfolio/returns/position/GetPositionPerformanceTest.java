@@ -1,7 +1,7 @@
 package de.as.traquity.portfolio.returns.position;
 
 import static integration.Accuracy.ACCURACY_ONE_MILLIONTH;
-import static integration.PortfolioIds.BUY_IN_ZERO;
+import static integration.PortfolioIds.PURCHASE_VALUE_ZERO;
 import static integration.PortfolioIds.FIRST_PORTFOLIO;
 import static integration.PortfolioIds.GROUPED_SECURITIES_PORTFOLIO;
 import static integration.PortfolioIds.POSITION_PERFORMANCE_PORTFOLIO;
@@ -105,8 +105,8 @@ class GetPositionPerformanceTest {
   }
 
   @Test
-  void getPositionPerformance_buyInZero_googl_performanceRelativeInfinite() throws Exception {
-    PositionPerformanceDto body = getPositionPerformance(BUY_IN_ZERO, GOOGL);
+  void getPositionPerformance_purchaseValueZero_googl_performanceRelativeInfinite() throws Exception {
+    PositionPerformanceDto body = getPositionPerformance(PURCHASE_VALUE_ZERO, GOOGL);
 
     assertThat(body.getCurrency()).isEqualTo("EUR");
     assertThat(body.getBuysGross()).isEqualByComparingTo(ZERO);
@@ -135,8 +135,8 @@ class GetPositionPerformanceTest {
       DELETE FROM HISTORICAL_SECURITY_PRICE
       WHERE SECURITY_ID = (SELECT ID FROM SECURITY WHERE NAME = 'Alphabet A');
       """)
-  void getPositionPerformance_buyInZero_googl_noKnownPrice_noRate() throws Exception {
-    PositionPerformanceDto body = getPositionPerformance(BUY_IN_ZERO, GOOGL);
+  void getPositionPerformance_purchaseValueZero_googl_noKnownPrice_noRate() throws Exception {
+    PositionPerformanceDto body = getPositionPerformance(PURCHASE_VALUE_ZERO, GOOGL);
 
     assertThat(body.getCurrentSizeAbsolute()).isEqualByComparingTo(ZERO); // share price not known (shares were 'free', no data source)
     assertThat(body.getExtendedInternalRateOfReturn()).isNull(); // a zero flow and a zero current size are solved by every rate

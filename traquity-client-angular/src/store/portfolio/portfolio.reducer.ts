@@ -9,7 +9,7 @@ import {
   dividendUseGrossValues,
   positionGroupBy,
   positionSelectedView,
-  positionUseBuyIn,
+  positionUsePurchaseValues,
   selectedPortfolioIds,
   selectedTabIndex
 } from './portfolio-config-keys';
@@ -22,7 +22,7 @@ import {setIncludeSpecialDividendsReducer} from './reducers/dividend/set-include
 import {setUseDividendGrossValuesReducer} from './reducers/dividend/set-use-dividend-gross-values.reducer';
 import {setDividendAggregationTimespanReducer} from './reducers/dividend/set-dividend-aggregation-timespan.reducer';
 import {setSelectedDividendViewReducer} from './reducers/dividend/set-selected-dividend-view.reducer';
-import {setUsePositionBuyInValuesReducer} from './reducers/position/set-use-position-buy-in-values.reducer';
+import {setUsePositionPurchaseValuesReducer} from './reducers/position/set-use-position-purchase-values.reducer';
 import {setSelectedPositionViewReducer} from './reducers/position/set-selected-position-view.reducer';
 import {setReturnsReducer} from './reducers/returns/set-returns.reducer';
 import {setPositionGroupByReducer} from './reducers/position/set-position-group-by.reducer';
@@ -44,7 +44,7 @@ export const initialState: PortfolioState = {
   position: {
     positions: null,
     selectedView: positionSelectedView.default,
-    useBuyIn: positionUseBuyIn.default,
+    usePurchaseValues: positionUsePurchaseValues.default,
     incomeByPosition: {},
     groupBy: positionGroupBy.default
   },
@@ -68,7 +68,7 @@ export const portfolioReducer = createReducer(
   on(PortfolioActions.setUseDividendGrossValues, setUseDividendGrossValuesReducer),
   // portfolio.position reducers
   on(PortfolioActions.setSelectedPositionView, setSelectedPositionViewReducer),
-  on(PortfolioActions.setUsePositionBuyInValues, setUsePositionBuyInValuesReducer),
+  on(PortfolioActions.setUsePositionPurchaseValues, setUsePositionPurchaseValuesReducer),
   on(PortfolioActions.setPositionGroupBy, setPositionGroupByReducer),
   // portfolio/returns reducers
   on(PortfolioActions.loadReturnsDone, setReturnsReducer)

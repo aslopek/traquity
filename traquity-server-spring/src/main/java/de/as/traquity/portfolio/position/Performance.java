@@ -8,9 +8,9 @@ interface Performance {
 
   void setCount(BigDecimal count);
 
-  BigDecimal getBuyInAbsolute();
+  BigDecimal getPurchaseValueAbsolute();
 
-  void setBuyInAbsolute(BigDecimal buyInAbsolute);
+  void setPurchaseValueAbsolute(BigDecimal purchaseValueAbsolute);
 
   BigDecimal getCurrentSizeAbsolute();
 

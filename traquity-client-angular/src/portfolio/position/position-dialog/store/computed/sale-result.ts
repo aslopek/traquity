@@ -37,7 +37,7 @@ export function saleResult(signalStore: ReadableSignalStore<SaleResultSlice>): S
       }
       const buyFee: number = feesReduceTaxableGain ? lot.fee : 0;
       const buyTax: number = buyTaxesReduceTaxableGain ? lot.tax : 0;
-      costBasis += (lot.buyInAbsolute + buyFee + buyTax) * (takenPerLot[index] / lot.count);
+      costBasis += (lot.purchaseValueAbsolute + buyFee + buyTax) * (takenPerLot[index] / lot.count);
     });
 
     const sellFee: number = feesReduceTaxableGain ? fee : 0;

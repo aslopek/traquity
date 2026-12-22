@@ -17,7 +17,7 @@ import {
   positionGroupBy,
   selectedPortfolios,
   selectedPositionView,
-  usePositionBuyInValues,
+  usePositionPurchaseValues,
 } from '../../../store/portfolio/portfolio.selector';
 import {PortfolioActions} from '../../../store/portfolio/portfolio.actions';
 import {SecurityActions} from '../../../store/security/security.actions';
@@ -47,23 +47,23 @@ export class PositionPageComponent {
   protected readonly positionGroupAttributes: readonly PositionGroupAttribute[] = positionGroupAttributes;
 
   protected readonly selectedPortfolios: Signal<PortfolioRead[]>;
-  protected readonly useBuyIn: Signal<boolean>;
+  protected readonly usePurchaseValues: Signal<boolean>;
   protected readonly selectedView: Signal<SelectedPositionView>;
   protected readonly groupBy: Signal<PositionGroupBy>;
   private readonly store: Store<AppState> = inject(Store);
 
   constructor() {
     this.selectedPortfolios = this.store.selectSignal(selectedPortfolios);
-    this.useBuyIn = this.store.selectSignal(usePositionBuyInValues);
+    this.usePurchaseValues = this.store.selectSignal(usePositionPurchaseValues);
     this.selectedView = this.store.selectSignal(selectedPositionView);
     this.groupBy = this.store.selectSignal(positionGroupBy);
     this.store.dispatch(SecurityActions.loadAllSecurities());
   }
 
-  protected toggleUseBuyIn(): void {
+  protected toggleUsePurchaseValues(): void {
     this.store.dispatch(
-      PortfolioActions.setUsePositionBuyInValues({
-        useBuyInValues: !this.useBuyIn(),
+      PortfolioActions.setUsePositionPurchaseValues({
+        usePurchaseValues: !this.usePurchaseValues(),
       }),
     );
   }

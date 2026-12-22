@@ -57,7 +57,7 @@ class LotTest {
     when(transaction.getFee()).thenReturn(new BigDecimal("0.99"));
 
     // lot sizes (count): 10 - 9.5 - 8.6
-    // lot sizes (buy in): 1500.28 - 1348.03 - 2100
+    // lot sizes (purchase value): 1500.28 - 1348.03 - 2100
     lots = new LinkedList<>();
     lots.add(Lot.builder()
         .portfolioId(1)
@@ -65,7 +65,7 @@ class LotTest {
         .date(LocalDate.of(2022, NOVEMBER, 24))
         .time(LocalTime.of(15, 28, 0))
         .count(new BigDecimal("10"))
-        .buyInAbsolute(new BigDecimal("1500.28"))
+        .purchaseValueAbsolute(new BigDecimal("1500.28"))
         .fee(new BigDecimal("10"))
         .tax(new BigDecimal("5"))
         .build());
@@ -76,7 +76,7 @@ class LotTest {
         .time(LocalTime.of(10, 7, 26))
         .holdingPeriodInDays(0)
         .count(new BigDecimal("9.5"))
-        .buyInAbsolute(new BigDecimal("1348.03"))
+        .purchaseValueAbsolute(new BigDecimal("1348.03"))
         .fee(new BigDecimal("10"))
         .tax(new BigDecimal("5"))
         .build());
@@ -87,7 +87,7 @@ class LotTest {
         .time(LocalTime.of(9, 36, 10))
         .holdingPeriodInDays(0)
         .count(new BigDecimal("8.6"))
-        .buyInAbsolute(new BigDecimal("2100"))
+        .purchaseValueAbsolute(new BigDecimal("2100"))
         .fee(new BigDecimal("10"))
         .tax(new BigDecimal("5"))
         .build());
@@ -97,7 +97,7 @@ class LotTest {
   void initialization_bigDecimalsAreZero() {
     Lot lot = Lot.builder().build();
     assertThat(lot.getCount()).isZero();
-    assertThat(lot.getBuyInAbsolute()).isZero();
+    assertThat(lot.getPurchaseValueAbsolute()).isZero();
     assertThat(lot.getFee()).isZero();
     assertThat(lot.getTax()).isZero();
     assertThat(lot.getCurrentSizeAbsolute()).isZero();
@@ -118,7 +118,7 @@ class LotTest {
     assertThat(lot.getTime()).isEqualTo(transaction.getTime());
     assertThat(lot.getHoldingPeriodInDays()).isEqualTo(14);
     assertThat(lot.getCount()).isEqualTo(transaction.getCountForArithmeticOperations());
-    assertThat(lot.getBuyInAbsolute()).isEqualTo(transaction.getGrossValue());
+    assertThat(lot.getPurchaseValueAbsolute()).isEqualTo(transaction.getGrossValue());
     assertThat(lot.getFee()).isEqualTo(transaction.getFee());
     assertThat(lot.getTax()).isEqualTo(transaction.getTax());
     assertThat(lot.getCurrentSizeAbsolute()).isZero();
@@ -145,7 +145,7 @@ class LotTest {
     assertThat(lot.getTime()).isEqualTo(transaction.getTime());
     assertThat(lot.getHoldingPeriodInDays()).isEqualTo(14);
     assertThat(lot.getCount()).isEqualTo(transaction.getCountForArithmeticOperations());
-    assertThat(lot.getBuyInAbsolute()).isEqualTo(transaction.getGrossValue());
+    assertThat(lot.getPurchaseValueAbsolute()).isEqualTo(transaction.getGrossValue());
     assertThat(lot.getFee()).isEqualTo(transaction.getFee());
     assertThat(lot.getTax()).isEqualTo(transaction.getTax());
     assertThat(lot.getCurrentSizeAbsolute()).isZero();
@@ -217,19 +217,19 @@ class LotTest {
     assertThat(lots).hasSize(3);
     Lot lot = lots.getFirst();
     assertThat(lot.getCount()).isEqualByComparingTo("0.5");
-    assertThat(lot.getBuyInAbsolute()).isEqualByComparingTo("75.014");
+    assertThat(lot.getPurchaseValueAbsolute()).isEqualByComparingTo("75.014");
     assertThat(lot.getFee()).isEqualByComparingTo("0.5");
     assertThat(lot.getTax()).isEqualByComparingTo("0.25");
 
     lot = lots.get(1);
     assertThat(lot.getCount()).isEqualByComparingTo("9.5");
-    assertThat(lot.getBuyInAbsolute()).isEqualByComparingTo("1348.03");
+    assertThat(lot.getPurchaseValueAbsolute()).isEqualByComparingTo("1348.03");
     assertThat(lot.getFee()).isEqualByComparingTo("10");
     assertThat(lot.getTax()).isEqualByComparingTo("5");
 
     lot = lots.get(2);
     assertThat(lot.getCount()).isEqualByComparingTo("8.6");
-    assertThat(lot.getBuyInAbsolute()).isEqualByComparingTo("2100");
+    assertThat(lot.getPurchaseValueAbsolute()).isEqualByComparingTo("2100");
     assertThat(lot.getFee()).isEqualByComparingTo("10");
     assertThat(lot.getTax()).isEqualByComparingTo("5");
   }
@@ -245,13 +245,13 @@ class LotTest {
 
     Lot lot = lots.getFirst();
     assertThat(lot.getCount()).isEqualByComparingTo("9");
-    assertThat(lot.getBuyInAbsolute()).isCloseTo(new BigDecimal("1277.08105"), ACCURACY_ONE_THOUSANDTH);
+    assertThat(lot.getPurchaseValueAbsolute()).isCloseTo(new BigDecimal("1277.08105"), ACCURACY_ONE_THOUSANDTH);
     assertThat(lot.getFee()).isCloseTo(new BigDecimal("9.47368"), ACCURACY_ONE_THOUSANDTH);
     assertThat(lot.getTax()).isCloseTo(new BigDecimal("4.73684"), ACCURACY_ONE_THOUSANDTH);
 
     lot = lots.get(1);
     assertThat(lot.getCount()).isEqualByComparingTo("8.6");
-    assertThat(lot.getBuyInAbsolute()).isEqualByComparingTo("2100");
+    assertThat(lot.getPurchaseValueAbsolute()).isEqualByComparingTo("2100");
     assertThat(lot.getFee()).isEqualByComparingTo("10");
     assertThat(lot.getTax()).isEqualByComparingTo("5");
   }
@@ -349,7 +349,7 @@ class LotTest {
   }
 
   @Test
-  void calculatePerformance_buyInZero_performanceRelativeInfinite() {
+  void calculatePerformance_purchaseValueZero_performanceRelativeInfinite() {
     lots = new LinkedList<>(List.of(freeLot()));
     Lot.calculatePerformance(lots, new BigDecimal("12.5"), MATH_CONTEXT, clock);
 
@@ -361,7 +361,7 @@ class LotTest {
   }
 
   @Test
-  void calculatePerformance_buyInAndPriceZero_performanceRelativeZeroCagrAbsent() {
+  void calculatePerformance_purchaseValueAndPriceZero_performanceRelativeZeroCagrAbsent() {
     lots = new LinkedList<>(List.of(freeLot()));
     Lot.calculatePerformance(lots, ZERO, MATH_CONTEXT, clock);
 
@@ -409,7 +409,7 @@ class LotTest {
         .time(LocalTime.of(9, 36, 10))
         .holdingPeriodInDays(0)
         .count(new BigDecimal("2"))
-        .buyInAbsolute(new BigDecimal("20"))
+        .purchaseValueAbsolute(new BigDecimal("20"))
         .fee(ZERO)
         .tax(ZERO)
         .build();
@@ -423,7 +423,7 @@ class LotTest {
         .time(LocalTime.of(9, 36, 10))
         .holdingPeriodInDays(0)
         .count(new BigDecimal("2"))
-        .buyInAbsolute(ZERO)
+        .purchaseValueAbsolute(ZERO)
         .fee(ZERO)
         .tax(ZERO)
         .build();

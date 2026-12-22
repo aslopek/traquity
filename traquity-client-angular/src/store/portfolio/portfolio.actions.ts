@@ -69,8 +69,8 @@ export type SetSelectedPositionViewActionArgs = {
   selectedView: PositionView
 };
 
-export type SetUsePositionBuyInValuesActionArgs = {
-  useBuyInValues: boolean
+export type SetUsePositionPurchaseValuesActionArgs = {
+  usePurchaseValues: boolean
 };
 
 export type SetPositionGroupByActionArgs = {
@@ -115,8 +115,8 @@ export const PortfolioActions = createActionGroup({
     // portfolio.position actions
     'Set Selected Position View': props<SetSelectedPositionViewActionArgs>(),
     'Set Selected Position View Done': props<SetSelectedPositionViewActionArgs>(),
-    'Set Use Position Buy In Values': props<SetUsePositionBuyInValuesActionArgs>(),
-    'Set Use Position Buy In Values Done': props<SetUsePositionBuyInValuesActionArgs>(),
+    'Set Use Position Purchase Values': props<SetUsePositionPurchaseValuesActionArgs>(),
+    'Set Use Position Purchase Values Done': props<SetUsePositionPurchaseValuesActionArgs>(),
     'Set Position Group By': props<SetPositionGroupByActionArgs>(),
     'Set Position Group By Done': props<SetPositionGroupByActionArgs>(),
     // portfolio.returns actions

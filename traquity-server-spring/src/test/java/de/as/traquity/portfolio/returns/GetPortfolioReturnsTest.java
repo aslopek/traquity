@@ -1,7 +1,7 @@
 package de.as.traquity.portfolio.returns;
 
 import static integration.Accuracy.ACCURACY_ONE_THOUSANDTH;
-import static integration.PortfolioIds.BUY_IN_ZERO;
+import static integration.PortfolioIds.PURCHASE_VALUE_ZERO;
 import static integration.PortfolioIds.EMPTY_PORTFOLIO;
 import static integration.PortfolioIds.FIRST_PORTFOLIO;
 import static integration.PortfolioIds.OTHER_PORTFOLIO;
@@ -224,7 +224,7 @@ class GetPortfolioReturnsTest {
 
   @Test
   void getPortfolioReturns_investedCapitalZero_ok() throws Exception {
-    MvcResult mvcResult = getPortfolioReturns(Set.of(BUY_IN_ZERO)).andExpect(status().isOk()).andReturn();
+    MvcResult mvcResult = getPortfolioReturns(Set.of(PURCHASE_VALUE_ZERO)).andExpect(status().isOk()).andReturn();
     PortfolioReturnsDto responseBody =
         objectMapper.readValue(mvcResult.getResponse().getContentAsString(), PortfolioReturnsDto.class);
     List<PortfolioValueDto> values = responseBody.getValues();

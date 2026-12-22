@@ -6,8 +6,8 @@ export type PositionGroupBy = 'none' | PositionGroupAttributeId;
 export type PositionGroup = {
   name: string
   positions: PortfolioPosition[]
-  buyInAbsolute: number
-  buyInRelative: number
+  purchaseValueAbsolute: number
+  purchaseValueRelative: number
   currentSizeAbsolute: number
   currentSizeRelative: number
 };

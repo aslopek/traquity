@@ -7,7 +7,7 @@ import {getPositionGroupAttribute} from '../../position-grouping/position-group-
 import {PositionGroupAttribute} from '../../position-grouping/position-group-attribute.type';
 
 export function getGroupedPositions(positions: Positions, securities: SecuritiesById, groupBy: PositionGroupBy,
-                                    useBuyIn: boolean): GroupedPositions {
+                                    usePurchaseValues: boolean): GroupedPositions {
   const attribute: PositionGroupAttribute | null = getPositionGroupAttribute(groupBy);
   if (groupBy === 'none' || attribute == null) {
     return {positions: positions.positions, groups: []};
@@ -41,14 +41,14 @@ export function getGroupedPositions(positions: Positions, securities: Securities
     }
 
     group.positions.push(position);
-    group.buyInAbsolute += position.buyInAbsolute;
-    group.buyInRelative += position.buyInRelative;
+    group.purchaseValueAbsolute += position.purchaseValueAbsolute;
+    group.purchaseValueRelative += position.purchaseValueRelative;
     group.currentSizeAbsolute += position.currentSizeAbsolute;
     group.currentSizeRelative += position.currentSizeRelative;
   }
 
   groupOrder.sort((a: PositionGroup, b: PositionGroup): number =>
-    useBuyIn ? b.buyInAbsolute - a.buyInAbsolute : b.currentSizeAbsolute - a.currentSizeAbsolute
+    usePurchaseValues ? b.purchaseValueAbsolute - a.purchaseValueAbsolute : b.currentSizeAbsolute - a.currentSizeAbsolute
   );
 
   return {
@@ -61,8 +61,8 @@ function createEmptyGroup(name: string): PositionGroup {
   return {
     name,
     positions: [],
-    buyInAbsolute: 0,
-    buyInRelative: 0,
+    purchaseValueAbsolute: 0,
+    purchaseValueRelative: 0,
     currentSizeAbsolute: 0,
     currentSizeRelative: 0
   };

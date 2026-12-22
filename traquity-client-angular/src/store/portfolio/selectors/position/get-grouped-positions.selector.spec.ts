@@ -21,12 +21,12 @@ describe('getGroupedPositions', (): void => {
   let positions: Positions;
   let securities: SecuritiesById;
   let groupBy: PositionGroupBy;
-  let useBuyIn: boolean;
+  let usePurchaseValues: boolean;
   let resolve: jest.Mock<(securitiesOfPosition: readonly SecurityRead[]) => string | null | undefined>;
   let getPositionGroupAttributeMock: jest.Mock<(id: PositionGroupBy) => PositionGroupAttribute | null>;
 
   function groupPositions(): GroupedPositions {
-    return getGroupedPositions(positions, securities, groupBy, useBuyIn);
+    return getGroupedPositions(positions, securities, groupBy, usePurchaseValues);
   }
 
   function groupNamed(result: GroupedPositions, name: string): PositionGroup {
@@ -45,30 +45,30 @@ describe('getGroupedPositions', (): void => {
     apple = portfolioPositionFactory({
       securityIds: [1],
       displayName: 'Apple Inc.',
-      buyInAbsolute: 100,
-      buyInRelative: 10,
+      purchaseValueAbsolute: 100,
+      purchaseValueRelative: 10,
       currentSizeAbsolute: 200,
       currentSizeRelative: 20
     });
     pfizer = portfolioPositionFactory({
       securityIds: [2],
       displayName: 'Pfizer Inc.',
-      buyInAbsolute: 300,
-      buyInRelative: 30,
+      purchaseValueAbsolute: 300,
+      purchaseValueRelative: 30,
       currentSizeAbsolute: 100,
       currentSizeRelative: 10
     });
     microsoft = portfolioPositionFactory({
       securityIds: [3],
       displayName: 'Microsoft Corp.',
-      buyInAbsolute: 50,
-      buyInRelative: 5,
+      purchaseValueAbsolute: 50,
+      purchaseValueRelative: 5,
       currentSizeAbsolute: 40,
       currentSizeRelative: 4
     });
 
     positions = {
-      buyInAbsolute: apple.buyInAbsolute + pfizer.buyInAbsolute + microsoft.buyInAbsolute,
+      purchaseValueAbsolute: apple.purchaseValueAbsolute + pfizer.purchaseValueAbsolute + microsoft.purchaseValueAbsolute,
       currentSizeAbsolute: apple.currentSizeAbsolute + pfizer.currentSizeAbsolute + microsoft.currentSizeAbsolute,
       performanceAbsolute: apple.performanceAbsolute + pfizer.performanceAbsolute + microsoft.performanceAbsolute,
       performanceRelative: 0,
@@ -97,7 +97,7 @@ describe('getGroupedPositions', (): void => {
     });
 
     groupBy = 'sector';
-    useBuyIn = false;
+    usePurchaseValues = false;
   });
 
   it('groups positions by resolved value, sums each group and flattens the positions in group order', (): void => {
@@ -114,16 +114,16 @@ describe('getGroupedPositions', (): void => {
             apple,
             microsoft
           ],
-          buyInAbsolute: apple.buyInAbsolute + microsoft.buyInAbsolute,
-          buyInRelative: apple.buyInRelative + microsoft.buyInRelative,
+          purchaseValueAbsolute: apple.purchaseValueAbsolute + microsoft.purchaseValueAbsolute,
+          purchaseValueRelative: apple.purchaseValueRelative + microsoft.purchaseValueRelative,
           currentSizeAbsolute: apple.currentSizeAbsolute + microsoft.currentSizeAbsolute,
           currentSizeRelative: apple.currentSizeRelative + microsoft.currentSizeRelative
         },
         {
           name: 'Health Care',
           positions: [pfizer],
-          buyInAbsolute: pfizer.buyInAbsolute,
-          buyInRelative: pfizer.buyInRelative,
+          purchaseValueAbsolute: pfizer.purchaseValueAbsolute,
+          purchaseValueRelative: pfizer.purchaseValueRelative,
           currentSizeAbsolute: pfizer.currentSizeAbsolute,
           currentSizeRelative: pfizer.currentSizeRelative
         }
@@ -155,8 +155,8 @@ describe('getGroupedPositions', (): void => {
     expect(groupPositions()).toEqual({positions: [], groups: []});
   });
 
-  it('sorts groups by buy-in size descending when useBuyIn is true', (): void => {
-    useBuyIn = true;
+  it('sorts groups by purchase value descending when usePurchaseValues is true', (): void => {
+    usePurchaseValues = true;
 
     expect(groupPositions()).toEqual({
       positions: [
@@ -168,8 +168,8 @@ describe('getGroupedPositions', (): void => {
         {
           name: 'Health Care',
           positions: [pfizer],
-          buyInAbsolute: pfizer.buyInAbsolute,
-          buyInRelative: pfizer.buyInRelative,
+          purchaseValueAbsolute: pfizer.purchaseValueAbsolute,
+          purchaseValueRelative: pfizer.purchaseValueRelative,
           currentSizeAbsolute: pfizer.currentSizeAbsolute,
           currentSizeRelative: pfizer.currentSizeRelative
         },
@@ -179,8 +179,8 @@ describe('getGroupedPositions', (): void => {
             apple,
             microsoft
           ],
-          buyInAbsolute: apple.buyInAbsolute + microsoft.buyInAbsolute,
-          buyInRelative: apple.buyInRelative + microsoft.buyInRelative,
+          purchaseValueAbsolute: apple.purchaseValueAbsolute + microsoft.purchaseValueAbsolute,
+          purchaseValueRelative: apple.purchaseValueRelative + microsoft.purchaseValueRelative,
           currentSizeAbsolute: apple.currentSizeAbsolute + microsoft.currentSizeAbsolute,
           currentSizeRelative: apple.currentSizeRelative + microsoft.currentSizeRelative
         }
@@ -256,8 +256,8 @@ describe('getGroupedPositions', (): void => {
       expect(groupNamed(result, 'Others')).toEqual({
         name: 'Others',
         positions: [pfizer],
-        buyInAbsolute: pfizer.buyInAbsolute,
-        buyInRelative: pfizer.buyInRelative,
+        purchaseValueAbsolute: pfizer.purchaseValueAbsolute,
+        purchaseValueRelative: pfizer.purchaseValueRelative,
         currentSizeAbsolute: pfizer.currentSizeAbsolute,
         currentSizeRelative: pfizer.currentSizeRelative
       });
@@ -286,8 +286,8 @@ describe('getGroupedPositions', (): void => {
             pfizer,
             microsoft
           ],
-          buyInAbsolute: pfizer.buyInAbsolute + microsoft.buyInAbsolute,
-          buyInRelative: pfizer.buyInRelative + microsoft.buyInRelative,
+          purchaseValueAbsolute: pfizer.purchaseValueAbsolute + microsoft.purchaseValueAbsolute,
+          purchaseValueRelative: pfizer.purchaseValueRelative + microsoft.purchaseValueRelative,
           currentSizeAbsolute: pfizer.currentSizeAbsolute + microsoft.currentSizeAbsolute,
           currentSizeRelative: pfizer.currentSizeRelative + microsoft.currentSizeRelative
         });

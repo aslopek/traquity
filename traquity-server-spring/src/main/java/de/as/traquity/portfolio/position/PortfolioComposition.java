@@ -8,7 +8,7 @@ import lombok.Data;
 public class PortfolioComposition {
 
   private String currency;
-  private BigDecimal buyInAbsolute;
+  private BigDecimal purchaseValueAbsolute;
   private BigDecimal currentSizeAbsolute;
   private BigDecimal performanceAbsolute;
   private BigDecimal performanceRelative;

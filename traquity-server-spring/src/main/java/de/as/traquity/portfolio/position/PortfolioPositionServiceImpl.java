@@ -72,10 +72,10 @@ class PortfolioPositionServiceImpl implements PortfolioPositionService {
         if (positionsById.containsKey(position.getPositionKey())) {
           existing = positionsById.get(position.getPositionKey());
           existing.setCount(existing.getCount().add(position.getCount(), mathContext));
-          existing.setBuyInAbsolute(existing.getBuyInAbsolute().add(position.getBuyInAbsolute(), mathContext));
+          existing.setPurchaseValueAbsolute(existing.getPurchaseValueAbsolute().add(position.getPurchaseValueAbsolute(), mathContext));
           existing.setCurrentSizeAbsolute(existing.getCurrentSizeAbsolute().add(position.getCurrentSizeAbsolute(),
               mathContext));
-          existing.setPerformanceAbsolute(existing.getCurrentSizeAbsolute().subtract(existing.getBuyInAbsolute(),
+          existing.setPerformanceAbsolute(existing.getCurrentSizeAbsolute().subtract(existing.getPurchaseValueAbsolute(),
               mathContext));
           setPerformanceRelative(existing);
         } else {
@@ -85,16 +85,16 @@ class PortfolioPositionServiceImpl implements PortfolioPositionService {
     }
 
     List<PortfolioPosition> consolidatedPortfolioPositions = new ArrayList<>(positionsById.size());
-    BigDecimal sumBuyInSize = ZERO;
+    BigDecimal sumPurchaseValue = ZERO;
     BigDecimal sumCurrentSize = ZERO;
     for (PortfolioPosition position : positionsById.values()) {
       consolidatedPortfolioPositions.add(position);
-      sumBuyInSize = sumBuyInSize.add(position.getBuyInAbsolute(), mathContext);
+      sumPurchaseValue = sumPurchaseValue.add(position.getPurchaseValueAbsolute(), mathContext);
       sumCurrentSize = sumCurrentSize.add(position.getCurrentSizeAbsolute(), mathContext);
     }
     for (PortfolioPosition position : consolidatedPortfolioPositions) {
       position.setCurrentSizeRelative(shareOf(position.getCurrentSizeAbsolute(), sumCurrentSize, mathContext));
-      position.setBuyInRelative(shareOf(position.getBuyInAbsolute(), sumBuyInSize, mathContext));
+      position.setPurchaseValueRelative(shareOf(position.getPurchaseValueAbsolute(), sumPurchaseValue, mathContext));
     }
 
     if (consolidateSecurityGroups) {
@@ -161,7 +161,7 @@ class PortfolioPositionServiceImpl implements PortfolioPositionService {
     List<PortfolioPosition> portfolioPositions = new LinkedList<>();
     PortfolioPosition portfolioPosition;
     BigDecimal latestPrice;
-    BigDecimal sumBuyInSize = ZERO;
+    BigDecimal sumPurchaseValue = ZERO;
     BigDecimal sumCurrentSize = ZERO;
 
     for (Map.Entry<Long, Deque<ShareBatch>> entry : fractionalSharesBySecurityId.entrySet()) {
@@ -177,13 +177,13 @@ class PortfolioPositionServiceImpl implements PortfolioPositionService {
       }
       portfolioPosition = getPosition(entry.getValue(), portfolioId, entry.getKey(), latestPrice);
       portfolioPositions.add(portfolioPosition);
-      sumBuyInSize = sumBuyInSize.add(portfolioPosition.getBuyInAbsolute(), mathContext);
+      sumPurchaseValue = sumPurchaseValue.add(portfolioPosition.getPurchaseValueAbsolute(), mathContext);
       sumCurrentSize = sumCurrentSize.add(portfolioPosition.getCurrentSizeAbsolute(), mathContext);
     }
 
     for (PortfolioPosition position : portfolioPositions) {
       position.setCurrentSizeRelative(shareOf(position.getCurrentSizeAbsolute(), sumCurrentSize, mathContext));
-      position.setBuyInRelative(shareOf(position.getBuyInAbsolute(), sumBuyInSize, mathContext));
+      position.setPurchaseValueRelative(shareOf(position.getPurchaseValueAbsolute(), sumPurchaseValue, mathContext));
     }
 
     if (consolidateSecurityGroups) {
@@ -236,7 +236,7 @@ class PortfolioPositionServiceImpl implements PortfolioPositionService {
   private PortfolioPosition getPosition(Deque<ShareBatch> fractionalShares, long portfolioId, long securityId,
                                     BigDecimal currentPrice) {
     BigDecimal count = ZERO;
-    BigDecimal buyIn = ZERO;
+    BigDecimal purchaseValue = ZERO;
     ShareBatch shareBatch;
     BigDecimal partialSum;
 
@@ -244,7 +244,7 @@ class PortfolioPositionServiceImpl implements PortfolioPositionService {
       shareBatch = fractionalShares.pollFirst();
 
       partialSum = shareBatch.remainingShares.multiply(shareBatch.pricePerShare, mathContext);
-      buyIn = buyIn.add(partialSum, mathContext);
+      purchaseValue = purchaseValue.add(partialSum, mathContext);
       count = count.add(shareBatch.remainingShares, mathContext);
     }
 
@@ -253,14 +253,14 @@ class PortfolioPositionServiceImpl implements PortfolioPositionService {
     if (currentPrice != null) {
       absoluteSize = count.multiply(currentPrice, mathContext);
     } else {
-      absoluteSize = buyIn;
+      absoluteSize = purchaseValue;
     }
 
-    BigDecimal performanceAbsolute = absoluteSize.subtract(buyIn, mathContext);
+    BigDecimal performanceAbsolute = absoluteSize.subtract(purchaseValue, mathContext);
     PortfolioPosition portfolioPosition = new PortfolioPosition();
     portfolioPosition.setSecurityIds(List.of(securityId));
     portfolioPosition.setCount(count);
-    portfolioPosition.setBuyInAbsolute(buyIn);
+    portfolioPosition.setPurchaseValueAbsolute(purchaseValue);
     portfolioPosition.setCurrentSizeAbsolute(absoluteSize);
     portfolioPosition.setPerformanceAbsolute(performanceAbsolute);
     setPerformanceRelative(portfolioPosition);
@@ -268,8 +268,8 @@ class PortfolioPositionServiceImpl implements PortfolioPositionService {
   }
 
   private void setPerformanceRelative(PortfolioPosition portfolioPosition) {
-    portfolioPosition.setPerformanceRelative(ratioOf(portfolioPosition.getPerformanceAbsolute(), portfolioPosition.getBuyInAbsolute(),
-        mathContext));
+    portfolioPosition.setPerformanceRelative(
+        ratioOf(portfolioPosition.getPerformanceAbsolute(), portfolioPosition.getPurchaseValueAbsolute(), mathContext));
   }
 
   private void setDisplayNames(List<PortfolioPosition> portfolioPositions) {
@@ -339,28 +339,28 @@ class PortfolioPositionServiceImpl implements PortfolioPositionService {
     };
 
     target.setCount(add.apply(target.getCount(), source.getCount()));
-    target.setBuyInAbsolute(add.apply(target.getBuyInAbsolute(), source.getBuyInAbsolute()));
-    target.setBuyInRelative(add.apply(target.getBuyInRelative(), source.getBuyInRelative()));
+    target.setPurchaseValueAbsolute(add.apply(target.getPurchaseValueAbsolute(), source.getPurchaseValueAbsolute()));
+    target.setPurchaseValueRelative(add.apply(target.getPurchaseValueRelative(), source.getPurchaseValueRelative()));
     target.setCurrentSizeAbsolute(add.apply(target.getCurrentSizeAbsolute(), source.getCurrentSizeAbsolute()));
     target.setCurrentSizeRelative(add.apply(target.getCurrentSizeRelative(), source.getCurrentSizeRelative()));
-    target.setPerformanceAbsolute(target.getCurrentSizeAbsolute().subtract(target.getBuyInAbsolute(), mathContext));
+    target.setPerformanceAbsolute(target.getCurrentSizeAbsolute().subtract(target.getPurchaseValueAbsolute(), mathContext));
     setPerformanceRelative(target);
   }
 
   private PortfolioComposition toPortfolioComposition(List<PortfolioPosition> positions) {
     PortfolioComposition portfolioComposition = new PortfolioComposition();
-    portfolioComposition.setBuyInAbsolute(ZERO);
+    portfolioComposition.setPurchaseValueAbsolute(ZERO);
     portfolioComposition.setCurrentSizeAbsolute(ZERO);
     for (PortfolioPosition portfolioPosition : positions) {
-      portfolioComposition.setBuyInAbsolute(portfolioComposition.getBuyInAbsolute().add(portfolioPosition.getBuyInAbsolute(),
-          mathContext));
+      portfolioComposition.setPurchaseValueAbsolute(
+          portfolioComposition.getPurchaseValueAbsolute().add(portfolioPosition.getPurchaseValueAbsolute(), mathContext));
       portfolioComposition.setCurrentSizeAbsolute(
           portfolioComposition.getCurrentSizeAbsolute().add(portfolioPosition.getCurrentSizeAbsolute(), mathContext));
     }
     portfolioComposition.setPerformanceAbsolute(
-        portfolioComposition.getCurrentSizeAbsolute().subtract(portfolioComposition.getBuyInAbsolute(), mathContext));
+        portfolioComposition.getCurrentSizeAbsolute().subtract(portfolioComposition.getPurchaseValueAbsolute(), mathContext));
     portfolioComposition.setPerformanceRelative(
-        ratioOf(portfolioComposition.getPerformanceAbsolute(), portfolioComposition.getBuyInAbsolute(), mathContext));
+        ratioOf(portfolioComposition.getPerformanceAbsolute(), portfolioComposition.getPurchaseValueAbsolute(), mathContext));
     portfolioComposition.setPositions(positions);
     return portfolioComposition;
   }
