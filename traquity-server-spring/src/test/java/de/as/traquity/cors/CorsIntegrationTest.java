@@ -173,18 +173,18 @@ class CorsIntegrationTest {
     testEndpoint(HttpMethod.GET, "/portfolio-returns/income", null);
   }
 
-  // /portfolio-returns/position
+  // /portfolio-returns/holding
 
   @Test
-  void getPositionReturns() throws Exception {
-    testEndpoint(HttpMethod.GET, "/portfolio-returns/position", null);
+  void getHoldingReturns() throws Exception {
+    testEndpoint(HttpMethod.GET, "/portfolio-returns/holding", null);
   }
 
-  // /portfolio-positions
+  // /portfolio-holdings
 
   @Test
-  void getPortfolioPositions() throws Exception {
-    testEndpoint(HttpMethod.GET, "/portfolio-positions?portfolioIds=1", null);
+  void getPortfolioHoldings() throws Exception {
+    testEndpoint(HttpMethod.GET, "/portfolio-holdings?portfolioIds=1", null);
   }
 
   //  /portfolios

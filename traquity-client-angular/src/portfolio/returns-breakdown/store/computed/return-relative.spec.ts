@@ -1,15 +1,15 @@
 import {beforeEach, describe, expect, it} from '@jest/globals';
 import {signal, Signal, WritableSignal} from '@angular/core';
-import {PositionReturns} from '../../../../gen/api/portfolio-returns';
-import {positionReturnsFactory} from '../../../../testing/position-returns.factory';
+import {HoldingReturns} from '../../../../gen/api/portfolio-returns';
+import {holdingReturnsFactory} from '../../../../testing/holding-returns.factory';
 import {returnRelative} from './return-relative';
 import {MonetaryRatio} from '../../../../common/types/monetary-ratio';
 
 describe('returnRelative', (): void => {
-  let returns: WritableSignal<PositionReturns | null>;
+  let returns: WritableSignal<HoldingReturns | null>;
 
   beforeEach((): void => {
-    returns = signal<PositionReturns | null>(positionReturnsFactory());
+    returns = signal<HoldingReturns | null>(holdingReturnsFactory());
   });
 
   function result(): Signal<MonetaryRatio | null> {
@@ -21,7 +21,7 @@ describe('returnRelative', (): void => {
   });
 
   it('is \'infinity\' when the response has no returnRelative and a zero costBasis', (): void => {
-    returns.set(positionReturnsFactory({
+    returns.set(holdingReturnsFactory({
       returnRelative: undefined,
       costBasis: 0
     }));
@@ -30,7 +30,7 @@ describe('returnRelative', (): void => {
   });
 
   it('is \'none\' when the response has no returnRelative and a negative costBasis', (): void => {
-    returns.set(positionReturnsFactory({
+    returns.set(holdingReturnsFactory({
       returnRelative: undefined,
       costBasis: -10
     }));

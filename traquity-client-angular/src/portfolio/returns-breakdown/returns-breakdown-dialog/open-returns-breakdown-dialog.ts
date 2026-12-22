@@ -1,5 +1,5 @@
 import {MatDialog} from '@angular/material/dialog';
-import {PositionGroup} from '../../../store/portfolio/position-grouping/position-group.type';
+import {HoldingGroup} from '../../../store/portfolio/holding-grouping/holding-group.type';
 import {ReturnsBreakdownDialogComponent, ReturnsBreakdownDialogData} from './returns-breakdown-dialog.component';
 
 export function openReturnsBreakdownDialog(dialog: MatDialog, data: ReturnsBreakdownDialogData): void {
@@ -13,11 +13,11 @@ export function openReturnsBreakdownDialog(dialog: MatDialog, data: ReturnsBreak
   });
 }
 
-export function groupBreakdownDialogData(group: PositionGroup, portfolioIds: number[]): ReturnsBreakdownDialogData {
+export function groupBreakdownDialogData(group: HoldingGroup, portfolioIds: number[]): ReturnsBreakdownDialogData {
   return {
     title: group.name,
     portfolioIds,
-    portfolioPositions: group.positions,
+    holdings: group.holdings,
   };
 }
 
@@ -25,6 +25,6 @@ export function portfolioBreakdownDialogData(portfolioIds: number[]): ReturnsBre
   return {
     title: 'Performance Breakdown',
     portfolioIds,
-    portfolioPositions: [],
+    holdings: [],
   };
 }

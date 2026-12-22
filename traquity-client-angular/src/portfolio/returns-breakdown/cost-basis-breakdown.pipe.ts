@@ -1,6 +1,6 @@
 import {Pipe, PipeTransform} from '@angular/core';
 import {TqCurrencyPipe} from '../../common/pipe/tq-currency.pipe';
-import {PositionReturns} from '../../gen/api/portfolio-returns';
+import {HoldingReturns} from '../../gen/api/portfolio-returns';
 
 @Pipe({
   name: 'costBasisBreakdown',
@@ -11,7 +11,7 @@ export class CostBasisBreakdownPipe implements PipeTransform {
   constructor(private readonly tqCurrencyPipe: TqCurrencyPipe) {
   }
 
-  transform(returns: PositionReturns): string {
+  transform(returns: HoldingReturns): string {
     const buys: string = this.tqCurrencyPipe.transform(-returns.buysGross, returns.currency);
     const taxes: string = this.tqCurrencyPipe.transform(-returns.taxes, returns.currency);
     const fees: string = this.tqCurrencyPipe.transform(-returns.fees, returns.currency);

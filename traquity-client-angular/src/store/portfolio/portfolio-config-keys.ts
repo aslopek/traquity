@@ -1,6 +1,6 @@
 import {Timespan} from '../../common/types/timespan';
-import {DividendView, PortfolioState, PositionView} from './portfolio.state';
-import {PositionGroupBy} from './position-grouping/position-group.type';
+import {DividendView, PortfolioState, HoldingView} from './portfolio.state';
+import {HoldingGroupBy} from './holding-grouping/holding-group.type';
 
 export const portfolioConfigPrefix = 'portfolio';
 
@@ -46,20 +46,20 @@ export const dividendUseGrossValues: PortfolioConfigKey<boolean> = {
   getCurrentValue: (state: PortfolioState) => `${state.dividend.useGrossValues}`
 } as const;
 
-export const positionSelectedView: PortfolioConfigKey<PositionView> = {
-  key: `${portfolioConfigPrefix}.position.selected-view`,
+export const holdingSelectedView: PortfolioConfigKey<HoldingView> = {
+  key: `${portfolioConfigPrefix}.holding.selected-view`,
   default: 'list',
-  getCurrentValue: (state: PortfolioState) => state.position.selectedView
+  getCurrentValue: (state: PortfolioState) => state.holding.selectedView
 } as const;
 
-export const positionUsePurchaseValues: PortfolioConfigKey<boolean> = {
-  key: `${portfolioConfigPrefix}.position.use-purchase-values`,
+export const holdingUsePurchaseValues: PortfolioConfigKey<boolean> = {
+  key: `${portfolioConfigPrefix}.holding.use-purchase-values`,
   default: false,
-  getCurrentValue: (state: PortfolioState) => `${state.position.usePurchaseValues}`
+  getCurrentValue: (state: PortfolioState) => `${state.holding.usePurchaseValues}`
 } as const;
 
-export const positionGroupBy: PortfolioConfigKey<PositionGroupBy> = {
-  key: `${portfolioConfigPrefix}.position.group-by`,
+export const holdingGroupBy: PortfolioConfigKey<HoldingGroupBy> = {
+  key: `${portfolioConfigPrefix}.holding.group-by`,
   default: 'none',
-  getCurrentValue: (state: PortfolioState) => state.position.groupBy
+  getCurrentValue: (state: PortfolioState) => state.holding.groupBy
 } as const;

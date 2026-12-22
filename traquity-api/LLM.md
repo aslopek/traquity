@@ -41,7 +41,7 @@ OpenAPI 3.0.3 specs — source of truth for the TraQuity HTTP API. Specs plus va
 - Every operation declares `401` and `403` (ADR-007), each a `$ref` into that spec's own `components/responses`
   (`Unauthorized`, `Forbidden`) — copy the two responses into a new spec, never reach into another file. Never declare `429`.
 - Naming (ADR-005): kebab-case paths, including compound words (`/historical-prices`); scoped aggregates prefixed with what
-  they aggregate over (`/portfolio-positions`); identifier query params named `<resource>Ids`; a figure qualified as absolute/relative
+  they aggregate over (`/portfolio-holdings`); identifier query params named `<resource>Ids`; a figure qualified as absolute/relative
   written figure-first (`returnAbsolute`); operation IDs `get*`/`create*`/`update*`/`delete*`, `set*` reserved for a `PUT` on
   a versionless value resource, never `is*` for a `GET`; schema names singular.
 - A resource that can be created and updated gets the `Create`/`Update`/`Read` triple. `Update` is `Create` plus `version`, `Read`

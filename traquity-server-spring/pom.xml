@@ -328,24 +328,24 @@
                             </configOptions>
                         </configuration>
                     </execution>
-                    <!-- Generate source code for the Portfolio Position API -->
+                    <!-- Generate source code for the Portfolio Holding API -->
                     <execution>
-                        <id>generate-portfolio-position-api</id>
+                        <id>generate-portfolio-holding-api</id>
                         <phase>generate-sources</phase>
                         <goals>
                             <goal>generate</goal>
                         </goals>
                         <configuration>
                             <inputSpec>
-                                ${project.basedir}/../traquity-api/portfolio-position.yaml
+                                ${project.basedir}/../traquity-api/portfolio-holding.yaml
                             </inputSpec>
                             <generatorName>spring</generatorName>
                             <configurationFile>
                                 ${project.basedir}/api/openapi-config.json
                             </configurationFile>
                             <configOptions>
-                                <apiPackage>de.as.traquity.portfolio.position.api.controller</apiPackage>
-                                <modelPackage>de.as.traquity.portfolio.position.api.model</modelPackage>
+                                <apiPackage>de.as.traquity.portfolio.holding.api.controller</apiPackage>
+                                <modelPackage>de.as.traquity.portfolio.holding.api.model</modelPackage>
                             </configOptions>
                         </configuration>
                     </execution>

@@ -1,13 +1,13 @@
 import {createActionGroup, emptyProps, props} from '@ngrx/store';
-import {DividendView, PortfolioState, PositionView} from './portfolio.state';
+import {DividendView, PortfolioState, HoldingView} from './portfolio.state';
 import {PortfolioCreate, PortfolioRead} from '../../gen/api/portfolio';
 import {PortfolioTab} from './portfolio-tabs';
 import {PortfolioConfigKey} from './portfolio-config-keys';
 import {Dividends} from '../../gen/api/portfolio-dividend';
-import {PortfolioComposition} from '../../gen/api/portfolio-position';
+import {PortfolioComposition} from '../../gen/api/portfolio-holding';
 import {Timespan} from '../../common/types/timespan';
 import {Income, PortfolioReturns} from '../../gen/api/portfolio-returns';
-import {PositionGroupBy} from './position-grouping/position-group.type';
+import {HoldingGroupBy} from './holding-grouping/holding-group.type';
 
 export type AddPortfolioActionArgs = {
   portfolio: PortfolioCreate
@@ -29,8 +29,8 @@ export type DeletePortfolioErrorActionArgs = {
   portfolioId: number
 };
 
-export type LoadDividendsPositionsSuccessActionArgs = {
-  positions?: PortfolioComposition | null
+export type LoadDividendsHoldingsSuccessActionArgs = {
+  holdings?: PortfolioComposition | null
   dividends?: Dividends | null
   income?: Income[] | null
 };
@@ -65,16 +65,16 @@ export type SetSelectedDividendViewActionArgs = {
   selectedView: DividendView
 };
 
-export type SetSelectedPositionViewActionArgs = {
-  selectedView: PositionView
+export type SetSelectedHoldingViewActionArgs = {
+  selectedView: HoldingView
 };
 
-export type SetUsePositionPurchaseValuesActionArgs = {
+export type SetUseHoldingPurchaseValuesActionArgs = {
   usePurchaseValues: boolean
 };
 
-export type SetPositionGroupByActionArgs = {
-  groupBy: PositionGroupBy
+export type SetHoldingGroupByActionArgs = {
+  groupBy: HoldingGroupBy
 };
 
 export type LoadReturnsDoneActionArgs = {
@@ -95,7 +95,7 @@ export const PortfolioActions = createActionGroup({
     'Delete Portfolio Success': props<DeletePortfolioSuccessActionArgs>(),
     'Delete Portfolio Error': props<DeletePortfolioErrorActionArgs>(),
     'Set Portfolios Slice': props<SetPortfoliosSliceActionArgs>(),
-    'Load Dividends Positions Success': props<LoadDividendsPositionsSuccessActionArgs>(),
+    'Load Dividends Holdings Success': props<LoadDividendsHoldingsSuccessActionArgs>(),
     'Toggle PortfolioSelection': props<TogglePortfolioSelectionActionArgs>(),
     'Toggle Portfolio Selection Done': emptyProps(),
     'Select Portfolio Tab': props<SelectPortfolioTabActionArgs>(),
@@ -112,13 +112,13 @@ export const PortfolioActions = createActionGroup({
     'Set Dividend Aggregation Timespan Done': props<SetDividendAggregationTimespanActionArgs>(),
     'Set Selected Dividend View': props<SetSelectedDividendViewActionArgs>(),
     'Set Selected Dividend View Done': props<SetSelectedDividendViewActionArgs>(),
-    // portfolio.position actions
-    'Set Selected Position View': props<SetSelectedPositionViewActionArgs>(),
-    'Set Selected Position View Done': props<SetSelectedPositionViewActionArgs>(),
-    'Set Use Position Purchase Values': props<SetUsePositionPurchaseValuesActionArgs>(),
-    'Set Use Position Purchase Values Done': props<SetUsePositionPurchaseValuesActionArgs>(),
-    'Set Position Group By': props<SetPositionGroupByActionArgs>(),
-    'Set Position Group By Done': props<SetPositionGroupByActionArgs>(),
+    // portfolio.holding actions
+    'Set Selected Holding View': props<SetSelectedHoldingViewActionArgs>(),
+    'Set Selected Holding View Done': props<SetSelectedHoldingViewActionArgs>(),
+    'Set Use Holding Purchase Values': props<SetUseHoldingPurchaseValuesActionArgs>(),
+    'Set Use Holding Purchase Values Done': props<SetUseHoldingPurchaseValuesActionArgs>(),
+    'Set Holding Group By': props<SetHoldingGroupByActionArgs>(),
+    'Set Holding Group By Done': props<SetHoldingGroupByActionArgs>(),
     // portfolio.returns actions
     'Load Returns Done': props<LoadReturnsDoneActionArgs>(),
     // an explicit request to reload the portfolios and everything derived from them, after an operation that can have

@@ -33,14 +33,14 @@ export class PortfolioReturnsChartPipe implements PipeTransform {
   private readonly negativeColor: string = chartToken('--tq-negative-soft');
 
   transform(
-    positions: RebasedPortfolioValue[],
+    portfolioValues: RebasedPortfolioValue[],
     hideAbsoluteValues: boolean,
     currency: string,
     showCapitalInvested: boolean,
     showHorizontalIndicator: boolean,
     benchmark: BenchmarkResult | [BenchmarkResult, BenchmarkResult] | null
   ): EChartsOption {
-    if (!positions || positions.length === 0) {
+    if (!portfolioValues || portfolioValues.length === 0) {
       return {};
     }
 
@@ -52,7 +52,7 @@ export class PortfolioReturnsChartPipe implements PipeTransform {
     let capitalInvested: boolean = false;
     let formattedDate: string;
 
-    for (const item of positions) {
+    for (const item of portfolioValues) {
       formattedDate = this.formatDate(item.date);
       dates.push(formattedDate);
       absoluteValues.push(item.absoluteValue);

@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: Security Group Configuration API
-  description: The API definitions for grouping securities that are to be treated as one position
+  description: The API definitions for grouping securities that are to be treated as one holding
   version: 1.0.0
 servers:
   - url: 'http://localhost:23726'
