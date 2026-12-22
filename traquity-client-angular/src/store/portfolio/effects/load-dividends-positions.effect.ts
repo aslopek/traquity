@@ -3,11 +3,11 @@ import {AppState} from '../../app.state';
 import {Actions, ofType} from '@ngrx/effects';
 import {DividendApi, Dividends} from '../../../gen/api/portfolio-dividend';
 import {catchError, forkJoin, map, Observable, of, switchMap} from 'rxjs';
-import {ActionsTriggeringPerformanceDataReload, PortfolioActions} from '../portfolio.actions';
+import {ActionsTriggeringPortfolioDataReload, PortfolioActions} from '../portfolio.actions';
 import {concatLatestFrom} from '@ngrx/operators';
 import {includeSpecialDividends, selectedPortfolioIds} from '../portfolio.selector';
 import {PortfolioComposition, PortfolioPositionApi} from '../../../gen/api/portfolio-position';
-import {IncomeType, Performance, PortfolioReturnsIncomeApi} from '../../../gen/api/portfolio-returns';
+import {Income, IncomeType, PortfolioReturnsIncomeApi} from '../../../gen/api/portfolio-returns';
 
 export type LoadDividendsPositionsEffectArgs = {
   actions$: Actions
@@ -24,13 +24,13 @@ type DividendsPositions = {
 };
 
 type DividendsPositionsIncome = DividendsPositions & {
-  income: Performance[]
+  income: Income[]
 };
 
 export function loadDividendsPositions(effectArgs: LoadDividendsPositionsEffectArgs): Observable<Action> {
   const {actions$, portfolioReturnsIncomeApi, portfolioPositionApi, dividendApi, store} = effectArgs;
   return actions$.pipe(
-    ofType(...ActionsTriggeringPerformanceDataReload),
+    ofType(...ActionsTriggeringPortfolioDataReload),
     concatLatestFrom((): [Observable<number[]>, Observable<boolean>] => [
       store.select(selectedPortfolioIds),
       store.select(includeSpecialDividends)
@@ -73,9 +73,10 @@ export function loadDividendsPositions(effectArgs: LoadDividendsPositionsEffectA
       for (const position of v.positions.positions) {
         securityIds.push(...position.securityIds);
       }
-      const performance$: Observable<Performance[]> = portfolioReturnsIncomeApi.getIncome(v.portfolioIds, securityIds, [IncomeType.DIVIDEND, IncomeType.OTHER]);
-      return performance$.pipe(
-        map((income: Performance[]): DividendsPositionsIncome => {
+      const income$: Observable<Income[]> =
+        portfolioReturnsIncomeApi.getIncome(v.portfolioIds, securityIds, [IncomeType.DIVIDEND, IncomeType.OTHER]);
+      return income$.pipe(
+        map((income: Income[]): DividendsPositionsIncome => {
           return {
             portfolioIds: v.portfolioIds,
             dividends: v.dividends,

@@ -113,7 +113,7 @@ components:
         - currency
         - purchaseValueAbsolute
         - marketValueAbsolute
-        - performanceAbsolute
+        - returnAbsolute
         - positions
       properties:
         currency:
@@ -124,13 +124,13 @@ components:
         marketValueAbsolute:
           type: number
           nullable: false
-        performanceAbsolute:
+        returnAbsolute:
           type: number
           nullable: false
-        performanceRelative:
+        returnRelative:
           description: >
-            performanceAbsolute / purchaseValueAbsolute as a percentage (e.g. 0.1 meaning 10%). 0 if both are 0. Absent if only
-            purchaseValueAbsolute is 0, meaning infinite performance.
+            returnAbsolute / purchaseValueAbsolute as a percentage (e.g. 0.1 meaning 10%). 0 if both are 0. Absent if only
+            purchaseValueAbsolute is 0, meaning an infinite return.
           type: number
           nullable: false
           minimum: -1
@@ -152,7 +152,7 @@ components:
         - purchaseValueRelative
         - marketValueAbsolute
         - marketValueRelative
-        - performanceAbsolute
+        - returnAbsolute
       properties:
         securityIds:
           description: '''Contains the security IDs associated to this position. If more than one ID is provided,
@@ -189,13 +189,13 @@ components:
           description: Percentage (e.g. 0.1 meaning 10%)
           type: number
           nullable: false
-        performanceAbsolute:
+        returnAbsolute:
           type: number
           nullable: false
-        performanceRelative:
+        returnRelative:
           description: >
-            performanceAbsolute / purchaseValueAbsolute as a percentage (e.g. 0.1 meaning 10%). 0 if both are 0. Absent if only
-            purchaseValueAbsolute is 0, meaning infinite performance.
+            returnAbsolute / purchaseValueAbsolute as a percentage (e.g. 0.1 meaning 10%). 0 if both are 0. Absent if only
+            purchaseValueAbsolute is 0, meaning an infinite return.
           type: number
           nullable: false
           minimum: -1
@@ -222,7 +222,7 @@ components:
         - fee
         - tax
         - marketValueAbsolute
-        - performanceAbsolute
+        - returnAbsolute
       properties:
         portfolioId:
           $ref: '#/components/schemas/Id'
@@ -256,13 +256,13 @@ components:
         marketValueAbsolute:
           type: number
           nullable: false
-        performanceAbsolute:
+        returnAbsolute:
           type: number
           nullable: false
-        performanceRelative:
+        returnRelative:
           description: >
-            performanceAbsolute / purchaseValueAbsolute as a percentage (e.g. 0.1 meaning 10%). 0 if both are 0. Absent if only
-            purchaseValueAbsolute is 0, meaning infinite performance.
+            returnAbsolute / purchaseValueAbsolute as a percentage (e.g. 0.1 meaning 10%). 0 if both are 0. Absent if only
+            purchaseValueAbsolute is 0, meaning an infinite return.
           type: number
           nullable: false
           minimum: -1

@@ -1,0 +1,179 @@
+@let returns = returnsBreakdownStore.returns();
+
+@if (returnsBreakdownStore.loadFailed()) {
+    <div class="tq-notice tq-notice--error">
+        <mat-icon class="tq-notice__icon"
+                  fontIcon="error"></mat-icon>
+        <span>The performance breakdown could not be loaded.</span>
+    </div>
+} @else if (returns) {
+    <div class="returns-breakdown__row">
+        <span class="tq-section-label">Buys</span>
+        @if (hideAbsoluteValues()) {
+            <app-obfuscated-value class="tq-numeric"></app-obfuscated-value>
+        } @else {
+            <span class="tq-numeric">{{ returns.buysGross | tqCurrency:returns.currency }}</span>
+        }
+    </div>
+
+    <div class="returns-breakdown__row">
+        <span class="tq-section-label">Sells</span>
+        @if (hideAbsoluteValues()) {
+            <app-obfuscated-value class="tq-numeric"></app-obfuscated-value>
+        } @else {
+            <span class="tq-numeric">{{ returns.sellsGross | tqCurrency:returns.currency }}</span>
+        }
+    </div>
+
+    <div class="returns-breakdown__row">
+        <span class="tq-section-label">Dividends</span>
+        @if (hideAbsoluteValues()) {
+            <app-obfuscated-value class="tq-numeric"></app-obfuscated-value>
+        } @else {
+            <span class="tq-numeric">{{ returns.dividendsGross | tqCurrency:returns.currency }}</span>
+        }
+    </div>
+
+    <div class="returns-breakdown__row">
+        <span class="tq-section-label">Taxes</span>
+        @if (hideAbsoluteValues()) {
+            <app-obfuscated-value class="tq-numeric"></app-obfuscated-value>
+        } @else {
+            <span class="tq-numeric">{{ returns.taxes | tqCurrency:returns.currency }}</span>
+        }
+    </div>
+
+    <div class="returns-breakdown__row">
+        <span class="tq-section-label">Fees</span>
+        @if (hideAbsoluteValues()) {
+            <app-obfuscated-value class="tq-numeric"></app-obfuscated-value>
+        } @else {
+            <span class="tq-numeric">{{ returns.fees | tqCurrency:returns.currency }}</span>
+        }
+    </div>
+
+    <div class="returns-breakdown__row returns-breakdown__row--divided">
+        <span class="tq-section-label">Net cash flow</span>
+        @if (hideAbsoluteValues()) {
+            <app-obfuscated-value class="tq-numeric"></app-obfuscated-value>
+        } @else {
+            <span class="tq-numeric">{{ returns.netCashFlow | tqCurrency:returns.currency }}</span>
+        }
+    </div>
+
+    <div class="returns-breakdown__row">
+        <span class="tq-section-label">Market value</span>
+        @if (hideAbsoluteValues()) {
+            <app-obfuscated-value class="tq-numeric"></app-obfuscated-value>
+        } @else {
+            <span class="tq-numeric">{{ returns.marketValueAbsolute | tqCurrency:returns.currency }}</span>
+        }
+    </div>
+
+    <div class="returns-breakdown__row returns-breakdown__row--divided">
+        <span class="returns-breakdown__label--with-info tq-section-label">
+            Total return
+            <mat-icon class="returns-breakdown__info"
+                      fontIcon="info"
+                      aria-hidden="false"
+                      aria-label="Covers the whole transaction history, including shares already sold. May differ from the position list, which only reflects currently held shares."
+                      matTooltip="Covers the whole transaction history, including shares already sold. May differ from the position list, which only reflects currently held shares.">
+            </mat-icon>
+        </span>
+        <app-return-label [returnAbsolute]="returns.returnAbsolute"
+                          [returnRelative]="returnsBreakdownStore.returnRelative()!"
+                          [currency]="returns.currency">
+        </app-return-label>
+    </div>
+
+    <div class="returns-breakdown__row">
+        <span class="returns-breakdown__label--with-info tq-section-label">
+            Cost basis
+            @if (!hideAbsoluteValues()) {
+                @let costBasisBreakdown = returns | costBasisBreakdown;
+                <mat-icon class="returns-breakdown__info"
+                          fontIcon="info"
+                          aria-hidden="false"
+                          [attr.aria-label]="costBasisBreakdown"
+                          [matTooltip]="costBasisBreakdown">
+                </mat-icon>
+            }
+        </span>
+        @if (hideAbsoluteValues()) {
+            <app-obfuscated-value class="tq-numeric"></app-obfuscated-value>
+        } @else {
+            <span class="tq-numeric">{{ returns.costBasis | tqCurrency:returns.currency }}</span>
+        }
+    </div>
+
+    @if (showsRates()) {
+        @let ttwrorInfo = 'Time-weighted: how well the securities did while held. When and how much was bought or sold does not matter. Includes dividends, taxes and fees.';
+
+        <div class="returns-breakdown__row returns-breakdown__row--divided">
+            <span class="returns-breakdown__label--with-info tq-section-label">
+                TTWROR
+                <mat-icon class="returns-breakdown__info"
+                          fontIcon="info"
+                          aria-hidden="false"
+                          [attr.aria-label]="ttwrorInfo"
+                          [matTooltip]="ttwrorInfo">
+                </mat-icon>
+            </span>
+
+            <app-rate-of-return [rate]="returns.trueTimeWeightedRateOfReturn"></app-rate-of-return>
+        </div>
+
+        <div class="returns-breakdown__row">
+            <span class="returns-breakdown__label--with-info tq-section-label">
+                TTWROR (annualized)
+                <mat-icon class="returns-breakdown__info"
+                          fontIcon="info"
+                          aria-hidden="false"
+                          aria-label="Annualized TTWROR"
+                          matTooltip="Annualized TTWROR">
+                </mat-icon>
+            </span>
+
+            <app-rate-of-return [rate]="returns.trueTimeWeightedRateOfReturnAnnualized"
+                                [perAnnum]="true">
+            </app-rate-of-return>
+        </div>
+
+        @let xirrInfo = 'Capital-weighted: what the invested capital earned per year. When and how much was bought or sold matters. Includes dividends, taxes and fees.';
+
+        <div class="returns-breakdown__row">
+            <span class="returns-breakdown__label--with-info tq-section-label">
+                XIRR
+                <mat-icon class="returns-breakdown__info"
+                          fontIcon="info"
+                          aria-hidden="false"
+                          [attr.aria-label]="xirrInfo"
+                          [matTooltip]="xirrInfo">
+                </mat-icon>
+            </span>
+
+            <app-rate-of-return [rate]="returns.extendedInternalRateOfReturn"
+                                [perAnnum]="true">
+            </app-rate-of-return>
+        </div>
+
+        <div class="returns-breakdown__row">
+            <span class="tq-section-label">Period</span>
+            @if (returns.firstTransactionDate && returns.valuationDate) {
+                <span class="tq-numeric">
+                    {{ returns.firstTransactionDate | tqDate }} &ndash; {{ returns.valuationDate | tqDate }}
+                </span>
+            } @else {
+                <span class="tq-muted">&ndash;</span>
+            }
+        </div>
+    }
+} @else {
+    @for (divided of skeletonRows(); track $index) {
+        <div class="returns-breakdown__row"
+             [class.returns-breakdown__row--divided]="divided">
+            <span class="returns-breakdown__skeleton-bar returns-breakdown__skeleton-bar--label"></span>
+            <span class="returns-breakdown__skeleton-bar returns-breakdown__skeleton-bar--value"></span>
+        </div>
+    }
+}

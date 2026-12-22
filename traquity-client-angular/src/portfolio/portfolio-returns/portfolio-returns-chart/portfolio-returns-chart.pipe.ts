@@ -7,7 +7,7 @@ import {TqCurrencyPipe} from '../../../common/pipe/tq-currency.pipe';
 import {TqDatePipe} from '../../../common/pipe/tq-date.pipe';
 import {TqPercentPipe} from '../../../common/pipe/tq-percent.pipe';
 import {BenchmarkResult} from '../store/benchmark/benchmark.type';
-import {RelativePerformance} from '../../../common/types/relative-performance';
+import {MonetaryRatio} from '../../../common/types/monetary-ratio';
 
 @Pipe({
   name: 'portfolioReturnsChart',
@@ -47,8 +47,8 @@ export class PortfolioReturnsChartPipe implements PipeTransform {
     const dates: string[] = [];
     const absoluteValues: number[] = [];
     const investedCapital: number[] = [];
-    const performanceAbsolute: { [date: string]: number } = {};
-    const performanceRelative: { [date: string]: RelativePerformance } = {};
+    const growthAbsolute: { [date: string]: number } = {};
+    const growthRelative: { [date: string]: MonetaryRatio } = {};
     let capitalInvested: boolean = false;
     let formattedDate: string;
 
@@ -57,8 +57,8 @@ export class PortfolioReturnsChartPipe implements PipeTransform {
       dates.push(formattedDate);
       absoluteValues.push(item.absoluteValue);
       investedCapital.push(item.investedCapital);
-      performanceAbsolute[formattedDate] = item.performanceAbsolute;
-      performanceRelative[formattedDate] = item.performanceRelative;
+      growthAbsolute[formattedDate] = item.growthAbsolute;
+      growthRelative[formattedDate] = item.growthRelative;
       if (item.investedCapital > 0) {
         capitalInvested = true;
       }
@@ -155,8 +155,8 @@ export class PortfolioReturnsChartPipe implements PipeTransform {
           if (!Array.isArray(params) || params.length === 0) return '';
 
           const date: string = params[0].name;
-          const rawProfit: number = performanceAbsolute[date] ?? 0;
-          const profitColor: string = rawProfit >= 0 ? this.positiveColor : this.negativeColor;
+          const rawGrowth: number = growthAbsolute[date] ?? 0;
+          const growthColor: string = rawGrowth >= 0 ? this.positiveColor : this.negativeColor;
 
           let seriesHtml: string = '';
 
@@ -178,13 +178,13 @@ export class PortfolioReturnsChartPipe implements PipeTransform {
             `;
           });
 
-          const formattedPerformanceAbsolute: string = hideAbsoluteValues
+          const formattedGrowthAbsolute: string = hideAbsoluteValues
             ? '••••••'
-            : `${rawProfit >= 0 ? '+' : ''}${this.formatCurrency(rawProfit, currency)}`;
-          const relative: RelativePerformance = performanceRelative[date];
-          const formattedPerformanceRelative: string = relative === 'none'
+            : `${rawGrowth >= 0 ? '+' : ''}${this.formatCurrency(rawGrowth, currency)}`;
+          const relative: MonetaryRatio = growthRelative[date];
+          const formattedGrowthRelative: string = relative === 'none'
             ? '–'
-            : `${rawProfit >= 0 ? '+' : ''}${this.formatPercent(relative)}`;
+            : `${rawGrowth >= 0 ? '+' : ''}${this.formatPercent(relative)}`;
           return `
             <div style="font-weight: 500; margin-bottom: 6px; font-size: 11px;
                         color: ${this.axisLabelColor};">${escapeHtml(date)}</div>
@@ -193,12 +193,12 @@ export class PortfolioReturnsChartPipe implements PipeTransform {
             
             <div style="display: flex; justify-content: space-between; gap: 24px; margin-top: 6px;
                         border-top: 1px dashed ${this.borderColor}; padding-top: 4px;">
-              <span style="color: ${this.mutedTextColor};">${rawProfit >= 0 ? 'Growth' : 'Decline'}:</span>
-              <strong style="color: ${profitColor}; font-variant-numeric: tabular-nums;">${formattedPerformanceAbsolute}</strong>
+              <span style="color: ${this.mutedTextColor};">${rawGrowth >= 0 ? 'Growth' : 'Decline'}:</span>
+              <strong style="color: ${growthColor}; font-variant-numeric: tabular-nums;">${formattedGrowthAbsolute}</strong>
             </div>
             <div style="display: flex; justify-content: space-between; gap: 24px;">
               <span></span>
-              <strong style="color: ${profitColor}; font-variant-numeric: tabular-nums;">${formattedPerformanceRelative}</strong>
+              <strong style="color: ${growthColor}; font-variant-numeric: tabular-nums;">${formattedGrowthRelative}</strong>
             </div>
           `;
         }

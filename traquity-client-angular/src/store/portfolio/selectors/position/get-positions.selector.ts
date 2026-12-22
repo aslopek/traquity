@@ -9,8 +9,8 @@ export function getPositions(state: GetPositionsState): Positions {
   const result: Positions = state.position.positions ?? {
     purchaseValueAbsolute: 0,
     marketValueAbsolute: 0,
-    performanceAbsolute: 0,
-    performanceRelative: 0,
+    returnAbsolute: 0,
+    returnRelative: 0,
     positions: []
   };
 

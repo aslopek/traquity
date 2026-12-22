@@ -5,7 +5,7 @@ export type GetSelectablePortfolioTabsStage = Pick<PortfolioState, 'selectedPort
 export type SelectablePortfolioTabs = {
   positions: boolean
   dividends: boolean
-  performance: boolean
+  returns: boolean
   transactions: boolean
 };
 
@@ -16,7 +16,7 @@ export function getSelectablePortfolioTabs(state: GetSelectablePortfolioTabsStag
     return {
       positions: false,
       dividends: false,
-      performance: false,
+      returns: false,
       transactions: false
     };
   }
@@ -24,7 +24,7 @@ export function getSelectablePortfolioTabs(state: GetSelectablePortfolioTabsStag
   return {
     positions: true,
     dividends: true,
-    performance: true,
+    returns: true,
     transactions: selectedPortfolioIds.length === 1
   };
 }

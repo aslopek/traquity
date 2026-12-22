@@ -2,14 +2,14 @@ import {Component, inject, Signal,} from '@angular/core';
 import {MatDialog} from '@angular/material/dialog';
 import {MatTooltipModule} from '@angular/material/tooltip';
 import {Store} from '@ngrx/store';
-import {PerformanceLabelComponent} from '../../../common/components/performance-label/performance-label.component';
+import {ReturnLabelComponent} from '../../../common/components/return-label/return-label.component';
 import {TqCurrencyPipe} from '../../../common/pipe/tq-currency.pipe';
 import {TqPercentPipe} from '../../../common/pipe/tq-percent.pipe';
 import {
   groupBreakdownDialogData,
-  openPerformanceBreakdownDialog,
+  openReturnsBreakdownDialog,
   portfolioBreakdownDialogData,
-} from '../../performance-breakdown/performance-breakdown-dialog/open-performance-breakdown-dialog';
+} from '../../returns-breakdown/returns-breakdown-dialog/open-returns-breakdown-dialog';
 import {hideAbsoluteValues} from '../../../store/app-config/app-config.selector';
 import {AppState} from '../../../store/app.state';
 import {Positions} from '../../../store/portfolio/portfolio.state';
@@ -24,7 +24,7 @@ import {PositionListRowComponent} from './position-list-row/position-list-row.co
   selector: 'app-position-list',
   imports: [
     TqCurrencyPipe,
-    PerformanceLabelComponent,
+    ReturnLabelComponent,
     MatTooltipModule,
     PositionListRowComponent,
     PositionGroupTextPipe,
@@ -52,10 +52,10 @@ export class PositionListComponent {
   }
 
   protected openGroupBreakdown(group: PositionGroup): void {
-    openPerformanceBreakdownDialog(this.dialog, groupBreakdownDialogData(group, this.portfolioIds()));
+    openReturnsBreakdownDialog(this.dialog, groupBreakdownDialogData(group, this.portfolioIds()));
   }
 
   protected openPortfolioBreakdown(): void {
-    openPerformanceBreakdownDialog(this.dialog, portfolioBreakdownDialogData(this.portfolioIds()));
+    openReturnsBreakdownDialog(this.dialog, portfolioBreakdownDialogData(this.portfolioIds()));
   }
 }

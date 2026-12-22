@@ -1,0 +1,16 @@
+<div class="return-label">
+    <span [class]="returnRelativeStyle()">
+        @if (returnRelative() === 'infinity') {
+            +&infin;
+        } @else if (returnRelative() === 'none') {
+            &ndash;
+        } @else {
+            {{ returnIsPositive() ? '+' : '' }}{{ returnRelative() | tqPercent }}
+        }
+    </span>
+    @if (!hideAbsoluteValues()) {
+        <span [class]="returnAbsoluteStyle()">
+            {{ returnIsPositive() ? '+' : '' }}{{ returnAbsolute() | tqCurrency:currency() }}
+        </span>
+    }
+</div>

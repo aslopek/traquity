@@ -15,8 +15,8 @@ public class PortfolioValue {
   private BigDecimal investedCapital = ZERO;
   private BigDecimal cashPosition = ZERO;
   private BigDecimal absoluteValue = ZERO;
-  private BigDecimal performanceAbsolute = ZERO;
-  private BigDecimal performanceRelative = ZERO;
+  private BigDecimal returnAbsolute = ZERO;
+  private BigDecimal returnRelative = ZERO;
   private BigDecimal xirr = ZERO;
   private Map<Long, BigDecimal> positions = new HashMap<>();
 }
