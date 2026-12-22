@@ -21,7 +21,7 @@ export function dateRangeGrowth(portfolioValues: RebasedPortfolioValue[], isReba
     return {growthAbsolute: 0, growthRelative: 0};
   }
   const last: RebasedPortfolioValue = portfolioValues[portfolioValues.length - 1];
-  const base: number = isRebased ? portfolioValues[0].absoluteValue : last.investedCapital;
+  const base: number = isRebased ? portfolioValues[0].valueAbsolute : last.investedCapital;
   const growthAbsolute: number = lastValue - base;
   return {growthAbsolute, growthRelative: relativeTo(growthAbsolute, base)};
 }

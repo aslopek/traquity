@@ -26,14 +26,14 @@ export function relativeTo(numerator: number, baseline: number): MonetaryRatio {
   return numerator === 0 ? 0 : 'infinity';
 }
 
-function cashAdjustedAbsoluteValue(item: PortfolioValue, addCashToAbsoluteValue: boolean): number {
-  return addCashToAbsoluteValue ? item.absoluteValue + item.cashPosition : item.absoluteValue;
+function cashAdjustedValueAbsolute(item: PortfolioValue, addCashToValueAbsolute: boolean): number {
+  return addCashToValueAbsolute ? item.valueAbsolute + item.cashPosition : item.valueAbsolute;
 }
 
 export function portfolioValues(signalStore: ReadableSignalStore<PortfolioReturnsState>, globalStore: Store<AppState>): Signal<PortfolioValuesResult> {
   const dateRange: Signal<DataRange> = signalStore.dataRange;
   const portfolioReturns: Signal<PortfolioReturns | null> = globalStore.selectSignal(portfolioReturnsSelector);
-  const addCashToAbsoluteValue: Signal<boolean> = signalStore.addCashToAbsoluteValue;
+  const addCashToValueAbsolute: Signal<boolean> = signalStore.addCashToValueAbsolute;
 
   return computed<PortfolioValuesResult>((): PortfolioValuesResult => {
     const allValues: PortfolioValue[] = portfolioReturns()?.values ?? [];
@@ -45,13 +45,13 @@ export function portfolioValues(signalStore: ReadableSignalStore<PortfolioReturn
     const filtered: PortfolioValue[] = allValues.filter(item => item.date >= minimumDate);
     if (filtered.length <= 1 || filtered.length === allValues.length) {
       const values: RebasedPortfolioValue[] = filtered.map((item: PortfolioValue): RebasedPortfolioValue => {
-        const absoluteValue: number = cashAdjustedAbsoluteValue(item, addCashToAbsoluteValue());
-        const growthAbsolute: number = absoluteValue - item.investedCapital;
+        const valueAbsolute: number = cashAdjustedValueAbsolute(item, addCashToValueAbsolute());
+        const growthAbsolute: number = valueAbsolute - item.investedCapital;
         return {
           date: item.date,
           investedCapital: item.investedCapital,
           cashPosition: item.cashPosition,
-          absoluteValue,
+          valueAbsolute,
           growthAbsolute,
           growthRelative: relativeTo(growthAbsolute, item.investedCapital)
         };
@@ -59,7 +59,7 @@ export function portfolioValues(signalStore: ReadableSignalStore<PortfolioReturn
       return {values, isRebased: false};
     }
 
-    const baselineAbsoluteValue: number = cashAdjustedAbsoluteValue(filtered[0], addCashToAbsoluteValue());
+    const baselineValueAbsolute: number = cashAdjustedValueAbsolute(filtered[0], addCashToValueAbsolute());
 
     const values: RebasedPortfolioValue[] = filtered.map((item: PortfolioValue, index: number): RebasedPortfolioValue => {
       if (index === 0) {
@@ -67,22 +67,22 @@ export function portfolioValues(signalStore: ReadableSignalStore<PortfolioReturn
           date: item.date,
           investedCapital: item.investedCapital,
           cashPosition: item.cashPosition,
-          absoluteValue: baselineAbsoluteValue,
+          valueAbsolute: baselineValueAbsolute,
           growthAbsolute: 0,
           growthRelative: 0
         };
       }
 
-      const absoluteValue: number = cashAdjustedAbsoluteValue(item, addCashToAbsoluteValue());
-      const growthAbsolute: number = absoluteValue - baselineAbsoluteValue;
+      const valueAbsolute: number = cashAdjustedValueAbsolute(item, addCashToValueAbsolute());
+      const growthAbsolute: number = valueAbsolute - baselineValueAbsolute;
 
       return {
         date: item.date,
         investedCapital: item.investedCapital,
         cashPosition: item.cashPosition,
-        absoluteValue,
+        valueAbsolute,
         growthAbsolute,
-        growthRelative: relativeTo(growthAbsolute, baselineAbsoluteValue)
+        growthRelative: relativeTo(growthAbsolute, baselineValueAbsolute)
       };
     });
     return {values, isRebased: true};

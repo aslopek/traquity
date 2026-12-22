@@ -35,8 +35,8 @@ describe('benchmarkOutcomes', (): void => {
     });
 
     portfolioValues = signal<RebasedPortfolioValue[]>([
-      rebasedPortfolioValueFactory({date: '2026-11-19', absoluteValue: 110}),
-      rebasedPortfolioValueFactory({date: '2026-11-20', absoluteValue: 150})
+      rebasedPortfolioValueFactory({date: '2026-11-19', valueAbsolute: 110}),
+      rebasedPortfolioValueFactory({date: '2026-11-20', valueAbsolute: 150})
     ]);
     isRebased = signal<boolean>(false);
     result = benchmarkOutcomes(benchmarkResult, portfolioValues, isRebased);
@@ -143,8 +143,8 @@ describe('benchmarkOutcomes', (): void => {
     relativeToMock.mockClear();
     dateRangeGrowthMock.mockClear();
     const newPortfolioValues: RebasedPortfolioValue[] = [
-      rebasedPortfolioValueFactory({date: '2026-11-20', absoluteValue: 150}),
-      rebasedPortfolioValueFactory({date: '2026-11-21', absoluteValue: 160})
+      rebasedPortfolioValueFactory({date: '2026-11-20', valueAbsolute: 150}),
+      rebasedPortfolioValueFactory({date: '2026-11-21', valueAbsolute: 160})
     ];
     portfolioValues.set(newPortfolioValues);
     benchmarkResult.set({

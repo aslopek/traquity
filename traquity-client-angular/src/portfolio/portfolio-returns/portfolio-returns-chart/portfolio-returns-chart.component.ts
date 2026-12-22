@@ -32,7 +32,7 @@ import {BenchmarkResult} from '../store/benchmark/benchmark.type';
 export class PortfolioReturnsChartComponent implements OnDestroy {
 
   private readonly portfolioReturnsStore: ReadablePortfolioReturnsStore = inject(PortfolioReturnsStore);
-  protected readonly addCashToAbsoluteValue: Signal<boolean> = this.portfolioReturnsStore.addCashToAbsoluteValue;
+  protected readonly addCashToValueAbsolute: Signal<boolean> = this.portfolioReturnsStore.addCashToValueAbsolute;
   protected readonly benchmark: Signal<BenchmarkResult | [BenchmarkResult, BenchmarkResult] | null> = this.portfolioReturnsStore.benchmarkResult;
   protected readonly currency: Signal<string>;
   protected readonly portfolioValues: Signal<RebasedPortfolioValue[]> = this.portfolioReturnsStore.portfolioValues;
@@ -55,8 +55,8 @@ export class PortfolioReturnsChartComponent implements OnDestroy {
     this.chartInstance = e;
   }
 
-  protected setAddCashToAbsoluteValue(addCashToAbsoluteValue: boolean): void {
-    this.portfolioReturnsStore.setAddCashToAbsoluteValue(addCashToAbsoluteValue);
+  protected setAddCashToValueAbsolute(addCashToValueAbsolute: boolean): void {
+    this.portfolioReturnsStore.setAddCashToValueAbsolute(addCashToValueAbsolute);
   }
 
   protected setShowInvestedCapital(showInvestedCapital: boolean): void {

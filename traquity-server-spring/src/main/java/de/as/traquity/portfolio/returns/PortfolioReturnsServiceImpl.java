@@ -110,7 +110,7 @@ public class PortfolioReturnsServiceImpl implements PortfolioReturnsService {
       previousInvestedCapital = current.getInvestedCapital();
     }
 
-    BigDecimal liquidationValue = current.getAbsoluteValue().add(current.getCashPosition(), mathContext);
+    BigDecimal liquidationValue = current.getValueAbsolute().add(current.getCashPosition(), mathContext);
     XirrFunction xirrFunction = new XirrFunction(cashFlows, cashFlowDates, liquidationValue, mathContext);
     BrentSolver solver = new BrentSolver(1e-10, 1e-14);
     double xirr;
@@ -248,11 +248,11 @@ public class PortfolioReturnsServiceImpl implements PortfolioReturnsService {
         sharePrice = pricesBySecurity.get(securityId).getOrDefault(date, ZERO);
 
         marketValue = sharePrice.multiply(holding.getValue(), mathContext);
-        current.setAbsoluteValue(current.getAbsoluteValue().add(marketValue, mathContext));
+        current.setValueAbsolute(current.getValueAbsolute().add(marketValue, mathContext));
       }
 
       // calculate absolute and relative return
-      current.setReturnAbsolute(current.getAbsoluteValue().subtract(current.getInvestedCapital(), mathContext));
+      current.setReturnAbsolute(current.getValueAbsolute().subtract(current.getInvestedCapital(), mathContext));
       // a ratio to a negative invested capital has no meaning
       if (current.getInvestedCapital().signum() >= 0) {
         current.setReturnRelative(ratioOf(current.getReturnAbsolute(), current.getInvestedCapital(), mathContext));
@@ -267,7 +267,7 @@ public class PortfolioReturnsServiceImpl implements PortfolioReturnsService {
 
     PortfolioValue last = portfolioValues.getLast();
     PortfolioValue secondToLast = portfolioValues.get(portfolioValues.size() - 2);
-    if (last.getAbsoluteValue().compareTo(secondToLast.getAbsoluteValue()) == 0
+    if (last.getValueAbsolute().compareTo(secondToLast.getValueAbsolute()) == 0
         && last.getInvestedCapital().compareTo(secondToLast.getInvestedCapital()) == 0
         && last.getCashPosition().compareTo(secondToLast.getCashPosition()) == 0) {
       portfolioValues.removeLast();

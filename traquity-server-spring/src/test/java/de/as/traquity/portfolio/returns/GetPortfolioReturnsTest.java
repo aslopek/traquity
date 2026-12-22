@@ -115,7 +115,7 @@ class GetPortfolioReturnsTest {
     assertThat(portfolioValueDto.getDate()).isEqualTo(LocalDate.of(2021, MARCH, 19));
     assertThat(portfolioValueDto.getInvestedCapital()).isCloseTo(new BigDecimal("1269"), ACCURACY_ONE_THOUSANDTH);
     assertThat(portfolioValueDto.getCashPosition()).isCloseTo(ZERO, ACCURACY_ONE_THOUSANDTH);
-    assertThat(portfolioValueDto.getAbsoluteValue()).isCloseTo(new BigDecimal("1269"), ACCURACY_ONE_THOUSANDTH);
+    assertThat(portfolioValueDto.getValueAbsolute()).isCloseTo(new BigDecimal("1269"), ACCURACY_ONE_THOUSANDTH);
     assertThat(portfolioValueDto.getReturnAbsolute()).isCloseTo(ZERO, ACCURACY_ONE_THOUSANDTH);
     assertThat(portfolioValueDto.getReturnRelative()).isCloseTo(ZERO, ACCURACY_ONE_THOUSANDTH);
 
@@ -124,7 +124,7 @@ class GetPortfolioReturnsTest {
     assertThat(portfolioValueDto.getDate()).isEqualTo(LocalDate.of(2023, DECEMBER, 29));
     assertThat(portfolioValueDto.getInvestedCapital()).isCloseTo(new BigDecimal("4130.12"), ACCURACY_ONE_THOUSANDTH);
     assertThat(portfolioValueDto.getCashPosition()).isCloseTo(new BigDecimal("137.67"), ACCURACY_ONE_THOUSANDTH);
-    assertThat(portfolioValueDto.getAbsoluteValue()).isCloseTo(new BigDecimal("4134.28"), ACCURACY_ONE_THOUSANDTH);
+    assertThat(portfolioValueDto.getValueAbsolute()).isCloseTo(new BigDecimal("4134.28"), ACCURACY_ONE_THOUSANDTH);
     assertThat(portfolioValueDto.getReturnAbsolute()).isCloseTo(new BigDecimal("4.16"), ACCURACY_ONE_THOUSANDTH);
     assertThat(portfolioValueDto.getReturnRelative()).isCloseTo(new BigDecimal("0.000813"), ACCURACY_ONE_THOUSANDTH);
   }
@@ -158,7 +158,7 @@ class GetPortfolioReturnsTest {
     assertThat(portfolioValueDto.getDate()).isEqualTo(LocalDate.of(2020, JULY, 13));
     assertThat(portfolioValueDto.getInvestedCapital()).isCloseTo(new BigDecimal("3799.45"), ACCURACY_ONE_THOUSANDTH);
     assertThat(portfolioValueDto.getCashPosition()).isCloseTo(new BigDecimal("0"), ACCURACY_ONE_THOUSANDTH);
-    assertThat(portfolioValueDto.getAbsoluteValue()).isCloseTo(new BigDecimal("3789.45"), ACCURACY_ONE_THOUSANDTH);
+    assertThat(portfolioValueDto.getValueAbsolute()).isCloseTo(new BigDecimal("3789.45"), ACCURACY_ONE_THOUSANDTH);
     assertThat(portfolioValueDto.getReturnAbsolute()).isCloseTo(new BigDecimal("-10"), ACCURACY_ONE_THOUSANDTH);
     assertThat(portfolioValueDto.getReturnRelative()).isCloseTo(new BigDecimal("-0.00263"), ACCURACY_ONE_THOUSANDTH);
 
@@ -167,7 +167,7 @@ class GetPortfolioReturnsTest {
     assertThat(portfolioValueDto.getDate()).isEqualTo(LocalDate.of(2024, JANUARY, 1));
     assertThat(portfolioValueDto.getInvestedCapital()).isCloseTo(new BigDecimal("17559.28"), ACCURACY_ONE_THOUSANDTH);
     assertThat(portfolioValueDto.getCashPosition()).isCloseTo(new BigDecimal("33.49"), ACCURACY_ONE_THOUSANDTH);
-    assertThat(portfolioValueDto.getAbsoluteValue()).isCloseTo(new BigDecimal("30621.76599"), ACCURACY_ONE_THOUSANDTH);
+    assertThat(portfolioValueDto.getValueAbsolute()).isCloseTo(new BigDecimal("30621.76599"), ACCURACY_ONE_THOUSANDTH);
     assertThat(portfolioValueDto.getReturnAbsolute()).isCloseTo(new BigDecimal("13062.48599"), ACCURACY_ONE_THOUSANDTH);
     assertThat(portfolioValueDto.getReturnRelative()).isCloseTo(new BigDecimal("0.74391"), ACCURACY_ONE_THOUSANDTH);
   }
@@ -190,7 +190,7 @@ class GetPortfolioReturnsTest {
 
     PortfolioValueDto portfolioValueDto = values.getLast();
     assertThat(portfolioValueDto.getDate()).isEqualTo(LocalDate.of(2024, JANUARY, 1));
-    assertThat(portfolioValueDto.getAbsoluteValue()).isCloseTo(new BigDecimal("9434.28"), ACCURACY_ONE_THOUSANDTH);
+    assertThat(portfolioValueDto.getValueAbsolute()).isCloseTo(new BigDecimal("9434.28"), ACCURACY_ONE_THOUSANDTH);
   }
 
   @Test
@@ -208,17 +208,17 @@ class GetPortfolioReturnsTest {
     List<PortfolioValueDto> values = responseBody.getValues();
 
     // Hensoldt-only holding; the 2021-06-01 real quote (13.00) is more recent than the 2021-03-19 BUY's implied price (12.69) and wins
-    assertThat(findByDate(values, LocalDate.of(2021, JULY, 1)).getAbsoluteValue())
+    assertThat(findByDate(values, LocalDate.of(2021, JULY, 1)).getValueAbsolute())
         .isCloseTo(new BigDecimal("1300"), ACCURACY_ONE_THOUSANDTH);
 
     // Nvidia's real quote (200.00) lands on the same day as its only BUY (implied price 178.96) - the real quote must win the tie:
     // 100 * 13.00 (Hensoldt, unchanged) + 5.5 * 200.00 (Nvidia) = 2400
-    assertThat(findByDate(values, LocalDate.of(2021, OCTOBER, 1)).getAbsoluteValue())
+    assertThat(findByDate(values, LocalDate.of(2021, OCTOBER, 1)).getValueAbsolute())
         .isCloseTo(new BigDecimal("2400"), ACCURACY_ONE_THOUSANDTH);
 
     // the 2022-01-19 Hensoldt BUY (150 @ 1890, i.e. 12.6/share) has no real quote of its own, but is more recent than the 2021-06-01
     // real quote, so it now values the whole Hensoldt holding: 250 * 12.6 (Hensoldt) + 5.5 * 200.00 (Nvidia, unchanged) = 4250
-    assertThat(findByDate(values, LocalDate.of(2022, FEBRUARY, 1)).getAbsoluteValue())
+    assertThat(findByDate(values, LocalDate.of(2022, FEBRUARY, 1)).getValueAbsolute())
         .isCloseTo(new BigDecimal("4250"), ACCURACY_ONE_THOUSANDTH);
   }
 
@@ -233,7 +233,7 @@ class GetPortfolioReturnsTest {
     PortfolioValueDto portfolioValueDto = values.getFirst();
     assertThat(portfolioValueDto.getDate()).isEqualTo(LocalDate.of(2020, MARCH, 13));
     assertThat(portfolioValueDto.getInvestedCapital()).isEqualByComparingTo(ZERO);
-    assertThat(portfolioValueDto.getAbsoluteValue()).isEqualByComparingTo("2058.8");
+    assertThat(portfolioValueDto.getValueAbsolute()).isEqualByComparingTo("2058.8");
     assertThat(portfolioValueDto.getReturnAbsolute()).isEqualByComparingTo("2058.8");
     assertThat(portfolioValueDto.getReturnRelative()).isNull();
 
@@ -241,7 +241,7 @@ class GetPortfolioReturnsTest {
     portfolioValueDto = values.getLast();
     assertThat(portfolioValueDto.getDate()).isEqualTo(LocalDate.of(2023, DECEMBER, 29));
     assertThat(portfolioValueDto.getInvestedCapital()).isEqualByComparingTo(ZERO);
-    assertThat(portfolioValueDto.getAbsoluteValue()).isEqualByComparingTo("5070.4");
+    assertThat(portfolioValueDto.getValueAbsolute()).isEqualByComparingTo("5070.4");
     assertThat(portfolioValueDto.getReturnAbsolute()).isEqualByComparingTo("5070.4");
     assertThat(portfolioValueDto.getReturnRelative()).isNull();
   }
@@ -258,7 +258,7 @@ class GetPortfolioReturnsTest {
     PortfolioValueDto portfolioValueDto = responseBody.getValues().getFirst();
     assertThat(portfolioValueDto.getDate()).isEqualTo(LocalDate.of(2024, JANUARY, 2));
     assertThat(portfolioValueDto.getInvestedCapital()).isEqualByComparingTo(ZERO);
-    assertThat(portfolioValueDto.getAbsoluteValue()).isEqualByComparingTo(ZERO);
+    assertThat(portfolioValueDto.getValueAbsolute()).isEqualByComparingTo(ZERO);
     assertThat(portfolioValueDto.getReturnAbsolute()).isEqualByComparingTo(ZERO);
     assertThat(portfolioValueDto.getReturnRelative()).isEqualByComparingTo(ZERO);
   }
@@ -300,7 +300,7 @@ class GetPortfolioReturnsTest {
         objectMapper.readValue(mvcResult.getResponse().getContentAsString(), PortfolioReturnsDto.class);
 
     // 10 * 28.5 (GBP) * 1.0875 (EUR to USD) / 0.86045 (EUR to GBP), the rates of 2023-12-01
-    assertThat(findByDate(responseBody.getValues(), LocalDate.of(2023, DECEMBER, 1)).getAbsoluteValue())
+    assertThat(findByDate(responseBody.getValues(), LocalDate.of(2023, DECEMBER, 1)).getValueAbsolute())
         .isCloseTo(new BigDecimal("360.20396"), ACCURACY_ONE_THOUSANDTH);
   }
 
@@ -346,7 +346,7 @@ class GetPortfolioReturnsTest {
     // RATES_FROM_EUR_ON_LAST_PRICE_DATE, summed over the ten securities
     PortfolioReturnsDto responseBody =
         objectMapper.readValue(mvcResult.getResponse().getContentAsString(), PortfolioReturnsDto.class);
-    assertThat(findByDate(responseBody.getValues(), LAST_PRICE_DATE).getAbsoluteValue()).isEqualByComparingTo("4767.5");
+    assertThat(findByDate(responseBody.getValues(), LAST_PRICE_DATE).getValueAbsolute()).isEqualByComparingTo("4767.5");
   }
 
   @Test
@@ -369,7 +369,7 @@ class GetPortfolioReturnsTest {
     // GBP's rate / USD's rate, both in RATES_FROM_EUR_ON_LAST_PRICE_DATE
     PortfolioReturnsDto responseBody =
         objectMapper.readValue(mvcResult.getResponse().getContentAsString(), PortfolioReturnsDto.class);
-    assertThat(findByDate(responseBody.getValues(), LAST_PRICE_DATE).getAbsoluteValue()).isEqualByComparingTo("5000");
+    assertThat(findByDate(responseBody.getValues(), LAST_PRICE_DATE).getValueAbsolute()).isEqualByComparingTo("5000");
   }
 
   private void insertTenYearsOfPrices(long portfolioId, List<String> priceCurrencies, List<String> currenciesWithRatesFromEur)

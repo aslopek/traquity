@@ -11,7 +11,7 @@ import {RebasedPortfolioValue} from './computed/rebased-portfolio-value.type';
 import {PortfolioReturnsKpis, portfolioReturnsKpis} from './computed/portfolio-returns-kpis';
 import {DataRanges, dataRanges} from './computed/data-ranges';
 import {setShowInvestedCapital} from './methods/set-show-invested-capital';
-import {setAddCashToAbsoluteValue} from './methods/set-add-cash-to-absolute-value';
+import {setAddCashToValueAbsolute} from './methods/set-add-cash-to-value-absolute';
 import {selectedPortfolioCurrency, selectedPortfolioIds} from '../../../store/portfolio/portfolio.selector';
 import {HistoricalSecurityPrice, HistoricalSecurityPriceApi} from '../../../gen/api/historical-security-price';
 import {loadBenchmarkPrices, LoadBenchmarkPricesArgs} from './effects/load-benchmark-prices';
@@ -37,14 +37,14 @@ export type PortfolioReturnsComputed = {
 };
 
 export type PortfolioReturnsMethods = {
-  setAddCashToAbsoluteValue: (addCashToAbsoluteValue: boolean) => void
+  setAddCashToValueAbsolute: (addCashToValueAbsolute: boolean) => void
   setBenchmark: (benchmark: Benchmark | null) => void
   setDataRange: (dataRange: DataRange) => void
   setShowInvestedCapital: (showInvestedCapital: boolean) => void
 };
 
 export type PortfolioReturnsState = {
-  addCashToAbsoluteValue: boolean
+  addCashToValueAbsolute: boolean
   benchmark: Benchmark | null
   benchmarkPrices: HistoricalSecurityPrice[]
   dataRange: DataRange
@@ -53,7 +53,7 @@ export type PortfolioReturnsState = {
 };
 
 const initialState: PortfolioReturnsState = {
-  addCashToAbsoluteValue: true,
+  addCashToValueAbsolute: true,
   benchmark: null,
   benchmarkPrices: [],
   dataRange: 'max',
@@ -85,7 +85,7 @@ export const PortfolioReturnsStore = signalStore(
   }),
   withMethods((signalStore: WritableSignalStore<PortfolioReturnsState, PortfolioReturnsComputed>): PortfolioReturnsMethods => {
     return {
-      setAddCashToAbsoluteValue: (addCashToAbsoluteValue: boolean): void => setAddCashToAbsoluteValue(signalStore, addCashToAbsoluteValue),
+      setAddCashToValueAbsolute: (addCashToValueAbsolute: boolean): void => setAddCashToValueAbsolute(signalStore, addCashToValueAbsolute),
       setBenchmark: (benchmark: Benchmark | null): void => setBenchmark(signalStore, benchmark),
       setDataRange: (dataRange: DataRange): void => setDataRange(signalStore, dataRange),
       setShowInvestedCapital: (showInvestedCapital: boolean): void => setShowInvestedCapital(signalStore, showInvestedCapital)

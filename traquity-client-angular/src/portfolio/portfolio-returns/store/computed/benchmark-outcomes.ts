@@ -40,7 +40,7 @@ export function benchmarkOutcomes(benchmarkResultSignal: Signal<BenchmarkResult 
     const lines: BenchmarkResult[] = Array.isArray(result) ? result : [result];
     return lines.map((line: BenchmarkResult): BenchmarkOutcome => {
       const lineValue: number = line.values[line.values.length - 1];
-      const portfolioLeadAbsolute: number = last.absoluteValue - lineValue;
+      const portfolioLeadAbsolute: number = last.valueAbsolute - lineValue;
       return {
         name: line.name,
         valuedOn: last.date,

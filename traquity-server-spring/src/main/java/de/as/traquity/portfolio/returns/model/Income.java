@@ -19,23 +19,23 @@ public class Income implements Comparable<Income> {
   private final List<Transaction> transactions;
 
   @Setter
-  private BigDecimal absoluteValueGross;
+  private BigDecimal valueAbsoluteGross;
 
   @Setter
-  private BigDecimal absoluteValueNet;
+  private BigDecimal valueAbsoluteNet;
 
   public Income() {
     securityIds = new LinkedList<>();
     transactions = new LinkedList<>();
-    absoluteValueGross = BigDecimal.ZERO;
-    absoluteValueNet = BigDecimal.ZERO;
+    valueAbsoluteGross = BigDecimal.ZERO;
+    valueAbsoluteNet = BigDecimal.ZERO;
   }
 
   public void add(Income other, MathContext mathContext) {
     transactions.addAll(other.transactions);
     transactions.sort(new ChronologicalTransactionComparator());
-    absoluteValueGross = absoluteValueGross.add(other.absoluteValueGross, mathContext);
-    absoluteValueNet = absoluteValueNet.add(other.absoluteValueNet, mathContext);
+    valueAbsoluteGross = valueAbsoluteGross.add(other.valueAbsoluteGross, mathContext);
+    valueAbsoluteNet = valueAbsoluteNet.add(other.valueAbsoluteNet, mathContext);
   }
 
   @Override
@@ -43,9 +43,9 @@ public class Income implements Comparable<Income> {
     if (other == null) {
       throw new IllegalArgumentException();
     }
-    int compareResult = absoluteValueGross.compareTo(other.absoluteValueGross);
+    int compareResult = valueAbsoluteGross.compareTo(other.valueAbsoluteGross);
     if (compareResult == 0) {
-      compareResult = absoluteValueNet.compareTo(other.absoluteValueNet);
+      compareResult = valueAbsoluteNet.compareTo(other.valueAbsoluteNet);
     }
     return compareResult;
   }
