@@ -7,7 +7,7 @@ import {SecurityActions, UpdateSecurityActionArgs} from '../../../../store/secur
 import {HistoricalSecurityPriceConfigCreate} from '../../../../gen/api/historical-security-price';
 import {setUntouched} from './set-untouched';
 import {DividendAnnouncementConfigApi} from '../../../../gen/api/notification/dividend-announcement';
-import {DividendAnnouncementConfigChangedEvent} from '../../../details/dividend-announcement/dividend-announcement-config.component';
+import {DividendAnnouncementConfigChangedEvent} from '../../../dividend-announcement/dividend-announcement-config.component';
 import {catchError, EMPTY, Observable, take} from 'rxjs';
 
 export function persist(signalStore: WritableSignalStore<UpdateSecurityState>,
@@ -18,11 +18,11 @@ export function persist(signalStore: WritableSignalStore<UpdateSecurityState>,
     return;
   }
 
-  const masterData: SecurityCreate | null = signalStore.masterData();
-  if (masterData !== null) {
+  const details: SecurityCreate | null = signalStore.details();
+  if (details !== null) {
     globalStore.dispatch(SecurityActions.updateSecurity({
       id: securityId,
-      values: masterData
+      values: details
     } satisfies UpdateSecurityActionArgs));
   }
 

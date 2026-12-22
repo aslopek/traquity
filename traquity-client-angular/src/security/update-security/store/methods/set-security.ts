@@ -16,9 +16,9 @@ export function setSecurity(signalStore: WritableSignalStore<UpdateSecurityState
 
   patchState(signalStore, {
     securityId,
-    masterData: security,
+    details: security,
     logo: null,
-    masterDataTouched: false,
+    detailsTouched: false,
     logoTouched: false,
     historicalSecurityPriceConfig: null,
     historicalSecurityPriceConfigTouched: false,

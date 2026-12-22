@@ -5,9 +5,9 @@
 <mat-tab-group class="update-security__tabs">
     <mat-tab>
         <ng-template mat-tab-label>
-            Master Data
-            @if (updateSecurityStore.masterDataTouched() || updateSecurityStore.logoTouched()) {
-                @if (updateSecurityStore.masterDataTouched() && !updateSecurityStore.masterDataValid()) {
+            Details
+            @if (updateSecurityStore.detailsTouched() || updateSecurityStore.logoTouched()) {
+                @if (updateSecurityStore.detailsTouched() && !updateSecurityStore.detailsValid()) {
                     <mat-icon class="update-security__tab-flag update-security__tab-flag--invalid"
                               fontIcon="warning"></mat-icon>
                 } @else {
@@ -17,10 +17,10 @@
             }
         </ng-template>
 
-        <app-security-master-data [securityId]="securityId"
-                                  (masterDataChanged)="updateSecurityStore.setMasterData($event)"
-                                  (logoChanged)="updateSecurityStore.setLogo($event)">
-        </app-security-master-data>
+        <app-security-details [securityId]="securityId"
+                             (detailsChanged)="updateSecurityStore.setDetails($event)"
+                             (logoChanged)="updateSecurityStore.setLogo($event)">
+        </app-security-details>
     </mat-tab>
 
     <mat-tab>
@@ -38,7 +38,7 @@
         </ng-template>
 
         <app-historical-price-config [securityId]="securityId"
-                                     [isin]="updateSecurityStore.masterData()?.isin"
+                                     [isin]="updateSecurityStore.details()?.isin"
                                      (configChanged)="updateSecurityStore.setHistoricalSecurityPriceConfig($event)">
         </app-historical-price-config>
 
@@ -67,7 +67,7 @@
         </ng-template>
 
         <app-dividend-announcement-config [securityId]="securityId"
-                                          [isin]="updateSecurityStore.masterData()?.isin"
+                                          [isin]="updateSecurityStore.details()?.isin"
                                           (configChanged)="updateSecurityStore.setDividendAnnouncementConfig($event)">
         </app-dividend-announcement-config>
     </mat-tab>

@@ -20,7 +20,7 @@ Copying the currency into the security slice was considered first and declined. 
 in place, that showed three problems:
 
 - **Every dispatcher had to know about portfolios.** Many call sites, among them the transaction page loading security names and the
-  security edit screen saving master data, imported the portfolio selector only to pass its value on. Where the currency comes from was
+  security edit screen saving security details, imported the portfolio selector only to pass its value on. Where the currency comes from was
   written down each and every time. This created tight coupling from several components to the portfolio slice that were not necessary.
 - **The currency belongs to the slice, not to a request.** Every security the slice holds has to be priced in the same currency. A field per
   request let two dispatchers pass different currencies, and the slice could not tell which currency a security it already held had been
