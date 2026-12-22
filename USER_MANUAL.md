@@ -452,9 +452,9 @@ enables the tab.
 | **Performance**  | Portfolio value over time, KPI tiles, invested capital, XIRR, benchmarks          | no                          |
 | **Transactions** | The transaction history, and the actions to add, import, edit and delete          | **yes**                     |
 
-On the **Holdings** tab, a *Group by* control groups both the list and the chart by the sector kept in the security's master data.
-Holdings whose security has no sector fall into an `Others` group. Each group shows its name and its share of the portfolio, with the
-group's value in the tooltip. The chosen grouping is remembered for the next start.
+On the **Holdings** tab, a *Group by* control groups both the list and the chart by the sector kept in the security's details. Holdings
+whose security has no sector fall into an `Others` group. Each group shows its name and its share of the portfolio, with the group's value
+in the tooltip. The chosen grouping is remembered for the next start.
 
 ![Holdings tab: current holdings with per-holding returns and income](./doc-assets/portfolio-holdings-list.png)
 
@@ -574,7 +574,7 @@ rows, and an error if it could not detect a column separator. The first row is r
 
 - **New Securities** — securities referenced by the file that the database does not know yet. They are created during the import, from the
   ISIN, name and symbol columns you mapped. Map as many of those three as your file has, so that matching against existing securities works
-  and the created ones carry usable master data.
+  and the created ones have usable details.
 - **Transactions** — the count per transaction type, and the date range covered.
 - **Skipped Rows** — rows that will not be imported, grouped by reason (an unmapped type value, an unparsable date, …).
 
@@ -633,15 +633,15 @@ edit and a delete button; editing is done in place in the row.
 
 ## Managing securities
 
-A security is a tradable instrument — a stock, an ETF, and so on. It holds master data, an optional historical price configuration, an
-optional dividend announcement configuration, and stock splits. Transactions reference securities, so a security has to exist before a
-transaction can name it, and the CSV import creates the missing ones for you.
+A security is a tradable instrument — a stock, an ETF, and so on. It has details such as its name and ISIN, an optional historical price
+configuration, an optional dividend announcement configuration, and stock splits. Transactions reference securities, so a security has to
+exist before a transaction can name it, and the CSV import creates the missing ones for you.
 
 ### Adding a security
 
 On the **Securities** page, press **Add**. The wizard has four steps, and each step's **Next** stays disabled until that step is valid.
 
-**Step 1 — Master Data**
+**Step 1 — Details**
 
 | Field    | Required | Notes                                                                                |
 |----------|----------|--------------------------------------------------------------------------------------|
@@ -668,7 +668,7 @@ and an **Active** checkbox. Also optional.
 
 **Step 4 — Summary.** A recap of the three steps. Press **Complete** to create the security.
 
-![The add-security wizard: master data, historical prices, dividend announcements, summary](./doc-assets/add-security-wizard.png)
+![The add-security wizard: details, historical prices, dividend announcements, summary](./doc-assets/add-security-wizard.png)
 
 If a step reports *No Data Sources available*, no data source of that kind exists yet — see [Market data sources](#market-data-sources).
 
@@ -718,9 +718,9 @@ best experience ensure all securities belonging to the same group have the same 
 
 ### The securities list
 
-![The Securities page with the master list](./doc-assets/securities-list.png)
+![The Securities page with the securities list](./doc-assets/securities-list.png)
 
-![A security's historical price chart, opened from the list](./doc-assets/security-detail.png)
+![A security's historical price chart, opened from the list](./doc-assets/security-price-chart.png)
 
 The list carries a search field and shows, per security, its logo, ISIN with country flag, name, symbols, sector and the last known price.
 The last known price is shown in a slider, where the left end represents the 52-week low and the right end the 52-week high. This helps you
@@ -734,9 +734,9 @@ shows no icon and no slider.
 A security whose price configuration is disabled under **Edit Security → Historical Prices** shows a resume button instead of the slider or
 the icon. Pressing it enables the configuration again. Its data source, its external security ID and the stored prices stay as they are.
 
-Clicking a row opens the security's detail view with the historical price chart. The chart starts in the currency of the selected
-portfolios, or in EUR while no portfolio is selected. Pick another **Currency** below the chart to see the prices in it. The chart always
-shows a currency. A weekday without a price of its own shows the latest price before it, up to today.
+Clicking a row opens the security's historical price chart. The chart starts in the currency of the selected portfolios, or in EUR while no
+portfolio is selected. Pick another **Currency** below the chart to see the prices in it. The chart always shows a currency. A weekday
+without a price of its own shows the latest price before it, up to today.
 
 ## Market data sources
 
@@ -1381,8 +1381,8 @@ The file is not valid JSON, misses a required field, or carries a key the app do
 [The file format](#the-file-format).
 
 **Prices or dividend announcements do not update**
-Check the API key under **Settings**, the provider's plan limits, and whether the security's price configuration is enabled in its detail
-view.
+Check the API key under **Settings**, the provider's plan limits, and whether the security's price configuration is enabled under **Edit
+Security → Historical Prices**.
 
 **The Add Transaction dialog says *AI is switched off — enable it in Settings***
 No model is active. Download one and press **Activate** under **Settings → AI**, see [AI features](#ai-features).

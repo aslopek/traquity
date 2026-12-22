@@ -1,11 +1,11 @@
 <div class="summary">
-    @let security = masterData();
+    @let security = details();
     @if (security !== null) {
         <section class="tq-card">
             <header class="tq-card__head">
                 <h3 class="summary__title">
                     <mat-icon fontIcon="info"></mat-icon>
-                    Master Data
+                    Details
                 </h3>
             </header>
 
@@ -83,7 +83,7 @@
 
                 <div class="summary__item">
                     <dt class="tq-section-label">External Security ID</dt>
-                    <dd class="tq-numeric">{{ priceConfig.externalSecurityId ?? masterData()?.isin }}</dd>
+                    <dd class="tq-numeric">{{ priceConfig.externalSecurityId ?? details()?.isin }}</dd>
                 </div>
             }
         </dl>
@@ -123,7 +123,7 @@
 
                 <div class="summary__item">
                     <dt class="tq-section-label">External Security ID</dt>
-                    <dd class="tq-numeric">{{ dividendConfig.externalSecurityId ?? masterData()?.isin }}</dd>
+                    <dd class="tq-numeric">{{ dividendConfig.externalSecurityId ?? details()?.isin }}</dd>
                 </div>
             }
         </dl>

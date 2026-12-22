@@ -4,14 +4,14 @@
 
 <mat-stepper class="wizard__stepper"
              linear>
-    <mat-step label="Master Data"
-              [completed]="addSecurityWizardStore.masterDataStepOk()">
-        <app-security-master-data (masterDataChanged)="addSecurityWizardStore.setMasterData($event)"
-                                  (logoChanged)="addSecurityWizardStore.setLogo($event)">
-        </app-security-master-data>
+    <mat-step label="Details"
+              [completed]="addSecurityWizardStore.detailsStepOk()">
+        <app-security-details (detailsChanged)="addSecurityWizardStore.setDetails($event)"
+                             (logoChanged)="addSecurityWizardStore.setLogo($event)">
+        </app-security-details>
 
         <div class="wizard__actions">
-            <button [disabled]="!addSecurityWizardStore.masterDataStepOk()"
+            <button [disabled]="!addSecurityWizardStore.detailsStepOk()"
                     matButton="filled"
                     matStepperNext>
                 Next
@@ -21,7 +21,7 @@
 
     <mat-step label="Historical Prices"
               [completed]="addSecurityWizardStore.historicalSecurityPriceConfigStepOk()">
-        <app-historical-price-config [isin]="addSecurityWizardStore.masterData()?.isin"
+        <app-historical-price-config [isin]="addSecurityWizardStore.details()?.isin"
                                      (configChanged)="addSecurityWizardStore.setHistoricalSecurityPriceConfig($event)">
         </app-historical-price-config>
 
@@ -36,7 +36,7 @@
 
     <mat-step label="Dividend Announcements"
               [completed]="addSecurityWizardStore.dividendAnnouncementConfigStepOk()">
-        <app-dividend-announcement-config [isin]="addSecurityWizardStore.masterData()?.isin"
+        <app-dividend-announcement-config [isin]="addSecurityWizardStore.details()?.isin"
                                           (configChanged)="addSecurityWizardStore.setDividendAnnouncementConfig($event)">
         </app-dividend-announcement-config>
 
@@ -51,7 +51,7 @@
 
     <mat-step label="Summary"
               [completed]="false">
-        <app-summary [masterData]="addSecurityWizardStore.masterData()"
+        <app-summary [details]="addSecurityWizardStore.details()"
                      [historicalSecurityPriceConfig]="addSecurityWizardStore.historicalSecurityPriceConfig() ?? undefined"
                      [dividendAnnouncementConfig]="addSecurityWizardStore.dividendAnnouncementConfig() ?? undefined">
         </app-summary>
