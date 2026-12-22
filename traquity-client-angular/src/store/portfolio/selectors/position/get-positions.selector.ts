@@ -8,7 +8,7 @@ export type GetPositionsState = {
 export function getPositions(state: GetPositionsState): Positions {
   const result: Positions = state.position.positions ?? {
     purchaseValueAbsolute: 0,
-    currentSizeAbsolute: 0,
+    marketValueAbsolute: 0,
     performanceAbsolute: 0,
     performanceRelative: 0,
     positions: []
@@ -18,7 +18,7 @@ export function getPositions(state: GetPositionsState): Positions {
   if (state.position.usePurchaseValues) {
     sortedPositions.sort((a, b) => b.purchaseValueAbsolute - a.purchaseValueAbsolute);
   } else {
-    sortedPositions.sort((a, b) => b.currentSizeAbsolute - a.currentSizeAbsolute);
+    sortedPositions.sort((a, b) => b.marketValueAbsolute - a.marketValueAbsolute);
   }
 
   return {

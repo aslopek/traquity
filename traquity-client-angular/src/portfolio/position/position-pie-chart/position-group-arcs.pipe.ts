@@ -24,7 +24,7 @@ export class PositionGroupArcsPipe implements PipeTransform {
 
   transform(groups: PositionGroup[], usePurchaseValues: boolean, hideAbsoluteValues: boolean, currency: string): PositionGroupArc[] {
     const total: number = groups.reduce(
-      (sum: number, group: PositionGroup): number => sum + (usePurchaseValues ? group.purchaseValueAbsolute : group.currentSizeAbsolute), 0
+      (sum: number, group: PositionGroup): number => sum + (usePurchaseValues ? group.purchaseValueAbsolute : group.marketValueAbsolute), 0
     );
     if (total === 0) {
       return [];
@@ -34,7 +34,7 @@ export class PositionGroupArcsPipe implements PipeTransform {
     let cumulative: number = 0;
 
     groups.forEach((group: PositionGroup, index: number): void => {
-      const share: number = (usePurchaseValues ? group.purchaseValueAbsolute : group.currentSizeAbsolute) / total;
+      const share: number = (usePurchaseValues ? group.purchaseValueAbsolute : group.marketValueAbsolute) / total;
       const thetaStart: number = screenAngle(cumulative);
       cumulative += share;
       const thetaEnd: number = screenAngle(cumulative);

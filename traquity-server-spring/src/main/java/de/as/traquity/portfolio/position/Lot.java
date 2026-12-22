@@ -91,23 +91,23 @@ public class Lot implements Performance {
     }
 
     BigDecimal purchaseValueAbsolute;
-    BigDecimal currentSizeAbsolute;
+    BigDecimal marketValueAbsolute;
     BigDecimal performanceAbsolute;
 
     for (Lot lot : lots) {
       purchaseValueAbsolute = lot.getPurchaseValueAbsolute();
       if (price == null) {
-        lot.setCurrentSizeAbsolute(purchaseValueAbsolute);
+        lot.setMarketValueAbsolute(purchaseValueAbsolute);
         lot.setPerformanceAbsolute(ZERO);
         lot.setPerformanceRelative(ZERO);
         lot.setCagr(null);
         continue;
       }
 
-      currentSizeAbsolute = lot.count.multiply(price, mathContext);
-      performanceAbsolute = currentSizeAbsolute.subtract(purchaseValueAbsolute, mathContext);
+      marketValueAbsolute = lot.count.multiply(price, mathContext);
+      performanceAbsolute = marketValueAbsolute.subtract(purchaseValueAbsolute, mathContext);
 
-      lot.currentSizeAbsolute = currentSizeAbsolute;
+      lot.marketValueAbsolute = marketValueAbsolute;
       lot.performanceAbsolute = performanceAbsolute;
       lot.performanceRelative = ratioOf(performanceAbsolute, purchaseValueAbsolute, mathContext);
       lot.cagr = calculateCagr(lot, mathContext, clock);
@@ -147,7 +147,7 @@ public class Lot implements Performance {
   private BigDecimal tax = ZERO;
 
   @Builder.Default
-  private BigDecimal currentSizeAbsolute = ZERO;
+  private BigDecimal marketValueAbsolute = ZERO;
 
   @Builder.Default
   private BigDecimal performanceAbsolute = ZERO;

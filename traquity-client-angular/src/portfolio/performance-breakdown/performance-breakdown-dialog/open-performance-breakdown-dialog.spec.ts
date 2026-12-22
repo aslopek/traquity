@@ -13,8 +13,8 @@ describe('groupBreakdownDialogData', () => {
       positions: [apple],
       purchaseValueAbsolute: 1000,
       purchaseValueRelative: 1,
-      currentSizeAbsolute: 1200,
-      currentSizeRelative: 1,
+      marketValueAbsolute: 1200,
+      marketValueRelative: 1,
     };
 
     expect(groupBreakdownDialogData(group, [7])).toEqual({

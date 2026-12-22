@@ -16,8 +16,8 @@ describe('PositionGroupTextPipe', (): void => {
       positions: [],
       purchaseValueAbsolute: 5000,
       purchaseValueRelative: 4000,
-      currentSizeAbsolute: 6000,
-      currentSizeRelative: 5604
+      marketValueAbsolute: 6000,
+      marketValueRelative: 5604
     };
 
     tqCurrencyPipe = {
@@ -31,16 +31,16 @@ describe('PositionGroupTextPipe', (): void => {
   });
 
   it.each([true, false] satisfies boolean[])
-  ('returns the name and the relative size when includeAbsolute is false and hideAbsoluteValues is %s',
+  ('returns the name and the relative value when includeAbsolute is false and hideAbsoluteValues is %s',
     (hideAbsoluteValues: boolean): void => {
       expect(pipe.transform(group, false, hideAbsoluteValues, false, 'USD')).toBe('Technology · 56.04%');
     });
 
-  it('appends the absolute size when includeAbsolute is true and absolute values are not hidden', (): void => {
+  it('appends the absolute value when includeAbsolute is true and absolute values are not hidden', (): void => {
     expect(pipe.transform(group, false, false, true, 'USD')).toBe('Technology · 56.04% · $6,000.00');
   });
 
-  it('omits the absolute size when hideAbsoluteValues is true, even though includeAbsolute is true', (): void => {
+  it('omits the absolute value when hideAbsoluteValues is true, even though includeAbsolute is true', (): void => {
     expect(pipe.transform(group, false, true, true, 'USD')).toBe('Technology · 56.04%');
   });
 
@@ -52,11 +52,11 @@ describe('PositionGroupTextPipe', (): void => {
     expect(tqCurrencyPipe.transform).toHaveBeenCalledWith(group.purchaseValueAbsolute, 'USD');
   });
 
-  it('reads the current-size basis when usePurchaseValues is false', (): void => {
+  it('reads the market-value basis when usePurchaseValues is false', (): void => {
     pipe.transform(group, false, false, true, 'USD');
     expect(tqPercentPipe.transform).toHaveBeenCalledTimes(1);
-    expect(tqPercentPipe.transform).toHaveBeenCalledWith(group.currentSizeRelative);
+    expect(tqPercentPipe.transform).toHaveBeenCalledWith(group.marketValueRelative);
     expect(tqCurrencyPipe.transform).toHaveBeenCalledTimes(1);
-    expect(tqCurrencyPipe.transform).toHaveBeenCalledWith(group.currentSizeAbsolute, 'USD');
+    expect(tqCurrencyPipe.transform).toHaveBeenCalledWith(group.marketValueAbsolute, 'USD');
   });
 });

@@ -15,8 +15,8 @@ public class PortfolioPosition implements Comparable<PortfolioPosition>, Perform
   private BigDecimal count;
   private BigDecimal purchaseValueAbsolute;
   private BigDecimal purchaseValueRelative;
-  private BigDecimal currentSizeAbsolute;
-  private BigDecimal currentSizeRelative;
+  private BigDecimal marketValueAbsolute;
+  private BigDecimal marketValueRelative;
   private BigDecimal performanceAbsolute;
   private BigDecimal performanceRelative;
 
@@ -24,15 +24,15 @@ public class PortfolioPosition implements Comparable<PortfolioPosition>, Perform
     count = ZERO;
     purchaseValueAbsolute = ZERO;
     purchaseValueRelative = ZERO;
-    currentSizeAbsolute = ZERO;
-    currentSizeRelative = ZERO;
+    marketValueAbsolute = ZERO;
+    marketValueRelative = ZERO;
     performanceAbsolute = ZERO;
     performanceRelative = ZERO;
   }
 
   @Override
   public int compareTo(PortfolioPosition other) {
-    return this.getCurrentSizeAbsolute().compareTo(other.getCurrentSizeAbsolute());
+    return this.getMarketValueAbsolute().compareTo(other.getMarketValueAbsolute());
   }
 
   public PositionKey getPositionKey() {

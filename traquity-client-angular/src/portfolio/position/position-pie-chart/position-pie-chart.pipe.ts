@@ -39,11 +39,11 @@ export class PositionPieChartPipe implements PipeTransform {
 
     const data = positions.map((pos: PortfolioPosition) => {
       const relative: string = this.tqPercentPipe.transform(
-        usePurchaseValues ? pos.purchaseValueRelative : pos.currentSizeRelative
+        usePurchaseValues ? pos.purchaseValueRelative : pos.marketValueRelative
       );
 
       const absoluteCurrency: string = this.tqCurrencyPipe.transform(
-        usePurchaseValues ? pos.purchaseValueAbsolute : pos.currentSizeAbsolute,
+        usePurchaseValues ? pos.purchaseValueAbsolute : pos.marketValueAbsolute,
         currency
       );
 
@@ -62,9 +62,9 @@ export class PositionPieChartPipe implements PipeTransform {
 
       return {
         name: pos.displayName,
-        value: usePurchaseValues ? pos.purchaseValueAbsolute : pos.currentSizeAbsolute,
-        relativeSize: relative,
-        absoluteSize: hideAbsoluteValues
+        value: usePurchaseValues ? pos.purchaseValueAbsolute : pos.marketValueAbsolute,
+        relative,
+        absolute: hideAbsoluteValues
           ? ''
           : ` ${absoluteCurrency} (${absoluteCount}) `,
         label: logoRichOverride
@@ -72,7 +72,7 @@ export class PositionPieChartPipe implements PipeTransform {
     });
 
     const labelFormatter = (params: any) =>
-      `{logo|} {name| ${params.name}:} {size|${params.data.absoluteSize}} {relativeSize| ${params.data.relativeSize} } `;
+      `{logo|} {name| ${params.name}:} {absolute|${params.data.absolute}} {relative| ${params.data.relative} } `;
 
     const label = {
       formatter: labelFormatter,
@@ -98,11 +98,11 @@ export class PositionPieChartPipe implements PipeTransform {
           fontWeight: 500,
           lineHeight: 33
         },
-        size: {
+        absolute: {
           color: this.mutedTextColor,
           align: 'center' as const
         },
-        relativeSize: {
+        relative: {
           align: 'center' as const,
           color: this.textColor,
           backgroundColor: this.sunkenColor,

@@ -81,7 +81,7 @@ class GetLotsTest {
     assertThat(lot.getTax()).isEqualByComparingTo(ZERO);
     assertThat(lot.getFee()).isEqualTo("10");
     // current price 138.58 EUR
-    assertThat(lot.getCurrentSizeAbsolute()).isEqualByComparingTo("3741.66");
+    assertThat(lot.getMarketValueAbsolute()).isEqualByComparingTo("3741.66");
     assertThat(lot.getPerformanceAbsolute()).isEqualByComparingTo("257.98");
     assertThat(lot.getPerformanceRelative()).isCloseTo(new BigDecimal("0.07406"), ACCURACY_ONE_THOUSANDTH);
     assertThat(lot.getCagr()).isCloseTo(new BigDecimal("0.02301"), ACCURACY_ONE_THOUSANDTH);
@@ -98,7 +98,7 @@ class GetLotsTest {
     assertThat(lot.getTax()).isEqualByComparingTo(ZERO);
     assertThat(lot.getFee()).isEqualTo("10");
     // current price 138.58 EUR
-    assertThat(lot.getCurrentSizeAbsolute()).isEqualByComparingTo("3741.66");
+    assertThat(lot.getMarketValueAbsolute()).isEqualByComparingTo("3741.66");
     assertThat(lot.getPerformanceAbsolute()).isEqualByComparingTo("4.18");
     assertThat(lot.getPerformanceRelative()).isCloseTo(new BigDecimal("0.00112"), ACCURACY_ONE_THOUSANDTH);
     assertThat(lot.getCagr()).isCloseTo(new BigDecimal("0.00042"), ACCURACY_ONE_THOUSANDTH);
@@ -118,7 +118,7 @@ class GetLotsTest {
     assertThat(lot.getCount()).isEqualByComparingTo("40");
     assertThat(lot.getPurchaseValueAbsolute()).isEqualByComparingTo(ZERO);
     // current price 126.76 EUR
-    assertThat(lot.getCurrentSizeAbsolute()).isEqualByComparingTo("5070.4");
+    assertThat(lot.getMarketValueAbsolute()).isEqualByComparingTo("5070.4");
     assertThat(lot.getPerformanceAbsolute()).isEqualByComparingTo("5070.4");
     assertThat(lot.getPerformanceRelative()).isNull();
     assertThat(lot.getCagr()).isNull();
@@ -147,7 +147,7 @@ class GetLotsTest {
     assertThat(lot.getPurchaseValueAbsolute()).isEqualByComparingTo("3483.68");
     assertThat(lot.getTax()).isEqualByComparingTo(ZERO);
     assertThat(lot.getFee()).isEqualTo("10");
-    assertThat(lot.getCurrentSizeAbsolute()).isEqualByComparingTo("3483.68");
+    assertThat(lot.getMarketValueAbsolute()).isEqualByComparingTo("3483.68");
     assertThat(lot.getPerformanceAbsolute()).isZero();
     assertThat(lot.getPerformanceRelative()).isZero();
     assertThat(lot.getCagr()).isNull();
@@ -163,7 +163,7 @@ class GetLotsTest {
     assertThat(lot.getPurchaseValueAbsolute()).isEqualByComparingTo("3737.48");
     assertThat(lot.getTax()).isEqualByComparingTo(ZERO);
     assertThat(lot.getFee()).isEqualTo("10");
-    assertThat(lot.getCurrentSizeAbsolute()).isEqualByComparingTo("3737.48");
+    assertThat(lot.getMarketValueAbsolute()).isEqualByComparingTo("3737.48");
     assertThat(lot.getPerformanceAbsolute()).isZero();
     assertThat(lot.getPerformanceRelative()).isZero();
     assertThat(lot.getCagr()).isNull();
@@ -202,7 +202,7 @@ class GetLotsTest {
     LotDto lot = lots.get(1);
     assertThat(lot.getDate()).isEqualTo(date);
     // current price 138.58 EUR
-    assertThat(lot.getCurrentSizeAbsolute()).isEqualByComparingTo("3741.66");
+    assertThat(lot.getMarketValueAbsolute()).isEqualByComparingTo("3741.66");
     assertThat(lot.getPerformanceAbsolute()).isEqualByComparingTo("4.18");
     assertThat(lot.getPerformanceRelative()).isCloseTo(new BigDecimal("0.00112"), ACCURACY_ONE_THOUSANDTH);
     assertThat(lot.getCagr()).isNull();
@@ -225,7 +225,7 @@ class GetLotsTest {
     assertThat(lot.getDate()).isEqualTo(LocalDate.of(2020, NOVEMBER, 10));
     assertThat(lot.getCurrency()).isEqualTo("EUR");
     // 27 * 138.58 USD / 1.0777 EUR/USD of 2023-12-08, the latest rate and older than 7 days
-    assertThat(lot.getCurrentSizeAbsolute()).isCloseTo(new BigDecimal("3471.89385"), ACCURACY_ONE_THOUSANDTH);
+    assertThat(lot.getMarketValueAbsolute()).isCloseTo(new BigDecimal("3471.89385"), ACCURACY_ONE_THOUSANDTH);
     assertThat(lot.getPerformanceAbsolute()).isCloseTo(new BigDecimal("-11.78615"), ACCURACY_ONE_THOUSANDTH);
   }
 
@@ -260,7 +260,7 @@ class GetLotsTest {
     assertThat(lot.getTax()).isCloseTo(new BigDecimal("41.6667"), ACCURACY_ONE_THOUSANDTH);
     assertThat(lot.getFee()).isCloseTo(new BigDecimal("8.3333"), ACCURACY_ONE_THOUSANDTH);
     // current price 138.58 EUR
-    assertThat(lot.getCurrentSizeAbsolute()).isEqualByComparingTo("3118.05");
+    assertThat(lot.getMarketValueAbsolute()).isEqualByComparingTo("3118.05");
     assertThat(lot.getPerformanceAbsolute()).isCloseTo(new BigDecimal("214.9833"), ACCURACY_ONE_THOUSANDTH);
     assertThat(lot.getPerformanceRelative()).isCloseTo(new BigDecimal("0.07406"), ACCURACY_ONE_THOUSANDTH);
     assertThat(lot.getCagr()).isCloseTo(new BigDecimal("0.02301"), ACCURACY_ONE_THOUSANDTH);
@@ -277,7 +277,7 @@ class GetLotsTest {
     assertThat(lot.getTax()).isEqualByComparingTo(ZERO);
     assertThat(lot.getFee()).isEqualTo("10");
     // current price 138.58 EUR
-    assertThat(lot.getCurrentSizeAbsolute()).isEqualByComparingTo("3741.66");
+    assertThat(lot.getMarketValueAbsolute()).isEqualByComparingTo("3741.66");
     assertThat(lot.getPerformanceAbsolute()).isEqualByComparingTo("4.18");
     assertThat(lot.getPerformanceRelative()).isCloseTo(new BigDecimal("0.00112"), ACCURACY_ONE_THOUSANDTH);
     assertThat(lot.getCagr()).isCloseTo(new BigDecimal("0.00042"), ACCURACY_ONE_THOUSANDTH);

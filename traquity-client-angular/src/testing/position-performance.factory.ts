@@ -9,7 +9,7 @@ export function positionPerformanceFactory(overrides?: Partial<PositionPerforman
     taxes: -155,
     fees: -30,
     netCashFlow: -825,
-    currentSizeAbsolute: 1400,
+    marketValueAbsolute: 1400,
     costBasis: 2385,
     performanceAbsolute: 575,
     performanceRelative: 0.2411,

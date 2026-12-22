@@ -4,14 +4,14 @@ import {PositionGroupTextPipe} from '../position-group-text.pipe';
 import {PositionGroup} from '../../../store/portfolio/position-grouping/position-group.type';
 import {positionPieChartGeometry} from './position-pie-chart-geometry';
 
-function groupOf(currentSizeAbsolute: number, name: string = 'Group'): PositionGroup {
+function groupOf(marketValueAbsolute: number, name: string = 'Group'): PositionGroup {
   return {
     name,
     positions: [],
-    purchaseValueAbsolute: currentSizeAbsolute,
+    purchaseValueAbsolute: marketValueAbsolute,
     purchaseValueRelative: 0,
-    currentSizeAbsolute,
-    currentSizeRelative: 0
+    marketValueAbsolute,
+    marketValueRelative: 0
   };
 }
 
@@ -67,7 +67,7 @@ describe('PositionGroupArcsPipe', (): void => {
     pipe = new PositionGroupArcsPipe(positionGroupTextPipe);
   });
 
-  it('returns an empty array when the total size is 0', (): void => {
+  it('returns an empty array when the total value is 0', (): void => {
     const result: PositionGroupArc[] = pipe.transform([groupOf(0), groupOf(0)], false, false, 'USD');
     expect(result).toEqual([]);
   });
@@ -147,7 +147,7 @@ describe('PositionGroupArcsPipe', (): void => {
       });
     });
 
-    it('builds the text once per group, including the absolute size, and uses it for both the label and the tooltip', (): void => {
+    it('builds the text once per group, including the absolute value, and uses it for both the label and the tooltip', (): void => {
       expect(transform.mock.calls).toEqual(groups.map((group: PositionGroup): unknown[] => [group, false, false, true, 'USD']));
     });
   });

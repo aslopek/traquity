@@ -19,14 +19,14 @@ export class PositionGroupTextPipe implements PipeTransform {
     includeAbsolute: boolean,
     currency: string
   ): string {
-    const relative: string = this.tqPercentPipe.transform(usePurchaseValues ? group.purchaseValueRelative : group.currentSizeRelative);
+    const relative: string = this.tqPercentPipe.transform(usePurchaseValues ? group.purchaseValueRelative : group.marketValueRelative);
 
     if (!includeAbsolute || hideAbsoluteValues) {
       return `${group.name} · ${relative}`;
     }
 
     const absolute: string = this.tqCurrencyPipe.transform(
-      usePurchaseValues ? group.purchaseValueAbsolute : group.currentSizeAbsolute,
+      usePurchaseValues ? group.purchaseValueAbsolute : group.marketValueAbsolute,
       currency
     );
     return `${group.name} · ${relative} · ${absolute}`;

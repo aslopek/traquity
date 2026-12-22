@@ -33,8 +33,8 @@ describe('PositionPieChartPipe', (): void => {
 
   beforeEach((): void => {
     positions = [
-      portfolioPositionFactory({securityIds: [1], displayName: 'Small', currentSizeAbsolute: 100}),
-      portfolioPositionFactory({securityIds: [2], displayName: 'Large', currentSizeAbsolute: 900})
+      portfolioPositionFactory({securityIds: [1], displayName: 'Small', marketValueAbsolute: 100}),
+      portfolioPositionFactory({securityIds: [2], displayName: 'Large', marketValueAbsolute: 900})
     ];
 
     pipe = new PositionPieChartPipe(

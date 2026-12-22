@@ -100,7 +100,7 @@ class LotTest {
     assertThat(lot.getPurchaseValueAbsolute()).isZero();
     assertThat(lot.getFee()).isZero();
     assertThat(lot.getTax()).isZero();
-    assertThat(lot.getCurrentSizeAbsolute()).isZero();
+    assertThat(lot.getMarketValueAbsolute()).isZero();
     assertThat(lot.getPerformanceAbsolute()).isZero();
     assertThat(lot.getPerformanceRelative()).isZero();
     assertThat(lot.getCagr()).isZero();
@@ -121,7 +121,7 @@ class LotTest {
     assertThat(lot.getPurchaseValueAbsolute()).isEqualTo(transaction.getGrossValue());
     assertThat(lot.getFee()).isEqualTo(transaction.getFee());
     assertThat(lot.getTax()).isEqualTo(transaction.getTax());
-    assertThat(lot.getCurrentSizeAbsolute()).isZero();
+    assertThat(lot.getMarketValueAbsolute()).isZero();
     assertThat(lot.getPerformanceAbsolute()).isZero();
     assertThat(lot.getPerformanceRelative()).isZero();
   }
@@ -148,7 +148,7 @@ class LotTest {
     assertThat(lot.getPurchaseValueAbsolute()).isEqualTo(transaction.getGrossValue());
     assertThat(lot.getFee()).isEqualTo(transaction.getFee());
     assertThat(lot.getTax()).isEqualTo(transaction.getTax());
-    assertThat(lot.getCurrentSizeAbsolute()).isZero();
+    assertThat(lot.getMarketValueAbsolute()).isZero();
     assertThat(lot.getPerformanceAbsolute()).isZero();
     assertThat(lot.getPerformanceRelative()).isZero();
   }
@@ -311,17 +311,17 @@ class LotTest {
     assertThat(lots).hasSize(3);
 
     Lot lot = lots.getFirst();
-    assertThat(lot.getCurrentSizeAbsolute()).isEqualByComparingTo("2243.8");
+    assertThat(lot.getMarketValueAbsolute()).isEqualByComparingTo("2243.8");
     assertThat(lot.getPerformanceAbsolute()).isEqualByComparingTo("743.52");
     assertThat(lot.getPerformanceRelative()).isCloseTo(new BigDecimal("0.4956"), ACCURACY_ONE_THOUSANDTH);
 
     lot = lots.get(1);
-    assertThat(lot.getCurrentSizeAbsolute()).isEqualByComparingTo("2131.61");
+    assertThat(lot.getMarketValueAbsolute()).isEqualByComparingTo("2131.61");
     assertThat(lot.getPerformanceAbsolute()).isEqualByComparingTo("783.58");
     assertThat(lot.getPerformanceRelative()).isCloseTo(new BigDecimal("0.58128"), ACCURACY_ONE_THOUSANDTH);
 
     lot = lots.get(2);
-    assertThat(lot.getCurrentSizeAbsolute()).isEqualByComparingTo("1929.668");
+    assertThat(lot.getMarketValueAbsolute()).isEqualByComparingTo("1929.668");
     assertThat(lot.getPerformanceAbsolute()).isEqualByComparingTo("-170.332");
     assertThat(lot.getPerformanceRelative()).isCloseTo(new BigDecimal("-0.08111"), ACCURACY_ONE_THOUSANDTH);
   }
@@ -333,17 +333,17 @@ class LotTest {
     assertThat(lots).hasSize(3);
 
     Lot lot = lots.getFirst();
-    assertThat(lot.getCurrentSizeAbsolute()).isZero();
+    assertThat(lot.getMarketValueAbsolute()).isZero();
     assertThat(lot.getPerformanceAbsolute()).isEqualByComparingTo("-1500.28");
     assertThat(lot.getPerformanceRelative()).isEqualByComparingTo("-1");
 
     lot = lots.get(1);
-    assertThat(lot.getCurrentSizeAbsolute()).isZero();
+    assertThat(lot.getMarketValueAbsolute()).isZero();
     assertThat(lot.getPerformanceAbsolute()).isEqualByComparingTo("-1348.03");
     assertThat(lot.getPerformanceRelative()).isEqualByComparingTo("-1");
 
     lot = lots.get(2);
-    assertThat(lot.getCurrentSizeAbsolute()).isZero();
+    assertThat(lot.getMarketValueAbsolute()).isZero();
     assertThat(lot.getPerformanceAbsolute()).isEqualByComparingTo("-2100");
     assertThat(lot.getPerformanceRelative()).isEqualByComparingTo("-1");
   }
@@ -354,7 +354,7 @@ class LotTest {
     Lot.calculatePerformance(lots, new BigDecimal("12.5"), MATH_CONTEXT, clock);
 
     Lot lot = lots.getFirst();
-    assertThat(lot.getCurrentSizeAbsolute()).isEqualByComparingTo("25");
+    assertThat(lot.getMarketValueAbsolute()).isEqualByComparingTo("25");
     assertThat(lot.getPerformanceAbsolute()).isEqualByComparingTo("25");
     assertThat(lot.getPerformanceRelative()).isNull();
     assertThat(lot.getCagr()).isNull();
@@ -366,7 +366,7 @@ class LotTest {
     Lot.calculatePerformance(lots, ZERO, MATH_CONTEXT, clock);
 
     Lot lot = lots.getFirst();
-    assertThat(lot.getCurrentSizeAbsolute()).isEqualByComparingTo("0");
+    assertThat(lot.getMarketValueAbsolute()).isEqualByComparingTo("0");
     assertThat(lot.getPerformanceAbsolute()).isEqualByComparingTo("0");
     assertThat(lot.getPerformanceRelative()).isEqualByComparingTo("0");
     assertThat(lot.getCagr()).isNull();
@@ -436,19 +436,19 @@ class LotTest {
     assertThat(lots).hasSize(3);
 
     Lot lot = lots.getFirst();
-    assertThat(lot.getCurrentSizeAbsolute()).isEqualByComparingTo("1500.28");
+    assertThat(lot.getMarketValueAbsolute()).isEqualByComparingTo("1500.28");
     assertThat(lot.getPerformanceAbsolute()).isZero();
     assertThat(lot.getPerformanceRelative()).isZero();
     assertThat(lot.getCagr()).isNull();
 
     lot = lots.get(1);
-    assertThat(lot.getCurrentSizeAbsolute()).isEqualByComparingTo("1348.03");
+    assertThat(lot.getMarketValueAbsolute()).isEqualByComparingTo("1348.03");
     assertThat(lot.getPerformanceAbsolute()).isZero();
     assertThat(lot.getPerformanceRelative()).isZero();
     assertThat(lot.getCagr()).isNull();
 
     lot = lots.get(2);
-    assertThat(lot.getCurrentSizeAbsolute()).isEqualByComparingTo("2100");
+    assertThat(lot.getMarketValueAbsolute()).isEqualByComparingTo("2100");
     assertThat(lot.getPerformanceAbsolute()).isZero();
     assertThat(lot.getPerformanceRelative()).isZero();
     assertThat(lot.getCagr()).isNull();
@@ -467,7 +467,7 @@ class LotTest {
   }
 
   @Test
-  void calculatePerformance_currentSizeIsNull_illegalArgumentException() {
+  void calculatePerformance_mathContextIsNull_illegalArgumentException() {
     assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> Lot.calculatePerformance(lots, ONE, null, clock));
   }
 
