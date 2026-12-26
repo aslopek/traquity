@@ -133,7 +133,7 @@ downloaded this way triggers no SmartScreen or Gatekeeper warning. See [Updating
 
 ### Build from source
 
-Prerequisites: Java 25, Maven 3.9+, Node.js 24.
+Prerequisites: Java 25.0.5 or a later update of Java 25, Maven 3.9+, Node.js 24.
 
 ```shell
 git clone https://github.com/aslopek/traquity.git
@@ -145,9 +145,9 @@ npm run build
 npm run electron:pack
 ```
 
-For development, run the backend directly (`mvn spring-boot:run -Dspring-boot.run.profiles=dev`)
-and the frontend via `npm run serve` on `http://localhost:4200`. API changes start in
-`traquity-api`; both sides regenerate their clients/delegates from the specs
+For development, run the backend directly (`mvn spring-boot:run -Dspring-boot.run.profiles=dev`) and the frontend via `npm run serve` on
+`http://localhost:4200`. Its development server forwards the API calls to the backend over HTTPS and accepts the backend's certificate,
+which a browser would refuse. API changes start in `traquity-api`; both sides regenerate their clients/delegates from the specs
 (`npm run generate` / `mvn generate-sources`). See `LLM.md` for the full development workflow.
 
 ## How it's built
@@ -197,9 +197,10 @@ on that. The reasoning behind each decision lives in the [security ADRs](./archi
 - **The password handover:** the password reaches the backend as the first line of its standard input, and the buffer is zeroed after
   writing. It never goes into the environment, which other processes can read on common systems. Closing the stream asks the backend to shut
   down.
-- **The backend:** binds to `127.0.0.1` only. CORS allows two origins: the packaged app's `file://` document and the local dev server. There
-  is no login or session, because the process boundary is the access control. For the same reason CSRF protection is off, argued in full in
-  [Security ADR-001](./architecture/security.md).
+- **The backend:** binds to `127.0.0.1` only and serves its API over HTTPS only, on a key pair and a self-signed certificate it creates on
+  every start and keeps in memory. It accepts TLS 1.3 with a post-quantum key exchange and AES-256, nothing older. CORS allows two origins:
+  the packaged app's `file://` document and the local dev server. There is no login or session, because the process boundary is the access
+  control. CSRF protection is off, argued in full in [Security ADR-007](./architecture/security.md).
 - **The desktop shell:** a sandboxed renderer with context isolation and without Node integration. Its only way to the main process is a
   preload bridge of named IPC channels, each checking the sender and validating its payload with a length-bounded zod schema. The window
   cannot navigate away from its document, refuses webviews and every permission request, and hands only `http:` and `https:` links to the
@@ -213,9 +214,9 @@ on that. The reasoning behind each decision lives in the [security ADRs](./archi
   variable, and spawns no backend.
 
 These trade-offs make `traquity-server-spring` **not suitable as a hosted service as-is**. That would need at least authentication,
-per-tenant data isolation, TLS, a network exposure policy, no H2 console (better: another database), secrets management, rate limiting,
-audit logging and a data provider for end-of-day prices and dividend announcements that permits the usage of such data in a hosted SaaS
-environment.
+per-tenant data isolation, a certificate clients can verify, a network exposure policy, no H2 console (better: another database), secrets
+management, rate limiting, audit logging and a data provider for end-of-day prices and dividend announcements that permits the usage of such
+data in a hosted SaaS environment.
 
 ## Code Ownership and Use of AI
 
