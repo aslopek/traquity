@@ -51,8 +51,8 @@ request: `Lot.currency` and `PortfolioComposition.currency` are the aggregate ro
 
 **Status:** ACCEPTED
 
-**Decision:** Two resources mutate without a `version` and declare no `409`, where every other mutation in the API is guarded by
-optimistic locking:
+**Decision:** Two resources holding business data mutate without a `version` and declare no `409`, where every other mutation of business
+data is guarded by optimistic locking. Authorization is not business data and out of scope here.
 
 - `PUT`/`DELETE` on `/portfolios/{id}/logo` and `/securities/{id}/logo`
 - `PUT` on `/notifications/dividend-announcements/{id}`, whose only writable field is the `isNew` read flag
@@ -123,38 +123,30 @@ A reader who takes `1.0.0` at face value reads it as "API v1", and nothing in th
 files on every release would be churn for a number the tag already carries, and one forgotten copy would be worse than an obviously inert
 value.
 
-## ADR-007: `401` and `403` are on the contract before the mechanisms behind them exist
+## ADR-007: Every operation declares `401` and `403`
 
 **Status:** ACCEPTED
 
 **Decision:** Every operation in every spec declares `401` and `403`, referring to one `Unauthorized` and one `Forbidden` response
 defined in that spec's own `components` (ADR-008 forbids reaching into another spec for them).
 
-**Both say the server MAY answer this way, never that it has to.** A deployment that does not authenticate never emits `401`, and one
-that does not authorize never emits `403`. What the declaration buys is that no client is entitled to be surprised by one.
+**Both say the server MAY answer this way, but not that it has to.** A deployment that does not authenticate will not emit `401`, and one
+that does not authorize will not emit `403`. What the declaration buys is that no client is entitled to be surprised by these response
+codes. The API as a stand-alone product that anyone may implement and the TraQuity-specific implementation are two separate concerns.
 
-No spec declares a `securityScheme` or a `security` block yet, because the registration behind these codes is decided but not built. Two
-changes affect how clients connect:
+- `401` says the caller is unknown: its request holds no valid token
+  ([Security ADR-008](./security.md#adr-008-every-request-needs-a-token-and-traquitys-own-is-created-per-start-and-handed-over-on-standard-output)).
+- `403` says a known caller attempted more than it may. The user grants each third-party app its rights per area of the API
+  ([Security ADR-012](./security.md#adr-012-rights-are-set-per-area-and-admin-and-authorization-stay-traquitys-own)).
 
-- **TLS is decided.** The API is served over HTTPS only, see
-  [Security ADR-002](./security.md#adr-002-the-backend-serves-https-only-using-an-ephemeral-key-pair-and-self-signed-certificate).
-- **Registration for third-party apps is decided and planned.** A registered app is either **read-only** or **read+write** — which is
-  precisely why both codes matter and neither substitutes for the other: `401` says the caller is unknown, `403` says a known caller has
-  been registered for less than it just attempted.
+ADR-014 defines how the specs declare the token. The API is served over HTTPS only, see
+[Security ADR-002](./security.md#adr-002-the-backend-serves-https-only-using-an-ephemeral-key-pair-and-self-signed-certificate).
 
-Neither of these arriving is a major release; both are announced here, at 1.0.0. What remains a major release is a **tenant concept**:
-there is no user, account or tenant anywhere in the model — no owner on `Portfolio` or any other aggregate root, no request scoping beyond
-the IDs a caller passes itself — and that is not planned.
+A **tenant concept** would be a major release: there is no user, account or tenant anywhere in the model — no owner on `Portfolio` or any
+other aggregate root, no request scoping beyond the IDs a caller passes itself — and that is not planned.
 
-**Rationale:** The shipped product is a single-user desktop app whose backend binds `127.0.0.1` and lives and dies with its window, so
-today the process boundary is the access control: any process that can reach the loopback interface can call the API. But the specs are a
-product in their own right (ADR-013), and the cheapest moment to put a failure mode on a public contract is before anyone depends on its
-absence. A client that handles `401` and `403` from the first release keeps working when the registration mechanism ships; a client written
-against a spec that stayed silent about them has to be rewritten, and would be within its rights to call that a breaking change.
-
-The `401`/`403` split is worth stating because it is the read-only registration that gives `403` a job. Without it a server would only ever
-have "who are you?" to answer; with it, a read-only app issuing a `PUT` is a fully authenticated caller doing something it may not, and
-collapsing that into `401` would tell it to re-authenticate, which cannot help.
+**Rationale:** Neither code substitutes for the other. An app issuing a `PUT` in an area it may only read is a fully authenticated
+caller doing something it may not, and collapsing that into `401` would tell it to ask for access again, which cannot help.
 
 What is deliberately *not* on the contract is `429`. Rate limiting is a property of a deployment rather than of this API: the shipped app
 throttles nothing.
@@ -167,14 +159,9 @@ honest answer.
 
 **Consequences, accepted:**
 
-Two responses are declared that the shipped app does not return, and a reader of a single endpoint cannot tell from the spec whether the
-deployment they are talking to implements them. Generated clients gain no code for them either, since neither carries a body — the codes
-surface as ordinary HTTP errors — so the whole benefit is that a client author reads them and writes a handler. A client that skips that
-handler is no worse off than today and no better off later.
-
-A client written against 1.0.0 may still have to acquire credentials to keep working once registration ships: the codes were announced, the
-obligation to hold a registration was not avoided by announcing them. That cost is accepted in exchange for stating it here rather than in
-a release note.
+A reader of a single endpoint cannot tell from the spec whether the API they are talking to returns these codes. Generated clients
+gain no code for them either, since neither carries a body — the codes surface as ordinary HTTP errors — so the whole benefit is that a
+client author reads them and writes a handler.
 
 Anyone implementing these specs server-side for more than one user — the SaaS case ADR-013 names — supplies tenancy themselves, and their
 surface is then a superset of this one rather than the same API. Nothing here reserves paths, headers or property names for that, so two
@@ -299,19 +286,26 @@ The API remains not implementable in full by an arbitrary deployment, and a clie
 therefore treat the admin endpoints as optional and degrade — a missing PID hides a control, it does not stop a screen. `/admin/database`
 already practises this within the shipped app by answering `404` where no web interface exists.
 
-These endpoints also still make the API describe the machine it runs on: `DatabaseConfig` carries a `fileLocation`, a `connectionString`
-and a `password` that is non-empty in development mode. Behind the loopback binding of ADR-007 that is a local secret exposed to a local
-caller, and it is precisely the surface a hosted implementation must not reproduce — which is now expressible as "does not serve
-`admin.yaml`" rather than as a per-endpoint caveat.
+These endpoints also make the API describe the machine it runs on: `DatabaseConfig` contains a `fileLocation`, a `connectionString` and a
+`password` that is non-empty in development mode. They therefore accept TraQuity's own token only, and the user cannot grant a third-party
+app access to them ([Security ADR-012](./security.md#adr-012-rights-are-set-per-area-and-admin-and-authorization-stay-traquitys-own)). The
+specs stay public, but a third-party app calling these endpoints gets `403`. It is also precisely the surface a hosted implementation must
+not reproduce — which is expressible as "does not serve `admin.yaml`" rather than as a per-endpoint caveat.
+
+This is also why these APIs will never be part of the semver versioning.
 
 ## ADR-012: Client configuration is an opaque per-client string map
 
 **Status:** ACCEPTED
 
 **Decision:** `/config/clients/{clientId}` and `/config/clients/{clientId}/{clientConfigKey}` are a key/value store the server persists and
-never interprets: keys and values are strings, `clientId` is a free string the client picks for itself (`angular-material` today), and the
-only structure the API imposes is the optional `prefix` filter on the collection `GET`. No key is declared anywhere in the specs, no value
-is validated beyond being a string, and nothing in the server changes behavior because of what is stored here.
+never interprets: keys and values are strings, and the only structure the API imposes is the optional `prefix` filter on the collection
+`GET`. No key is declared anywhere in the specs, no value is validated beyond being a string, and nothing in the server changes behavior
+because of what is stored here.
+
+TraQuity's own frontend picks its `clientId` itself (`angular-material` today). A third-party app uses the application id it receives with
+every session token as its `clientId`, and reaches no other client's configuration
+([Security ADR-012](./security.md#adr-012-rights-are-set-per-area-and-admin-and-authorization-stay-traquitys-own)).
 
 **Rationale:** The alternative is the server knowing about the client's screens — a `theme` field, a `lastOpenedPage` field, a schema per
 preference — which is the coupling the root `LLM.md` forbids in the other direction too: presentation belongs to the tier that presents.
@@ -324,11 +318,13 @@ database: the settings belong to the database file, not to the machine that happ
 
 **Consequences, accepted:**
 
-There is no way to enumerate what a client may store, no validation, no migration and no garbage collection: a key written by a version
-that no longer exists stays until something deletes it, and `DELETE /config/clients/{clientId}` — dropping the client's whole
-configuration — is the only broad instrument for that. Values are typed as strings, so a client serializing a number or a JSON object into
-one owns both directions of that conversion, and a malformed value can only be discovered by the client that wrote it. The server is also
-storing data it cannot reason about, which means it cannot help: no report, no defaulting, no consistency check.
+There is no way to enumerate what a client may store, no validation, no migration and no garbage collection: a key written by a version that
+no longer exists stays until something deletes it, and `DELETE /config/clients/{clientId}` — dropping the client's whole configuration — is
+the only broad instrument for that. Removing a registered app deletes its configuration as well
+([Security ADR-010](./security.md#adr-010-a-third-party-app-is-registered-by-its-public-key)). Values are typed as strings, so a client
+serializing a number or a JSON object into one owns both directions of that conversion, and a malformed value can only be discovered by the
+client that wrote it. The server is also storing data it cannot reason about, which means it cannot help: no report, no defaulting, no
+consistency check.
 
 ## ADR-013: The API is delivered as repository content at a release tag, not as its own artifact
 
@@ -371,3 +367,27 @@ version even when nothing user-facing changed, and the release notes have to say
 An API correction reaches consumers only when the app releases — there is no way to ship the spec on its own schedule. A third party
 pinned to a tag whose API breaches an ADR can be broken by a patch release; the risk is accepted, communicated to anyone building against
 the API and accepted in favor of polluting the API's / app's major versions for bugfixing.
+
+## ADR-014: Every operation declares the bearer token as a security scheme
+
+**Status:** ACCEPTED
+
+**Context:** Every request needs a token
+([Security ADR-008](./security.md#adr-008-every-request-needs-a-token-and-traquitys-own-is-created-per-start-and-handed-over-on-standard-output)),
+and what a third-party app's token reaches depends on the rights the user granted
+([Security ADR-012](./security.md#adr-012-rights-are-set-per-area-and-admin-and-authorization-stay-traquitys-own)).
+The specs have to tell clients so.
+
+**Decision:**
+
+- Every spec declares its own `bearerToken` scheme in `components.securitySchemes`, type `http`, scheme `bearer` (ADR-008 rules out sharing
+  it across files), and a top-level `security` requiring it.
+- The entry points a third-party app reaches before it has a token declare an empty `security` of their own.
+- The scheme's description names both kinds of token. The admin spec and the management operations of the authorization spec state that
+  they accept TraQuity's token only.
+- `Unauthorized` names a missing, unknown or expired token; `Forbidden` an operation outside the token's rights.
+
+**Rationale:** The generators treat a security scheme as a credential: the generated clients send it from their configured credentials, and
+the backend's generated interfaces gain no parameter for it.
+
+**Consequences, accepted:** The specs state how a token is obtained, and that every third-party app needs the user's consent to get one.
