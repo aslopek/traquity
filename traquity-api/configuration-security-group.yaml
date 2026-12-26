@@ -4,8 +4,8 @@ info:
   description: The API definitions for grouping securities that are to be treated as one holding
   version: 1.0.0
 servers:
-  - url: 'http://localhost:23726'
-    description: Locally serving the API
+  - url: 'https://127.0.0.1:23726'
+    description: The TraQuity backend
 
 paths:
   /config/security-groups:
