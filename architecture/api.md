@@ -133,9 +133,11 @@ defined in that spec's own `components` (ADR-008 forbids reaching into another s
 **Both say the server MAY answer this way, never that it has to.** A deployment that does not authenticate never emits `401`, and one
 that does not authorize never emits `403`. What the declaration buys is that no client is entitled to be surprised by one.
 
-No spec declares a `securityScheme` or a `security` block yet, because the mechanisms behind these codes are decided but not built:
+No spec declares a `securityScheme` or a `security` block yet, because the registration behind these codes is decided but not built. Two
+changes affect how clients connect:
 
-- **TLS is decided and planned.** The API is served over plain HTTP today.
+- **TLS is decided.** The API is served over HTTPS only, see
+  [Security ADR-002](./security.md#adr-002-the-backend-serves-https-only-using-an-ephemeral-key-pair-and-self-signed-certificate).
 - **Registration for third-party apps is decided and planned.** A registered app is either **read-only** or **read+write** — which is
   precisely why both codes matter and neither substitutes for the other: `401` says the caller is unknown, `403` says a known caller has
   been registered for less than it just attempted.
