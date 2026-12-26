@@ -7,7 +7,7 @@ describe('isOpenableExternally', () => {
   });
 
   it('opens a plain http URL', () => {
-    expect(isOpenableExternally('http://localhost:23726/admin/pid')).toBe(true);
+    expect(isOpenableExternally('http://example.com/')).toBe(true);
   });
 
   it('refuses a file URL', () => {

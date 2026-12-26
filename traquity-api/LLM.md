@@ -13,8 +13,8 @@ OpenAPI 3.0.3 specs — source of truth for the TraQuity HTTP API. Specs plus va
   `SortOrder`) are redefined in every spec that needs them (ADR-008).
 - `info.version` stays `1.0.0` always. Never bump it — the API versions with the app, the release tag is its version
   (ADR-006, ADR-013).
-- Each spec declares its own `title`/`description` for the one domain it owns, and the same local dev `servers` entry
-  (`http://localhost:23726`). No two specs share a title.
+- Each spec declares its own `title`/`description` for the one domain it owns, and the same single `servers` entry:
+  `https://127.0.0.1:23726`, described as `The TraQuity backend`. No two specs share a title.
 
 ## Commands
 
