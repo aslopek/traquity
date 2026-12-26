@@ -6,8 +6,8 @@ info:
   version: 1.0.0
 
 servers:
-  - url: 'http://localhost:23726'
-    description: Locally serving the API
+  - url: 'https://127.0.0.1:23726'
+    description: The TraQuity backend
 
 paths:
   /portfolio-dividends:

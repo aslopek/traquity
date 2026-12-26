@@ -11,12 +11,12 @@ import {DatabaseConfig} from '../../gen/api/admin';
 
 /**
  * The H2 console URL is bypassed through bypassSecurityTrustResourceUrl before going into an iframe - only ever trust it when it actually
- * points at the local backend process (http://localhost or http://127.0.0.1), never an arbitrary URL.
+ * points at the local backend process (https://127.0.0.1), never an arbitrary URL.
  */
 function isTrustedLocalH2ConsoleUrl(url: string): boolean {
   try {
     const parsed: URL = new URL(url);
-    return parsed.protocol === 'http:' && (parsed.hostname === 'localhost' || parsed.hostname === '127.0.0.1');
+    return parsed.protocol === 'https:' && parsed.hostname === '127.0.0.1';
   } catch {
     return false;
   }
