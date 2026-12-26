@@ -77,6 +77,10 @@ class GetThirdPartyLicensesTest {
     assertThat(asm.getLicense()).isEqualTo("BSD 3-Clause License");
     assertThat(asm.getLicenseText()).contains("Redistribution and use in source and binary forms");
 
+    ThirdPartyLicenseDto bouncyCastle = findByName(licenses, "bcpkix-jdk18on");
+    assertThat(bouncyCastle.getLicense()).isEqualTo("MIT License");
+    assertThat(bouncyCastle.getLicenseText()).contains("The Legion of the Bouncy Castle");
+
     // aspectjweaver bundles a combined, non-standard-named license file (LICENSE-AspectJ.adoc) covering three
     // licenses at once (EPL-2.0 for the weaver itself, Apache-1.1/BSD-3-Clause for embedded third-party code) -
     // not picked up by LICENSE_FILE_PATTERN, so it falls back to the bundled combined text

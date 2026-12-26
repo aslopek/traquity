@@ -92,18 +92,29 @@
               "optimization": false,
               "extractLicenses": false,
               "sourceMap": true
+            },
+            "dev-server": {
+              "fileReplacements": [
+                {
+                  "replace": "src/app/api-address.providers.ts",
+                  "with": "src/app/api-address.providers.dev-server.ts"
+                }
+              ]
             }
           },
           "defaultConfiguration": "production"
         },
         "serve": {
           "builder": "@angular/build:dev-server",
+          "options": {
+            "proxyConfig": "proxy.conf.json"
+          },
           "configurations": {
             "production": {
-              "buildTarget": "TraQuity:build:production"
+              "buildTarget": "TraQuity:build:production,dev-server"
             },
             "development": {
-              "buildTarget": "TraQuity:build:development"
+              "buildTarget": "TraQuity:build:development,dev-server"
             }
           },
           "defaultConfiguration": "development"
