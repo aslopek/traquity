@@ -34,7 +34,10 @@ jobs:
             pkg:maven/com.h2database/h2,
             pkg:maven/org.liquibase/liquibase-core,
             pkg:maven/org.projectlombok/lombok,
-            pkg:maven/org.codehaus.mojo/build-helper-maven-plugin
+            pkg:maven/org.codehaus.mojo/build-helper-maven-plugin,
+            pkg:maven/org.bouncycastle/bcpkix-jdk18on,
+            pkg:maven/org.bouncycastle/bcprov-jdk18on,
+            pkg:maven/org.bouncycastle/bcutil-jdk18on
           # Advisories against tar 7, fixed only in tar 8. tar comes in through cmake-js and node-gyp, which unpack Node headers and
           # toolchain downloads during native builds. The app code and the JDK download do not use it. Their current releases cannot use
           # tar 8: remove this once @electron/rebuild (node-gyp) and node-llama-cpp (cmake-js) have moved to it.

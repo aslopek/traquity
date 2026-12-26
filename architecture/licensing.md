@@ -78,3 +78,18 @@ so it reports `LicenseRef-bad-non-standard` and fails.
 **Consequences, accepted:**
 
 Neither dependency is license-checked again, so an upstream relicensing would pass unnoticed.
+
+## ADR-5: Bouncy Castle is exempted as a detector artifact
+
+**Status:** ACCEPTED
+
+**Decision:** `org.bouncycastle:bcpkix-jdk18on` and the two libraries it brings along, `bcprov-jdk18on` and `bcutil-jdk18on`, are named in
+`ci.yml`'s `allow-dependencies-licenses`.
+
+**Rationale:** The Bouncy Castle Licence is the MIT license under a name of its own. The POMs declare that name, which GitHub's dependency
+graph cannot map to the SPDX `MIT` on the `allow-licenses` list, so it reports `LicenseRef-bad-non-standard`. Each jar embeds the license
+text, so the About dialog shows it without a bundled copy.
+
+**Consequences, accepted:**
+
+None of the three is license-checked again, so an upstream relicensing would pass unnoticed.

@@ -46,7 +46,7 @@ short sentences, names buttons and screens exactly as the app labels them, and a
 | AI prompt overrides     | `ai/prompts/` in the same `traquity` folder (only if you create them)                                                     |
 | Backend port            | `127.0.0.1:23726`                                                                                                         |
 | H2 console port         | `127.0.0.1:29232` (reachable through the app's dev mode)                                                                  |
-| Required runtime        | Java 25 (any distribution) — configured, found on the `PATH`, or downloaded by the app                                    |
+| Required runtime        | Java 25.0.5 or a later update of Java 25 (any distribution) — configured, on the `PATH`, or downloaded by the app         |
 | Supported platforms     | Windows x64, macOS Apple Silicon, Linux x64                                                                               |
 
 ## Installation
@@ -236,8 +236,11 @@ The `.mv.db` extension is added by the database engine; TraQuity refers to the f
 ### Third-party access while the app runs
 
 While TraQuity runs, its backend listens on `127.0.0.1:23726` without authentication. Other software running on your machine can therefore
-read and change your data through that HTTP API. This is what makes third-party add-ons on top of TraQuity possible, and it also means the
+read and change your data through that HTTPS API. This is what makes third-party add-ons on top of TraQuity possible, and it also means the
 data is fully protected only while no TraQuity instance has the database open.
+
+The connection is encrypted with a certificate the backend creates on every start. Browsers and other programs do not trust it by default.
+A program that connects needs a TLS library that supports the post-quantum key exchange `X25519MLKEM768`.
 
 ### Moving the database
 
@@ -352,7 +355,8 @@ Notes:
 
 ## The Java runtime
 
-TraQuity's backend is a Java program. The app resolves a runtime in this order at every start:
+TraQuity's backend is a Java program and needs Java 25.0.5 or a later update of Java 25. Earlier builds lack the post-quantum key exchange
+the backend encrypts its connections with, and the backend does not start on them. The app resolves a runtime in this order at every start:
 
 1. `java.path` from the configuration file, if it points at a runnable `java` binary.
 2. `java` from the `PATH`.
@@ -1394,6 +1398,9 @@ No model is active. Download one and press **Activate** under **Settings → AI*
 The message names what went wrong; `traquity.log` carries the document text, the model's answer and the prompt file that was used. A
 larger model usually reads a difficult document better, and the instructions themselves can be replaced — see
 [Adjusting the PDF import prompt](#adjusting-the-pdf-import-prompt).
+
+**`traquity.log` says *Java … does not support the TLS key exchange X25519MLKEM768***
+The Java runtime is older than 25.0.5. Update it, or use **Download Corretto** in the configuration screen.
 
 **Java verification fails in the configuration screen**
 The configured path does not point at a runnable `java`. Pick another one with **Custom path…**, switch to **Automatic**, or use **Download
