@@ -2,7 +2,7 @@ import {beforeEach, describe, expect, it, jest} from '@jest/globals';
 import {Router} from '@angular/router';
 import {getState, signalState, SignalState} from '@ngrx/signals';
 import {Action, Store} from '@ngrx/store';
-import {AuthState, BackendStartOutcome} from '../../../../bridge/startup-bridge.type';
+import {AuthState, BackendStartFailure, BackendStartOutcome} from '../../../../bridge/startup-bridge.type';
 import {AppActions} from '../../../../store/app.actions';
 import {AppState} from '../../../../store/app.state';
 import {phaseAfterFailedStart, startupRouteFor} from '../routing/startup-route';
@@ -14,7 +14,7 @@ jest.mock('../routing/startup-route', () => ({
   startupRouteFor: jest.fn()
 }));
 
-type PhaseAfterFailedStart = (startedFrom: AuthState) => StartupPhase;
+type PhaseAfterFailedStart = (startedFrom: AuthState, failure: BackendStartFailure) => StartupPhase;
 type StartupRouteFor = (phase: StartupPhase) => string | null;
 
 describe('applyStartOutcome', (): void => {
@@ -69,16 +69,17 @@ describe('applyStartOutcome', (): void => {
     beforeEach((): void => {
       outcome = {
         reachable: false,
-        startedFrom: 'scrypt'
+        startedFrom: 'scrypt',
+        failure: 'invalid-certificate'
       };
     });
 
-    it('enters the phase derived from the state the start was made with, and marks the start as failed', (): void => {
+    it('enters the phase derived from the state the start was made with and the failure, and marks the start as failed', (): void => {
       applyStartOutcome(store, router, globalStore, outcome);
 
       expect(dispatch).not.toHaveBeenCalled();
       expect(phaseAfterFailedStartMock).toHaveBeenCalledTimes(1);
-      expect(phaseAfterFailedStartMock).toHaveBeenCalledWith('scrypt');
+      expect(phaseAfterFailedStartMock).toHaveBeenCalledWith('scrypt', 'invalid-certificate');
       expect(getState(store)).toEqual({...initialState, phase: 'unlock', startFailed: true}); // unlock is from parent beforeEach()
     });
 

@@ -1,4 +1,4 @@
-import {AuthState} from '../../../../bridge/startup-bridge.type';
+import {AuthState, BackendStartFailure} from '../../../../bridge/startup-bridge.type';
 import {StartupPhase} from '../startup.store';
 
 /**
@@ -20,8 +20,9 @@ export function startupRouteFor(phase: StartupPhase): string | null {
 
 /**
  * A pending database (no record yet) goes back to the unlock screen, while a verified `scrypt` entry or a `passwordless` database goes to
- * the configuration screen.
+ * the configuration screen. An invalid certificate always goes to the configuration screen: it says nothing about the password, so there is
+ * no point in asking for it again.
  */
-export function phaseAfterFailedStart(startedFrom: AuthState): StartupPhase {
-  return startedFrom === 'pending' ? 'unlock' : 'configure';
+export function phaseAfterFailedStart(startedFrom: AuthState, failure: BackendStartFailure): StartupPhase {
+  return startedFrom === 'pending' && failure === 'unreachable' ? 'unlock' : 'configure';
 }

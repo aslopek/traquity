@@ -1,23 +1,36 @@
 const {jvmEnvironment} = require('../java/jvm-environment.js');
+const {createStdoutChannel} = require('./stdout-channel.js');
 
 /** @import {AuthRegistry} from '../config/auth-registry.js' */
 /** @import {AuthState} from '../config/auth.js' */
 /** @import {TraQuityConfig} from '../config/config-schema.js' */
 /** @import {BackendReachability} from './backend-reachable.js' */
+/** @import {BackendTrust} from './backend-trust.js' */
 
 /**
- * Owns the backend child process: spawning it, piping its log, guarding against a second concurrent spawn, and
+ * Owns the backend child process: spawning it, reading its output, guarding against a second concurrent spawn, and
  * recording a proven start. The config is read live at spawn time rather than captured at construction: the loaded
  * config object is mutated during a run, and a captured value would silently spawn against an old database.
  *
+ * The trust in a backend lasts exactly as long as its process: it begins with the certificate the process hands over and is revoked when
+ * the process ends. A stopped backend can be followed by another start any number of times, and each one is trusted on its own certificate.
+ *
  * Never logs the password, not even in an error path - `config/auth.js`'s rule applies here too.
+ */
+
+/**
+ * Why a backend did not start: it handed over something that is no certificate and was therefore terminated, or it never became reachable
+ * for any other reason.
+ *
+ * @typedef {'invalid-certificate' | 'unreachable'} BackendStartFailure
  */
 
 /**
  * What a start attempt says about the database it was made against. `startedFrom` is the state read *before* the
  * password was applied, which is what a failed start has to be routed on (epic ADR-003).
  *
- * @typedef {{reachable: boolean, startedFrom: AuthState}} BackendStartOutcome
+ * @typedef {{reachable: true, startedFrom: AuthState}
+ *   | {reachable: false, startedFrom: AuthState, failure: BackendStartFailure}} BackendStartOutcome
  */
 
 /**
@@ -36,6 +49,9 @@ const {jvmEnvironment} = require('../java/jvm-environment.js');
  * @type {number}
  */
 const LOG_FILE_MODE = 0o600;
+
+/** @type {string} the media type of the block a backend hands over its certificate in */
+const CERTIFICATE_TYPE = 'application/pem-certificate-chain';
 
 /**
  * How long a backend gets to shut down after its stdin was closed, before it is killed.
@@ -60,8 +76,8 @@ const SHUTDOWN_TIMEOUT_MILLISECONDS = 10_000;
  *
  * @typedef {Object} SpawnedBackendProcess
  * @property {(event: 'exit' | 'error' | 'close', listener: () => void) => void} on
- * @property {{pipe: (destination: import('node:fs').WriteStream, options: {end: boolean}) => void}} stdout
- * @property {{pipe: (destination: import('node:fs').WriteStream, options: {end: boolean}) => void}} stderr
+ * @property {Pick<import('node:stream').Readable, 'pipe'>} stdout
+ * @property {Pick<import('node:stream').Readable, 'pipe' | 'resume'>} stderr
  * @property {(signal: NodeJS.Signals) => void} kill
  * @property {BackendStdin} stdin
  */
@@ -75,16 +91,20 @@ const SHUTDOWN_TIMEOUT_MILLISECONDS = 10_000;
  * @property {TraQuityConfig} config read live at spawn time
  * @property {Pick<AuthRegistry, 'recordProvenStart' | 'stateOf'>} authRegistry
  * @property {BackendReachability} backendReachability
+ * @property {Pick<BackendTrust, 'trust' | 'revoke'>} backendTrust
  * @property {BackendLogFileSystem} logFileSystem
  * @property {string} logPath
  * @property {(milliseconds: number) => Promise<void>} delay
+ * @property {(message: string) => void} log
  * @property {Pick<Console, 'error'>} [logger]
  */
 
 /**
  * @typedef {Object} BackendProcess
- * @property {(password: string) => Promise<BackendStartOutcome>} start
- * @property {() => Promise<void>} stop
+ * @property {(password: string) => Promise<BackendStartOutcome>} start waits for a backend that is still being stopped, and rejects if one
+ *   is running or starting
+ * @property {() => Promise<void>} stop asks the running backend to shut down, and resolves once it exited or was killed for taking longer
+ *   than `SHUTDOWN_TIMEOUT_MILLISECONDS`. Resolves immediately if none is running.
  */
 
 /**
@@ -92,7 +112,9 @@ const SHUTDOWN_TIMEOUT_MILLISECONDS = 10_000;
  * @returns {BackendProcess}
  */
 function createBackendProcess(options) {
-  const {spawn, resolveJava, backendPath, config, authRegistry, backendReachability, logFileSystem, logPath, delay} = options;
+  const {
+    spawn, resolveJava, backendPath, config, authRegistry, backendReachability, backendTrust, logFileSystem, logPath, delay, log
+  } = options;
   const logger = options.logger ?? console;
 
   /** @type {SpawnedBackendProcess | null} */
@@ -103,13 +125,30 @@ function createBackendProcess(options) {
   // orphaned, with nothing holding a reference `stop()` could reach.
   let starting = false;
 
+  /** @type {Promise<void> | null} the stop in progress */
+  let stopping = null;
+
   /**
-   * Whether a backend is running or on its way up - both refuse a further start.
+   * Whether a backend is running or on its way up - both refuse a further start. One that is being stopped is neither.
    *
    * @returns {boolean}
    */
   function isRunning() {
-    return starting || child != null;
+    return starting || (child != null && stopping == null);
+  }
+
+  /**
+   * Forgets a backend that ended, and the trust in it. Does nothing for one that was already forgotten: by then the trust belongs to the
+   * backend started after it.
+   *
+   * @param {SpawnedBackendProcess} spawnedProcess
+   * @returns {void}
+   */
+  function forget(spawnedProcess) {
+    if (child === spawnedProcess) {
+      child = null;
+      backendTrust.revoke();
+    }
   }
 
   /**
@@ -136,13 +175,11 @@ function createBackendProcess(options) {
    * Returns synchronously, and the start deliberately does not await the write: a child that never drains would
    * otherwise stall `start` before the reachability poll - the one place a failed start is decided - ever gets to run.
    *
-   * @param {Pick<SpawnedBackendProcess, 'stdin'>} spawnedProcess
+   * @param {BackendStdin} stdin
    * @param {string} password
    * @returns {void}
    */
-  function handOverPassword(spawnedProcess, password) {
-    const stdin = spawnedProcess.stdin;
-
+  function handOverPassword(stdin, password) {
     // a JVM that died before reading (unusable java, corrupt jar) makes the write fail with EPIPE; an unhandled `error`
     // event on the stream would take the main process down with it. The message never carries the payload.
     stdin.on('error', (error) => logger.error('Failed to hand the database password to the backend:', error.message));
@@ -164,40 +201,60 @@ function createBackendProcess(options) {
     starting = true;
 
     try {
+      // until it is gone, a backend being stopped holds the port and the database file the next one needs
+      await stopping;
       /** @type {string | null} */
       const databasePath = config.env.TQ_DB_FILE_PATH ?? null;
       /** @type {AuthState} */
       const startedFrom = databasePath == null ? 'pending' : authRegistry.stateOf(databasePath);
       /** @type {string | null} */
       const java = await resolveJava();
+
       if (java == null) {
-        logToFile('No Java runtime resolved; backend not started.');
-        return {reachable: false, startedFrom};
+        log('[backend] No Java runtime resolved; backend not started.');
+        return {
+          reachable: false,
+          startedFrom,
+          failure: 'unreachable'
+        };
       }
+
       /** @type {SpawnedBackendProcess} */
       const spawnedProcess = spawn(java, ['-jar', backendPath], {env: backendEnvironment()});
       child = spawnedProcess;
+      /** @type {BackendStartFailure} */
+      let failure = 'unreachable';
 
-      /**
-       * @returns {void}
-       */
-      function forget() {
-        if (child === spawnedProcess) {
-          child = null;
+      spawnedProcess.on('exit', () => forget(spawnedProcess));
+      spawnedProcess.on('error', () => forget(spawnedProcess));
+      handOverPassword(spawnedProcess.stdin, password);
+      readOutput(spawnedProcess, certificate => {
+        // output may still arrive after the process ended, when the trust is no longer this backend's to set
+        if (child !== spawnedProcess || backendTrust.trust(certificate)) {
+          return;
         }
-      }
-
-      spawnedProcess.on('exit', forget);
-      spawnedProcess.on('error', forget);
-      handOverPassword(spawnedProcess, password);
-      pipeLog(spawnedProcess);
+        log('[backend] The backend handed over something that is no certificate. It is not trusted and gets terminated.');
+        failure = 'invalid-certificate';
+        void stop();
+      });
 
       // a backend that answers proves the H2 file was decrypted with this password - and only then is it recorded
       const reachable = await backendReachability.waitUntilReachable(spawnedProcess);
-      if (reachable && databasePath != null) {
+      if (!reachable) {
+        return {
+          reachable,
+          startedFrom,
+          failure
+        };
+      }
+
+      if (databasePath != null) {
         authRegistry.recordProvenStart(databasePath, password);
       }
-      return {reachable, startedFrom};
+      return {
+        reachable,
+        startedFrom
+      };
     } finally {
       // a start that got as far as a running child leaves `child` to answer `isRunning`; a failed one has already
       // cleared it from the child's own `exit`/`error`, so a later start never finds a stale one
@@ -206,50 +263,58 @@ function createBackendProcess(options) {
   }
 
   /**
-   * @param {string} message
-   * @returns {void}
-   */
-  function logToFile(message) {
-    try {
-      const logStream = logFileSystem.createWriteStream(logPath, {flags: 'a', mode: LOG_FILE_MODE});
-      logStream.on('error', (error) => logger.error(`Failed to write to ${logPath}:`, error));
-      logStream.end(`${message}\n`);
-    } catch (error) {
-      logger.error(`Failed to write to ${logPath}:`, error);
-    }
-  }
-
-  /**
+   * Writes the output of a backend to the log file, except for the blocks in it. A log file that cannot be written does not stop the
+   * reading: the backend would block on a full pipe, and its certificate might never arrive.
+   *
    * @param {SpawnedBackendProcess} spawnedProcess
+   * @param {(certificate: string) => void} onCertificate called at most once, with what the backend handed over as its certificate
    * @returns {void}
    */
-  function pipeLog(spawnedProcess) {
+  function readOutput(spawnedProcess, onCertificate) {
+    const channel = createStdoutChannel(new Map([[CERTIFICATE_TYPE, onCertificate]]));
+    spawnedProcess.stdout.pipe(channel, {end: false});
+    // both output streams have ended by then, so ending the channel, and the log stream with it, loses nothing
+    spawnedProcess.on('close', () => channel.end());
+
+    /**
+     * @param {unknown} error
+     * @returns {void}
+     */
+    function discardLog(error) {
+      logger.error(`Failed to write backend log to ${logPath}:`, error);
+      channel.resume();
+      spawnedProcess.stderr.resume();
+    }
+
     try {
       /** @type {import('node:fs').WriteStream} */
       const logStream = logFileSystem.createWriteStream(logPath, {flags: 'a', mode: LOG_FILE_MODE});
-      logStream.on('error', (error) => logger.error(`Failed to write backend log to ${logPath}:`, error));
-      spawnedProcess.stdout.pipe(logStream, {end: false});
+      logStream.on('error', discardLog);
+      channel.pipe(logStream);
       spawnedProcess.stderr.pipe(logStream, {end: false});
-      spawnedProcess.on('close', () => logStream.end());
     } catch (error) {
-      logger.error(`Failed to set up backend logging at ${logPath}:`, error);
+      discardLog(error);
     }
   }
 
   /**
-   * Asks the running backend to shut down and resolves once it exited or was killed for taking longer than `SHUTDOWN_TIMEOUT_MILLISECONDS`.
-   * Resolves immediately when no child is running. The child is forgotten up front, so a later start spawns a new one either way.
-   *
    * @returns {Promise<void>}
    */
-  async function stop() {
-    /** @type {SpawnedBackendProcess | null} */
-    const runningChild = child;
-    if (runningChild == null) {
-      return;
+  function stop() {
+    if (child == null) {
+      return Promise.resolve();
     }
-    child = null;
+    stopping ??= shutDown(child).finally(() => {
+      stopping = null;
+    });
+    return stopping;
+  }
 
+  /**
+   * @param {SpawnedBackendProcess} runningChild
+   * @returns {Promise<void>}
+   */
+  async function shutDown(runningChild) {
     /** @type {Promise<'exited'>} */
     const exited = new Promise(resolve => runningChild.on('exit', () => resolve('exited')));
     runningChild.stdin.end();
@@ -259,6 +324,7 @@ function createBackendProcess(options) {
     if (outcome === 'timeout') {
       runningChild.kill('SIGKILL');
     }
+    forget(runningChild);
   }
 
   return {start, stop};

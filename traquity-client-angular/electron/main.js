@@ -5,6 +5,7 @@ const spawnSync = require('child_process').spawnSync;
 const path = require('path');
 const fs = require('fs');
 const os = require('os');
+const https = require('https');
 const {createConfigFile} = require('./config/config-file.js');
 const {createAuthRegistry} = require('./config/auth-registry.js');
 const {createAiRegistry} = require('./ai/ai-registry.js');
@@ -20,8 +21,10 @@ const {createConfigurationWriter} = require('./config/configuration-writer.js');
 const {createConfigureOnNextStart} = require('./config/configure-on-next-start.js');
 const {createRestartIntoConfiguration} = require('./app/restart-into-configuration.js');
 const {createShutDown} = require('./app/shut-down.js');
-const {BACKEND_PID_URL, createBackendReachability} = require('./backend/backend-reachable.js');
+const {createBackendReachability} = require('./backend/backend-reachable.js');
 const {createBackendProcess} = require('./backend/backend-process.js');
+const {createBackendTrust} = require('./backend/backend-trust.js');
+const {fetchPid} = require('./backend/fetch-pid.js');
 const {createDatabaseDialogs} = require('./window/database-dialogs.js');
 const {createJavaDialogs} = require('./window/java-dialogs.js');
 const {createAiDialogs} = require('./window/ai-dialogs.js');
@@ -100,9 +103,15 @@ const transactionExtractor = createTransactionExtractor({
 });
 const configurationWriter = createConfigurationWriter({configFile, config, authRegistry});
 const configureOnNextStart = createConfigureOnNextStart({configFile, config});
+const backendTrust = createBackendTrust({
+  state: {certificate: null},
+  log: logFile.write
+});
 const backendReachability = createBackendReachability({
-  fetchPid: fetchBackendPid,
-  delay
+  trustedCertificate: backendTrust.trustedCertificate,
+  fetchPid: certificate => fetchPid(certificate, https.request),
+  delay,
+  log: logFile.write
 });
 const databaseDialogs = createDatabaseDialogs({
   dialog,
@@ -149,9 +158,11 @@ const backendProcess = createBackendProcess({
   config,
   authRegistry,
   backendReachability,
+  backendTrust,
   logFileSystem: fs,
   logPath,
-  delay
+  delay,
+  log: logFile.write
 });
 
 const updateBridge = createUpdateBridge({
@@ -439,19 +450,6 @@ function removePreviousLog() {
 }
 
 /**
- * @returns {Promise<boolean>}
- */
-async function fetchBackendPid() {
-  try {
-    /** @type {Response} */
-    const response = await fetch(BACKEND_PID_URL);
-    return response.status === 200;
-  } catch {
-    return false;
-  }
-}
-
-/**
  * @param {number} milliseconds
  * @returns {Promise<void>}
  */
@@ -505,6 +503,15 @@ app.on('ready', () => {
   }).register();
   updateBridge.register();
   createMainWindow();
+});
+
+// A connection is refused unless the default is prevented. This has to be the event of `app`: calling back from within the same event of a
+// `webContents` crashes Electron 45.
+app.on('certificate-error', (event, _webContents, url, _error, certificate, callback) => {
+  if (backendTrust.accepts(url, certificate.data)) {
+    event.preventDefault();
+    callback(true);
+  }
 });
 
 app.on('window-all-closed', () => app.quit());

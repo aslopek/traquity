@@ -88,6 +88,7 @@ needs to be ensured that no secrets leak into the log file or other places.
 - Nothing inside a block ever reaches a log: the backend never logs it, and the app writes neither the block's lines nor its markers to
   `traquity.log`.
 - A block of a media type the app does not know is discarded.
+- A block larger than the app allows is discarded, so one without an end marker cannot fill up the memory.
 - The backend writes every block before it reads any data, from the database or from a third party.
 
 **Rationale:** Markers free the backend from handing over before anything else writes: a handover can follow the banner and the first log
