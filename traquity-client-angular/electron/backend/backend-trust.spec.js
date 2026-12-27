@@ -7,6 +7,7 @@ const {certificateVerdict, createBackendTrust} = require('./backend-trust.js');
 
 describe('backendTrust', () => {
   const apiUrl = 'https://127.0.0.1:23726/admin/pid';
+  const databaseConsoleUrl = 'https://127.0.0.1:29232/login.jsp';
 
   /** @type {BackendTrustState} */
   let state;
@@ -73,7 +74,7 @@ describe('backendTrust', () => {
     it.each([
       ['the API', apiUrl],
       ['a WebSocket of the API', 'wss://127.0.0.1:23726/'],
-      ['the database console', 'https://127.0.0.1:29232/login.jsp']
+      ['the database console', databaseConsoleUrl]
     ])('accepts the trusted certificate for %s', (_description, url) => {
       expect(backendTrust.accepts(url, CERTIFICATE)).toBe(true);
     });
@@ -87,8 +88,11 @@ describe('backendTrust', () => {
       expect(backendTrust.accepts(url, CERTIFICATE)).toBe(false);
     });
 
-    it('refuses another certificate', () => {
-      expect(backendTrust.accepts(apiUrl, OTHER_CERTIFICATE)).toBe(false);
+    it.each([
+      ['the API', apiUrl],
+      ['the database console', databaseConsoleUrl]
+    ])('refuses another certificate for %s', (_description, url) => {
+      expect(backendTrust.accepts(url, OTHER_CERTIFICATE)).toBe(false);
     });
 
     it('refuses something that is no certificate', () => {
