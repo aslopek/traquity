@@ -3,6 +3,8 @@ package de.as.traquity.portfolio.transaction;
 import static de.as.traquity.common.pagination.PaginationUtils.getPageNumber;
 import static de.as.traquity.common.pagination.PaginationUtils.getPageSize;
 
+import de.as.traquity.common.authorization.CanReadTransactions;
+import de.as.traquity.common.authorization.CanWriteTransactions;
 import de.as.traquity.common.error.BadRequestException;
 import de.as.traquity.common.pagination.PageContainer;
 import de.as.traquity.portfolio.transaction.api.controller.TransactionApiDelegate;
@@ -30,6 +32,7 @@ class TransactionController implements TransactionApiDelegate {
   private final TransactionService transactionService;
 
   @Override
+  @CanWriteTransactions
   public ResponseEntity<TransactionReadDto> createTransaction(Long portfolioId, TransactionCreateDto transactionCreateDto) {
     Transaction transaction =
         transactionService.createTransaction(portfolioId, transactionMapper.fromCreateDto(transactionCreateDto));
@@ -40,6 +43,7 @@ class TransactionController implements TransactionApiDelegate {
   }
 
   @Override
+  @CanReadTransactions
   public ResponseEntity<TransactionReadDto> getTransaction(Long portfolioId, Long transactionId) {
     Transaction transaction = transactionService.getTransactions(portfolioId, transactionId);
     TransactionReadDto responseBody = transactionMapper.toDto(transaction);
@@ -47,6 +51,7 @@ class TransactionController implements TransactionApiDelegate {
   }
 
   @Override
+  @CanReadTransactions
   public ResponseEntity<PaginatedTransactionReadDto> getTransactions(Long portfolioId, Integer page, Integer pageSize,
                                                                      SortOrderDto order,
                                                                      List<TransactionTypeDto> transactionTypes,
@@ -71,6 +76,7 @@ class TransactionController implements TransactionApiDelegate {
   }
 
   @Override
+  @CanWriteTransactions
   public ResponseEntity<TransactionReadDto> updateTransaction(Long portfolioId, Long transactionId,
                                                               TransactionUpdateDto transactionUpdateDto) {
     Transaction transaction = transactionMapper.fromUpdateDto(transactionUpdateDto);
@@ -82,6 +88,7 @@ class TransactionController implements TransactionApiDelegate {
   }
 
   @Override
+  @CanWriteTransactions
   public ResponseEntity<Void> deleteTransaction(Long portfolioId, Long transactionId) {
     transactionService.deleteTransaction(portfolioId, transactionId);
     return ResponseEntity.noContent().build();

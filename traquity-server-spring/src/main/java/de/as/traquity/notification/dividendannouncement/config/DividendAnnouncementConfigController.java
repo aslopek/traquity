@@ -1,5 +1,7 @@
 package de.as.traquity.notification.dividendannouncement.config;
 
+import de.as.traquity.common.authorization.CanReadDividendAnnouncements;
+import de.as.traquity.common.authorization.CanWriteDividendAnnouncements;
 import de.as.traquity.notification.dividendannouncement.api.controller.DividendAnnouncementConfigApiDelegate;
 import de.as.traquity.notification.dividendannouncement.api.model.DividendAnnouncementConfigCreateDto;
 import de.as.traquity.notification.dividendannouncement.api.model.DividendAnnouncementConfigReadDto;
@@ -20,6 +22,7 @@ class DividendAnnouncementConfigController implements DividendAnnouncementConfig
   private final DividendAnnouncementConfigMapper dividendAnnouncementConfigMapper;
 
   @Override
+  @CanWriteDividendAnnouncements
   public ResponseEntity<DividendAnnouncementConfigReadDto> createDividendAnnouncementConfig(Long securityId,
                                                                                             DividendAnnouncementConfigCreateDto dividendAnnouncementConfigCreateDto) {
     DividendAnnouncementConfig newConfig =
@@ -32,12 +35,14 @@ class DividendAnnouncementConfigController implements DividendAnnouncementConfig
   }
 
   @Override
+  @CanWriteDividendAnnouncements
   public ResponseEntity<Void> deleteDividendAnnouncementConfig(Long securityId) {
     dividendAnnouncementConfigService.deleteDividendAnnouncementConfig(securityId);
     return ResponseEntity.noContent().build();
   }
 
   @Override
+  @CanReadDividendAnnouncements
   public ResponseEntity<DividendAnnouncementConfigReadDto> getDividendAnnouncementConfig(Long securityId) {
     DividendAnnouncementConfig config = dividendAnnouncementConfigService.getDividendAnnouncementConfig(securityId);
     DividendAnnouncementConfigReadDto responseBody = dividendAnnouncementConfigMapper.toDto(config);
@@ -45,6 +50,7 @@ class DividendAnnouncementConfigController implements DividendAnnouncementConfig
   }
 
   @Override
+  @CanReadDividendAnnouncements
   public ResponseEntity<List<DividendAnnouncementConfigReadDto>> getDividendAnnouncementConfigs() {
     List<DividendAnnouncementConfigReadDto> responseBody =
         dividendAnnouncementConfigService.getDividendAnnouncementConfigs().stream()
@@ -53,6 +59,7 @@ class DividendAnnouncementConfigController implements DividendAnnouncementConfig
   }
 
   @Override
+  @CanWriteDividendAnnouncements
   public ResponseEntity<DividendAnnouncementConfigReadDto> updateDividendAnnouncementConfig(Long securityId,
                                                                                             DividendAnnouncementConfigUpdateDto dividendAnnouncementConfigUpdateDto) {
     DividendAnnouncementConfig config =

@@ -6,6 +6,7 @@ import {WritableSignalStore} from '../../../../common/types/signal-store.type';
 import {StartupBridgeService} from '../../../../bridge/startup-bridge.service';
 import {BackendStartOutcome} from '../../../../bridge/startup-bridge.type';
 import {AppState} from '../../../../store/app.state';
+import {BackendTokenService} from '../../backend-token.service';
 import {applyStartOutcome} from '../methods/apply-start-outcome';
 import {enterBooting} from '../methods/enter-booting';
 import {StartupComputed, StartupStoreState} from '../startup.store';
@@ -13,14 +14,16 @@ import {StartupComputed, StartupStoreState} from '../startup.store';
 export function startBackend(signalStore: WritableSignalStore<StartupStoreState, StartupComputed>,
                              bridge: Pick<StartupBridgeService, 'startBackend'>,
                              router: Pick<Router, 'navigate'>,
-                             globalStore: Store<AppState>): RxMethod<string> {
-  return rxMethod<string>(startBackendPipe(signalStore, bridge, router, globalStore));
+                             globalStore: Store<AppState>,
+                             backendToken: Pick<BackendTokenService, 'set'>): RxMethod<string> {
+  return rxMethod<string>(startBackendPipe(signalStore, bridge, router, globalStore, backendToken));
 }
 
 export function startBackendPipe(signalStore: WritableSignalStore<StartupStoreState, StartupComputed>,
                                  bridge: Pick<StartupBridgeService, 'startBackend'>,
                                  router: Pick<Router, 'navigate'>,
-                                 globalStore: Store<AppState>):
+                                 globalStore: Store<AppState>,
+                                 backendToken: Pick<BackendTokenService, 'set'>):
   (source$: Observable<string>) => Observable<BackendStartOutcome> {
   return pipe(
     tap((): void => enterBooting(signalStore, router)),
@@ -31,6 +34,6 @@ export function startBackendPipe(signalStore: WritableSignalStore<StartupStoreSt
         return EMPTY;
       })
     )),
-    tap((outcome: BackendStartOutcome): void => applyStartOutcome(signalStore, router, globalStore, outcome))
+    tap((outcome: BackendStartOutcome): void => applyStartOutcome(signalStore, router, globalStore, backendToken, outcome))
   );
 }

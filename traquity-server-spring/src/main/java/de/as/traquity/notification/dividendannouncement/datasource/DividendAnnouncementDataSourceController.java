@@ -1,5 +1,7 @@
 package de.as.traquity.notification.dividendannouncement.datasource;
 
+import de.as.traquity.common.authorization.CanReadDividendAnnouncements;
+import de.as.traquity.common.authorization.CanWriteDividendAnnouncements;
 import de.as.traquity.notification.dividendannouncement.api.controller.DividendAnnouncementDataSourceApiDelegate;
 import de.as.traquity.notification.dividendannouncement.api.model.DividendAnnouncementDataSourceCreateDto;
 import de.as.traquity.notification.dividendannouncement.api.model.DividendAnnouncementDataSourceReadDto;
@@ -20,6 +22,7 @@ class DividendAnnouncementDataSourceController implements DividendAnnouncementDa
   private final DividendAnnouncementDataSourceMapper dividendAnnouncementDataSourceMapper;
 
   @Override
+  @CanWriteDividendAnnouncements
   public ResponseEntity<DividendAnnouncementDataSourceReadDto> createDividendAnnouncementDataSource(
       DividendAnnouncementDataSourceCreateDto dividendAnnouncementDataSourceCreateDto) {
     DividendAnnouncementDataSource dataSource =
@@ -31,6 +34,7 @@ class DividendAnnouncementDataSourceController implements DividendAnnouncementDa
   }
 
   @Override
+  @CanWriteDividendAnnouncements
   public ResponseEntity<DividendAnnouncementDataSourceReadDto> updateDividendAnnouncementDataSource(Long id,
                                                                                                     DividendAnnouncementDataSourceUpdateDto dividendAnnouncementDataSourceUpdateDto) {
     DividendAnnouncementDataSource dataSource =
@@ -42,12 +46,14 @@ class DividendAnnouncementDataSourceController implements DividendAnnouncementDa
   }
 
   @Override
+  @CanWriteDividendAnnouncements
   public ResponseEntity<Void> deleteDividendAnnouncementDataSource(Long id) {
     dividendAnnouncementDataSourceService.deleteDataSource(id);
     return ResponseEntity.noContent().build();
   }
 
   @Override
+  @CanReadDividendAnnouncements
   public ResponseEntity<List<DividendAnnouncementDataSourceReadDto>> getDividendAnnouncementDataSources() {
     List<DividendAnnouncementDataSourceReadDto> responseBody =
         dividendAnnouncementDataSourceService.getDataSources().stream().map(dividendAnnouncementDataSourceMapper::toDto)

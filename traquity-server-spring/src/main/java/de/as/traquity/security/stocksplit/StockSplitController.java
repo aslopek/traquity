@@ -1,5 +1,7 @@
 package de.as.traquity.security.stocksplit;
 
+import de.as.traquity.common.authorization.CanReadSecurities;
+import de.as.traquity.common.authorization.CanWriteSecurities;
 import de.as.traquity.security.api.controller.StockSplitApiDelegate;
 import de.as.traquity.security.api.model.StockSplitDto;
 import java.net.URI;
@@ -18,6 +20,7 @@ class StockSplitController implements StockSplitApiDelegate {
   private final StockSplitMapper stockSplitMapper;
 
   @Override
+  @CanWriteSecurities
   public ResponseEntity<StockSplitDto> createStockSplit(Long id, Boolean updateTransactions,
                                                         Boolean updateHistoricalPrices, StockSplitDto stockSplitDto) {
     StockSplit stockSplit = stockSplitMapper.fromDto(stockSplitDto);
@@ -28,6 +31,7 @@ class StockSplitController implements StockSplitApiDelegate {
   }
 
   @Override
+  @CanReadSecurities
   public ResponseEntity<List<StockSplitDto>> getStockSplits(Long id) {
     List<StockSplit> splits = stockSplitService.getStockSplits(id);
     List<StockSplitDto> responseBody = splits.stream().map(stockSplitMapper::toDto).toList();

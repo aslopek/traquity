@@ -1,5 +1,7 @@
 package de.as.traquity.price.security.historical.datasource;
 
+import de.as.traquity.common.authorization.CanReadHistoricalSecurityPrices;
+import de.as.traquity.common.authorization.CanWriteHistoricalSecurityPrices;
 import de.as.traquity.price.security.historical.api.controller.HistoricalSecurityPriceDataSourceApiDelegate;
 import de.as.traquity.price.security.historical.api.model.HistoricalSecurityPriceDataSourceCreateDto;
 import de.as.traquity.price.security.historical.api.model.HistoricalSecurityPriceDataSourceReadDto;
@@ -20,6 +22,7 @@ class HistoricalSecurityPriceDataSourceController implements HistoricalSecurityP
   private final HistoricalSecurityPriceDataSourceMapper mapper;
 
   @Override
+  @CanWriteHistoricalSecurityPrices
   public ResponseEntity<HistoricalSecurityPriceDataSourceReadDto> createHistoricalSecurityPriceDataSource(
       HistoricalSecurityPriceDataSourceCreateDto historicalSecurityPriceDataSourceCreateDto) {
     HistoricalSecurityPriceDataSource dataSource = mapper.fromCreateDto(historicalSecurityPriceDataSourceCreateDto);
@@ -30,12 +33,14 @@ class HistoricalSecurityPriceDataSourceController implements HistoricalSecurityP
   }
 
   @Override
+  @CanWriteHistoricalSecurityPrices
   public ResponseEntity<Void> deleteHistoricalSecurityPriceDataSource(Long id) {
     service.deleteDataSource(id);
     return ResponseEntity.noContent().build();
   }
 
   @Override
+  @CanReadHistoricalSecurityPrices
   public ResponseEntity<List<HistoricalSecurityPriceDataSourceReadDto>> getHistoricalSecurityPriceDataSources() {
     List<HistoricalSecurityPriceDataSourceReadDto> responseBody = service.getDataSources().stream()
         .map(mapper::toDto)
@@ -44,6 +49,7 @@ class HistoricalSecurityPriceDataSourceController implements HistoricalSecurityP
   }
 
   @Override
+  @CanWriteHistoricalSecurityPrices
   public ResponseEntity<HistoricalSecurityPriceDataSourceReadDto> updateHistoricalSecurityPriceDataSource(
       Long id, HistoricalSecurityPriceDataSourceUpdateDto historicalSecurityPriceDataSourceUpdateDto) {
     HistoricalSecurityPriceDataSource dataSource = mapper.fromUpdateDto(historicalSecurityPriceDataSourceUpdateDto);

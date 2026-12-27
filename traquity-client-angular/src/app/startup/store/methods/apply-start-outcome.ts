@@ -5,18 +5,28 @@ import {WritableSignalStore} from '../../../../common/types/signal-store.type';
 import {BackendStartOutcome} from '../../../../bridge/startup-bridge.type';
 import {AppActions} from '../../../../store/app.actions';
 import {AppState} from '../../../../store/app.state';
+import {BackendTokenService} from '../../backend-token.service';
 import {phaseAfterFailedStart, startupRouteFor} from '../routing/startup-route';
 import {StartupComputed, StartupPhase, StartupStoreState} from '../startup.store';
 
 /**
- * A reachable outcome initializes the global store. It doesn't change the phase and doesn't navigate. A failed start routes on the state it
- * was started from and on why it failed, and is the only thing that ever sets `startFailed`.
+ * Applies the outcome of a backend start. A reachable outcome passes its token to `backendToken` before it initializes the global store. It
+ * leaves the startup state and the route unchanged. An unreachable outcome sets the phase and `startFailed`. It navigates if the phase has
+ * a route.
+ *
+ * @param signalStore the startup state to update
+ * @param router the router to navigate with
+ * @param globalStore the store to initialize
+ * @param backendToken the service that holds the token
+ * @param outcome the outcome to apply
  */
 export function applyStartOutcome(signalStore: WritableSignalStore<StartupStoreState, StartupComputed>,
                                   router: Pick<Router, 'navigate'>,
                                   globalStore: Store<AppState>,
+                                  backendToken: Pick<BackendTokenService, 'set'>,
                                   outcome: BackendStartOutcome): void {
   if (outcome.reachable) {
+    backendToken.set(outcome.token);
     globalStore.dispatch(AppActions.initialize());
     return;
   }

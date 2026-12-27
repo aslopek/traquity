@@ -1,5 +1,7 @@
 package de.as.traquity.portfolio;
 
+import de.as.traquity.common.authorization.CanReadPortfolios;
+import de.as.traquity.common.authorization.CanWritePortfolios;
 import de.as.traquity.portfolio.api.controller.PortfolioApiDelegate;
 import de.as.traquity.portfolio.api.model.PortfolioCreateDto;
 import de.as.traquity.portfolio.api.model.PortfolioReadDto;
@@ -20,6 +22,7 @@ class PortfolioController implements PortfolioApiDelegate {
   private final PortfolioMapper portfolioMapper;
 
   @Override
+  @CanWritePortfolios
   public ResponseEntity<PortfolioReadDto> createPortfolio(PortfolioCreateDto portfolioCreateDto) {
     Portfolio portfolio = portfolioService.createPortfolio(portfolioCreateDto.getName(), portfolioCreateDto.getCurrency());
     PortfolioReadDto responseBody = portfolioMapper.toDto(portfolio);
@@ -28,6 +31,7 @@ class PortfolioController implements PortfolioApiDelegate {
   }
 
   @Override
+  @CanReadPortfolios
   public ResponseEntity<List<PortfolioReadDto>> getPortfolios() {
     List<Portfolio> portfolios = portfolioService.getPortfolios();
     List<PortfolioReadDto> responseBody = portfolios.stream().map(portfolioMapper::toDto).toList();
@@ -38,6 +42,7 @@ class PortfolioController implements PortfolioApiDelegate {
   }
 
   @Override
+  @CanReadPortfolios
   public ResponseEntity<PortfolioReadDto> getPortfolio(Long id) {
     Portfolio portfolio = portfolioService.getPortfolio(id);
     PortfolioReadDto responseBody = portfolioMapper.toDto(portfolio);
@@ -48,6 +53,7 @@ class PortfolioController implements PortfolioApiDelegate {
   }
 
   @Override
+  @CanWritePortfolios
   public ResponseEntity<PortfolioReadDto> updatePortfolio(Long id, PortfolioUpdateDto portfolioUpdateDto) {
     Portfolio portfolio = portfolioService.updatePortfolio(id, portfolioUpdateDto.getName(), portfolioUpdateDto.getCurrency(),
         portfolioUpdateDto.getVersion());
@@ -57,6 +63,7 @@ class PortfolioController implements PortfolioApiDelegate {
   }
 
   @Override
+  @CanWritePortfolios
   public ResponseEntity<Void> deletePortfolio(Long id) {
     portfolioService.deletePortfolio(id);
     return ResponseEntity.noContent().build();
