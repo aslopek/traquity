@@ -1,5 +1,6 @@
 import {EnvironmentProviders} from '@angular/core';
 import {provideApi as provideAdminApi} from '../gen/api/admin';
+import {provideApi as provideAuthorizationApi} from '../gen/api/authorization';
 import {provideApi as provideConfigurationApi} from '../gen/api/configuration';
 import {provideApi as provideSecurityGroupApi} from '../gen/api/configuration-security-group';
 import {provideApi as provideHistoricalSecurityPriceApi} from '../gen/api/historical-security-price';
@@ -21,6 +22,7 @@ const proxiedPath: string = '/api';
  */
 export const apiAddressProviders: readonly EnvironmentProviders[] = [
   provideAdminApi(proxiedPath),
+  provideAuthorizationApi(proxiedPath),
   provideConfigurationApi(proxiedPath),
   provideSecurityGroupApi(proxiedPath),
   provideHistoricalSecurityPriceApi(proxiedPath),
