@@ -5,6 +5,7 @@ import {Action, Store} from '@ngrx/store';
 import {AuthState, BackendStartFailure, BackendStartOutcome} from '../../../../bridge/startup-bridge.type';
 import {AppActions} from '../../../../store/app.actions';
 import {AppState} from '../../../../store/app.state';
+import {BackendTokenService} from '../../backend-token.service';
 import {phaseAfterFailedStart, startupRouteFor} from '../routing/startup-route';
 import {initialState, StartupPhase, StartupStoreState} from '../startup.store';
 import {applyStartOutcome} from './apply-start-outcome';
@@ -23,6 +24,8 @@ describe('applyStartOutcome', (): void => {
   let router: Pick<Router, 'navigate'>;
   let dispatch: jest.Mock<(action: Action) => void>;
   let globalStore: Store<AppState>;
+  let setToken: jest.Mock<BackendTokenService['set']>;
+  let backendToken: Pick<BackendTokenService, 'set'>;
   let outcome: BackendStartOutcome;
   let phaseAfterFailedStartMock: jest.Mock<PhaseAfterFailedStart>;
   let startupRouteForMock: jest.Mock<StartupRouteFor>;
@@ -37,9 +40,13 @@ describe('applyStartOutcome', (): void => {
       dispatch: dispatch as unknown as Store<AppState>['dispatch']
     } as Store<AppState>;
 
+    setToken = jest.fn<BackendTokenService['set']>();
+    backendToken = {set: setToken};
+
     outcome = {
       reachable: true,
-      startedFrom: 'pending'
+      startedFrom: 'pending',
+      token: 'token'
     };
 
     phaseAfterFailedStartMock = phaseAfterFailedStart as jest.Mock<PhaseAfterFailedStart>;
@@ -50,15 +57,18 @@ describe('applyStartOutcome', (): void => {
     startupRouteForMock.mockReturnValue('/unlock');
   });
 
-  it('initializes the global store when the outcome is reachable', (): void => {
-    applyStartOutcome(store, router, globalStore, outcome);
+  it('sets the token and then initializes the global store when the outcome is reachable', (): void => {
+    applyStartOutcome(store, router, globalStore, backendToken, outcome);
 
+    expect(setToken).toHaveBeenCalledTimes(1);
+    expect(setToken).toHaveBeenCalledWith('token');
     expect(dispatch).toHaveBeenCalledTimes(1);
     expect(dispatch).toHaveBeenCalledWith(AppActions.initialize());
+    expect(setToken.mock.invocationCallOrder[0]).toBeLessThan(dispatch.mock.invocationCallOrder[0]);
   });
 
   it('keeps the phase and navigates nowhere when the outcome is reachable', (): void => {
-    applyStartOutcome(store, router, globalStore, outcome);
+    applyStartOutcome(store, router, globalStore, backendToken, outcome);
 
     expect(getState(store)).toEqual(initialState);
     expect(phaseAfterFailedStartMock).not.toHaveBeenCalled();
@@ -70,21 +80,22 @@ describe('applyStartOutcome', (): void => {
       outcome = {
         reachable: false,
         startedFrom: 'scrypt',
-        failure: 'invalid-certificate'
+        failure: 'invalid-handover'
       };
     });
 
     it('enters the phase derived from the state the start was made with and the failure, and marks the start as failed', (): void => {
-      applyStartOutcome(store, router, globalStore, outcome);
+      applyStartOutcome(store, router, globalStore, backendToken, outcome);
 
+      expect(setToken).not.toHaveBeenCalled();
       expect(dispatch).not.toHaveBeenCalled();
       expect(phaseAfterFailedStartMock).toHaveBeenCalledTimes(1);
-      expect(phaseAfterFailedStartMock).toHaveBeenCalledWith('scrypt', 'invalid-certificate');
+      expect(phaseAfterFailedStartMock).toHaveBeenCalledWith('scrypt', 'invalid-handover');
       expect(getState(store)).toEqual({...initialState, phase: 'unlock', startFailed: true}); // unlock is from parent beforeEach()
     });
 
     it('navigates to the route of that phase', (): void => {
-      applyStartOutcome(store, router, globalStore, outcome);
+      applyStartOutcome(store, router, globalStore, backendToken, outcome);
 
       expect(dispatch).not.toHaveBeenCalled();
       expect(startupRouteForMock).toHaveBeenCalledTimes(1);
@@ -96,7 +107,7 @@ describe('applyStartOutcome', (): void => {
     it('navigates nowhere for a phase that has no route', (): void => {
       startupRouteForMock.mockReturnValue(null);
 
-      applyStartOutcome(store, router, globalStore, outcome);
+      applyStartOutcome(store, router, globalStore, backendToken, outcome);
 
       expect(dispatch).not.toHaveBeenCalled();
       expect(getState(store)).toEqual({

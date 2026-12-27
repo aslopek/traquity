@@ -4,7 +4,7 @@ The Spring backend is a single-user process on `127.0.0.1:23726`, spawned by the
 user accounts and no cookies. Its clients are the desktop app and the third-party apps the user registered, and each of them sends a token
 with its requests. Much of what a public web backend has to defend against therefore has no counterpart here, while two things a public
 backend never faces do apply: other programs on the same machine can reach it, and the renderer that calls it is a `file://` page, whose
-`Origin` is the literal string `null`.
+`Origin` is the literal string `null`, or `file://` for images loaded with CORS.
 
 ## ADR-001: CSRF stays disabled; the origin allowlist is what protects state-changing requests
 
@@ -212,12 +212,14 @@ HTTPS on a certificate only the app trusts. The follow-up authorization epic is 
 **Consequences, accepted:**
 
 - This decision needs to be revisited before storing credentials in a cookie, for example a session cookie.
+- Electron adds the token to every image request for a logo in TraQuity's window (ADR-014), including one the framed database console
+  triggers.
 - Browsers can call a `POST` endpoint without a preflight if it has no request body, or accepts `multipart/form-data`,
   `application/x-www-form-urlencoded` or `text/plain`. This decision needs to be revisited before adding one of those.
 - The CodeQL alert `java/spring-disabled-csrf-protection` keeps recurring and is dismissed as a false positive, with a reference to this
   ADR.
 
-## ADR-008: Every request needs a token, and TraQuity's own is created per start and handed over on standard output
+## ADR-008: Every request needs a token
 
 **Status:** ACCEPTED
 
@@ -246,8 +248,8 @@ a message the page sends itself.
 
 **Consequences, accepted:**
 
-- Every request TraQuity sends now has a header that is not CORS-safelisted, so every request is preflighted. The backend lets the browser
-  cache preflight results.
+- Every request the generated clients send now has a header that is not CORS-safelisted, so every one of them is preflighted. The backend
+  lets the browser cache preflight results.
 - A program without a token reads nothing anymore.
 
 ## ADR-009: Authorization is on unless an opt-out switch is exactly `false`
@@ -448,20 +450,27 @@ handed over. A program on the backend's port never receives the token, and a pro
 - TraQuity reconnects when the socket drops and loads the requests still waiting.
 - Third-party apps are unable to use the socket.
 
-## ADR-014: Images from the backend are fetched with the token, never linked by address
+## ADR-014: Electron adds the token to the requests for logos
 
 **Status:** ACCEPTED
 
 **Context:** TraQuity shows security and portfolio logos by pointing an image element at the backend's address. An image element cannot
 send a header.
 
-**Decision:** TraQuity fetches every image from the backend through the generated clients, which send the token, and shows it from a local
-object address. The slice holding the entities keeps one object address per logo, fetches each logo once per run, and replaces and frees
-the address when the logo changes.
+**Decision:** Electron's main process adds the token to the requests image elements send for logos. It covers the two logo addresses of the
+backend only. Every other request gets its token from the generated clients.
 
-**Rationale:** Exempting the logo operations from the token check would let any program list which securities and portfolios exist.
+**Rationale:**
 
-**Consequences, accepted:** The content security policy needs no image source for the backend anymore.
+- Exempting the logo operations from the token check would let any program list which securities and portfolios exist.
+- The main process receives the token from the backend anyway (ADR-008).
+- Fetching every logo through the generated clients takes a cache of object addresses per entity, which the app has to fill, replace and
+  free itself.
+
+**Consequences, accepted:**
+
+- The content security policy keeps the backend as an image source.
+- The framed database console can trigger such a request too (ADR-007).
 
 ## ADR-015: The database console listens only while dev mode is on
 

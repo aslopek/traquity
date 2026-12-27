@@ -25,25 +25,9 @@ describe('backendTrust', () => {
 
   describe('trust', () => {
     it('replaces the trusted certificate', () => {
-      expect(backendTrust.trust(OTHER_CERTIFICATE)).toBe(true);
+      backendTrust.trust(new X509Certificate(OTHER_CERTIFICATE));
 
       expect(state.certificate?.toString()).toBe(OTHER_CERTIFICATE);
-    });
-
-    it('trusts a certificate given without a trailing line break', () => {
-      expect(backendTrust.trust(OTHER_CERTIFICATE.trimEnd())).toBe(true);
-
-      expect(state.certificate?.toString()).toBe(OTHER_CERTIFICATE);
-    });
-
-    it.each([
-      ['text', 'not a certificate'],
-      ['nothing', ''],
-      ['a certificate block without a certificate', '-----BEGIN CERTIFICATE-----\nbm8gY2VydGlmaWNhdGU=\n-----END CERTIFICATE-----']
-    ])('trusts nothing when given %s', (_description, content) => {
-      expect(backendTrust.trust(content)).toBe(false);
-
-      expect(state.certificate).toBeNull();
     });
   });
 
@@ -55,18 +39,6 @@ describe('backendTrust', () => {
       backendTrust.revoke();
       // postcondition
       expect(state.certificate).toBeNull();
-    });
-  });
-
-  describe('trustedCertificate', () => {
-    it('returns the trusted certificate as PEM', () => {
-      expect(backendTrust.trustedCertificate()).toBe(CERTIFICATE);
-    });
-
-    it('returns null while nothing is trusted', () => {
-      state.certificate = null;
-
-      expect(backendTrust.trustedCertificate()).toBeNull();
     });
   });
 

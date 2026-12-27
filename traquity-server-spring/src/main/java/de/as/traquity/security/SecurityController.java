@@ -3,6 +3,8 @@ package de.as.traquity.security;
 import static de.as.traquity.common.pagination.PaginationUtils.getPageNumber;
 import static de.as.traquity.common.pagination.PaginationUtils.getPageSize;
 
+import de.as.traquity.common.authorization.CanReadSecurities;
+import de.as.traquity.common.authorization.CanWriteSecurities;
 import de.as.traquity.common.pagination.PageContainer;
 import de.as.traquity.security.api.controller.SecurityApiDelegate;
 import de.as.traquity.security.api.model.PaginatedSecurityReadDto;
@@ -32,6 +34,7 @@ class SecurityController implements SecurityApiDelegate {
   private final SecurityService securityService;
 
   @Override
+  @CanWriteSecurities
   public ResponseEntity<SecurityReadDto> createSecurity(SecurityCreateDto securityCreateDto) {
     Security security = securityMapper.fromCreateDto(securityCreateDto);
     security = securityService.createSecurity(security);
@@ -41,18 +44,21 @@ class SecurityController implements SecurityApiDelegate {
   }
 
   @Override
+  @CanWriteSecurities
   public ResponseEntity<Void> deleteSecurity(Long id) {
     securityService.deleteSecurity(id);
     return ResponseEntity.noContent().build();
   }
 
   @Override
+  @CanReadSecurities
   public ResponseEntity<BigDecimal> getCagr(Long id, LocalDate startDate, LocalDate endDate) {
     BigDecimal cagr = securityService.getCagr(id, startDate, endDate);
     return ResponseEntity.ok(cagr);
   }
 
   @Override
+  @CanReadSecurities
   public ResponseEntity<PaginatedSecurityReadDto> getSecurities(Integer page, Integer pageSize, SortOrderDto order,
                                                                 String search, SecurityOrderPropertyDto orderBy, String currency) {
     PageContainer<Security> securities =
@@ -67,6 +73,7 @@ class SecurityController implements SecurityApiDelegate {
   }
 
   @Override
+  @CanReadSecurities
   public ResponseEntity<SecurityReadDto> getSecurity(Long id, String currency) {
     Security security = securityService.getSecurity(id, currency);
     SecurityReadDto responseBody = securityMapper.toDto(security);
@@ -77,6 +84,7 @@ class SecurityController implements SecurityApiDelegate {
   }
 
   @Override
+  @CanWriteSecurities
   public ResponseEntity<SecurityReadDto> updateSecurity(Long id, SecurityUpdateDto securityUpdateDto, String currency) {
     Security security = securityMapper.fromUpdateDto(securityUpdateDto);
     security.setId(id);

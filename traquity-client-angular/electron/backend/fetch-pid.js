@@ -8,7 +8,7 @@ const PID_URL = `https://${API_HOST}/admin/pid`;
  *
  * @typedef {(
  *   url: string,
- *   options: {agent: false, ca: string, allowPartialTrustChain: true},
+ *   options: {agent: false, ca: string, allowPartialTrustChain: true, headers: {Authorization: string}},
  *   onResponse: (response: {resume: () => void, statusCode?: number | undefined}) => void
  * ) => {end: () => void, on: (event: 'error', listener: (error: Error) => void) => void}} HttpsRequest
  */
@@ -17,10 +17,11 @@ const PID_URL = `https://${API_HOST}/admin/pid`;
  * Asks the backend for its process id, over a connection of its own that accepts one certificate only.
  *
  * @param {string} certificate the certificate to accept, as PEM
+ * @param {string} token the token to send
  * @param {HttpsRequest} request
  * @returns {Promise<boolean>} whether the backend returned a 200. Rejects if there was no response.
  */
-function fetchPid(certificate, request) {
+function fetchPid(certificate, token, request) {
   return new Promise((resolve, reject) => {
     const pidRequest = request(
       PID_URL,
@@ -30,7 +31,8 @@ function fetchPid(certificate, request) {
         ca: certificate,
         // Electron's BoringSSL does not accept a certificate as its own authority without this unless it may sign others. Node's OpenSSL
         // does, so no spec notices when it is missing.
-        allowPartialTrustChain: true
+        allowPartialTrustChain: true,
+        headers: {Authorization: `Bearer ${token}`}
       },
       response => {
         response.resume();

@@ -9,6 +9,7 @@ import {WritableSignalStore} from '../../../../common/types/signal-store.type';
 import {StartupBridgeService} from '../../../../bridge/startup-bridge.service';
 import {BackendStartOutcome} from '../../../../bridge/startup-bridge.type';
 import {AppState} from '../../../../store/app.state';
+import {BackendTokenService} from '../../backend-token.service';
 import {applyStartOutcome} from '../methods/apply-start-outcome';
 import {enterBooting} from '../methods/enter-booting';
 import {initialState, StartupComputed, StartupStoreState} from '../startup.store';
@@ -26,6 +27,7 @@ type EnterBooting = (signalStore: WritableSignalStore<StartupStoreState, Startup
                      router: Pick<Router, 'navigate'>) => void;
 type ApplyStartOutcome = (signalStore: WritableSignalStore<StartupStoreState, StartupComputed>,
                           router: Pick<Router, 'navigate'>, globalStore: Pick<Store<AppState>, 'dispatch'>,
+                          backendToken: Pick<BackendTokenService, 'set'>,
                           outcome: BackendStartOutcome) => void;
 
 describe('startBackendPipe', (): void => {
@@ -35,6 +37,7 @@ describe('startBackendPipe', (): void => {
   let bridge: Pick<StartupBridgeService, 'startBackend'>;
   let router: Pick<Router, 'navigate'>;
   let globalStore: Store<AppState>;
+  let backendToken: Pick<BackendTokenService, 'set'>;
   let enterBootingMock: jest.Mock<EnterBooting>;
   let applyStartOutcomeMock: jest.Mock<ApplyStartOutcome>;
   let inputMarbles: string;
@@ -55,6 +58,8 @@ describe('startBackendPipe', (): void => {
       dispatch: jest.fn() as unknown as Store<AppState>['dispatch']
     } as Store<AppState>;
 
+    backendToken = {set: jest.fn<BackendTokenService['set']>()};
+
     enterBootingMock = enterBooting as jest.Mock<EnterBooting>;
     enterBootingMock.mockReset();
     applyStartOutcomeMock = applyStartOutcome as jest.Mock<ApplyStartOutcome>;
@@ -69,7 +74,8 @@ describe('startBackendPipe', (): void => {
     responseValues = {
       v: {
         reachable: true,
-        startedFrom: 'scrypt'
+        startedFrom: 'scrypt',
+        token: 'token'
       }
     };
   });
@@ -78,7 +84,7 @@ describe('startBackendPipe', (): void => {
     scheduler.run(({cold, hot}: RunHelpers): void => {
       startBackendMock.mockReturnValue(cold(responseMarbles, responseValues));
       const source$: HotObservable<string> = hot<string>(inputMarbles, inputValues);
-      startBackendPipe(store, bridge, router, globalStore)(source$).subscribe();
+      startBackendPipe(store, bridge, router, globalStore, backendToken)(source$).subscribe();
     });
   }
 
@@ -95,9 +101,10 @@ describe('startBackendPipe', (): void => {
     run();
 
     expect(applyStartOutcomeMock).toHaveBeenCalledTimes(1);
-    expect(applyStartOutcomeMock).toHaveBeenCalledWith(store, router, globalStore, {
+    expect(applyStartOutcomeMock).toHaveBeenCalledWith(store, router, globalStore, backendToken, {
       reachable: true,
-      startedFrom: 'scrypt'
+      startedFrom: 'scrypt',
+      token: 'token'
     });
   });
 
@@ -113,7 +120,7 @@ describe('startBackendPipe', (): void => {
     run();
 
     expect(applyStartOutcomeMock).toHaveBeenCalledTimes(1);
-    expect(applyStartOutcomeMock).toHaveBeenCalledWith(store, router, globalStore, {
+    expect(applyStartOutcomeMock).toHaveBeenCalledWith(store, router, globalStore, backendToken, {
       reachable: false,
       startedFrom: 'scrypt',
       failure: 'unreachable'
@@ -152,7 +159,7 @@ describe('startBackendPipe', (): void => {
     expect(startBackendMock).toHaveBeenCalledTimes(1);
     expect(startBackendMock).toHaveBeenCalledWith(inputValues['a']);
     expect(applyStartOutcomeMock).toHaveBeenCalledTimes(1);
-    expect(applyStartOutcomeMock).toHaveBeenCalledWith(store, router, globalStore, responseValues['v']);
+    expect(applyStartOutcomeMock).toHaveBeenCalledWith(store, router, globalStore, backendToken, responseValues['v']);
   });
 
   it('starts again once the previous start has finished', (): void => {
@@ -165,8 +172,8 @@ describe('startBackendPipe', (): void => {
       [inputValues['b']]
     ]);
     expect(applyStartOutcomeMock.mock.calls).toEqual([
-      [store, router, globalStore, responseValues['v']],
-      [store, router, globalStore, responseValues['v']]
+      [store, router, globalStore, backendToken, responseValues['v']],
+      [store, router, globalStore, backendToken, responseValues['v']]
     ]);
   });
 });

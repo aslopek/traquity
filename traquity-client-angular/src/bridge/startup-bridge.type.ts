@@ -8,10 +8,11 @@ export type StartupState = {
 };
 
 /** Mirrors the main process's `BackendStartFailure` */
-export type BackendStartFailure = 'invalid-certificate' | 'unreachable';
+export type BackendStartFailure = 'invalid-handover' | 'unreachable';
 
+/** Mirrors the main process's `BackendStartOutcome` */
 export type BackendStartOutcome =
-  | { reachable: true, startedFrom: AuthState }
+  | { reachable: true, startedFrom: AuthState, token: string }
   | { reachable: false, startedFrom: AuthState, failure: BackendStartFailure };
 
 /**
