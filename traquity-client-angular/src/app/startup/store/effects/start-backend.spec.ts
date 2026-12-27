@@ -105,7 +105,8 @@ describe('startBackendPipe', (): void => {
     responseValues = {
       v: {
         reachable: false,
-        startedFrom: 'scrypt'
+        startedFrom: 'scrypt',
+        failure: 'unreachable'
       }
     };
 
@@ -114,7 +115,8 @@ describe('startBackendPipe', (): void => {
     expect(applyStartOutcomeMock).toHaveBeenCalledTimes(1);
     expect(applyStartOutcomeMock).toHaveBeenCalledWith(store, router, globalStore, {
       reachable: false,
-      startedFrom: 'scrypt'
+      startedFrom: 'scrypt',
+      failure: 'unreachable'
     });
   });
 

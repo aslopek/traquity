@@ -1,6 +1,8 @@
 const {BrowserWindow, screen, shell} = require('electron');
 const path = require('path');
 const url = require('url');
+const dns = require('dns').promises;
+const {certificateVerdict} = require('../backend/backend-trust.js');
 const {isOpenableExternally, isSameDocument} = require('./navigation-policy.js');
 
 /**
@@ -68,11 +70,12 @@ function createMainWindow() {
   // the URL is data - a release page from an HTTP response, a link a user typed - and `openExternal` hands whatever
   // scheme it carries to the OS, so what may not be opened is dropped rather than opened in the window instead
   frontend.webContents.setWindowOpenHandler(({url: requestedUrl}) => {
-    if (isOpenableExternally(requestedUrl)) {
-      shell.openExternal(requestedUrl);
-    }
+    void openExternally(requestedUrl);
     return {action: 'deny'};
   });
+
+  // raises a `certificate-error` of `app` for every connection to the backend's hostname
+  frontend.webContents.session.setCertificateVerifyProc(({hostname}, callback) => callback(certificateVerdict(hostname)));
 
   // the preload's bridge belongs to this document alone: a window that navigates elsewhere would take every IPC
   // channel along to whatever it lands on
@@ -98,6 +101,16 @@ function createMainWindow() {
   // WebHID/WebUSB/Web Serial are decided by a handler of their own rather than by the two above, and this app pairs
   // with no device at all
   frontend.webContents.session.setDevicePermissionHandler(() => false);
+}
+
+/**
+ * @param {string} requestedUrl
+ * @returns {Promise<void>}
+ */
+async function openExternally(requestedUrl) {
+  if (await isOpenableExternally(requestedUrl, hostname => dns.lookup(hostname, {all: true}))) {
+    await shell.openExternal(requestedUrl);
+  }
 }
 
 /**
