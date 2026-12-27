@@ -24,8 +24,8 @@ describe('phaseAfterFailedStart', (): void => {
     expect(phaseAfterFailedStart('pending', 'unreachable')).toBe('unlock');
   });
 
-  it('returns configure for a pending database whose backend handed over an invalid certificate', (): void => {
-    expect(phaseAfterFailedStart('pending', 'invalid-certificate')).toBe('configure');
+  it('returns configure for a pending database whose start failed as invalid-handover', (): void => {
+    expect(phaseAfterFailedStart('pending', 'invalid-handover')).toBe('configure');
   });
 
   it('returns configure for a scrypt database', (): void => {

@@ -16,11 +16,11 @@ import {provideApi as provideSecurityApi} from '../gen/api/security';
 const proxiedPath: string = '/api';
 
 /**
- * The address of the API for a page served by `ng serve`. A browser does not trust the backend's certificate, so every generated client
- * calls the development server, which forwards the call. The `dev-server` build configuration in `angular.json` replaces
- * `api-address.providers.ts` with this file.
+ * The configuration of the generated API clients for a page served by `ng serve`. A browser does not trust the backend's certificate, so
+ * every client calls the development server, which forwards the call. No client sends a token. The `dev-server` build configuration in
+ * `angular.json` replaces `api.providers.ts` with this file.
  */
-export const apiAddressProviders: readonly EnvironmentProviders[] = [
+export const apiProviders: readonly EnvironmentProviders[] = [
   provideAdminApi(proxiedPath),
   provideAuthorizationApi(proxiedPath),
   provideConfigurationApi(proxiedPath),

@@ -21,7 +21,7 @@ import {NotificationEffects} from '../store/notification/notification.effects';
 import {notificationReducer} from '../store/notification/notification.reducer';
 import {UpdateEffects} from '../store/update/update.effects';
 import {updateReducer} from '../store/update/update.reducer';
-import {apiAddressProviders} from './api-address.providers';
+import {apiProviders} from './api.providers';
 import {routes} from './app.routes';
 import {initializeStartup} from './startup/startup.initializer';
 import {BarChart, LineChart, PieChart} from 'echarts/charts';
@@ -69,7 +69,7 @@ export const appConfig: ApplicationConfig = {
   providers: [
     provideRouter(routes),
     provideHttpClient(withXhr()),
-    ...apiAddressProviders,
+    ...apiProviders,
     provideEchartsCore({echarts}),
     provideStore({
       [aiSlice]: aiReducer,

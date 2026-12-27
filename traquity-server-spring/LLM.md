@@ -68,6 +68,8 @@ Each domain has its own `openapi-generator-maven-plugin` execution in `pom.xml`.
   into a controller directly.
 - **Monetary/arithmetic helpers** take an explicit `MathContext` — pass one through, don't hardcode scale/rounding at the call
   site.
+- **Permissions**: every controller method has a `Can…` annotation, except the endpoints that work without a token. New endpoints get their
+  appropriate annotations. In some cases, a new `Can…` and `Permission` needs to be created.
 - **Logging**: parameterized placeholders, never string concatenation in a log call.
 
 ## Testing
@@ -84,7 +86,10 @@ written only for complex pure logic — they never replace the per-endpoint inte
     changed.
   - Factor repeated positive/negative cases into small shared private helpers so test methods stay short.
 - A custom JPA query on a repository gets its own repository test next to it, same conventions.
-- One CORS test case per endpoint, asserting the header for allowed origins and its absence for a disallowed one.
+- Every new endpoint needs an entry in both test classes below. When an endpoint is removed, remove both entries.
+  - `ENDPOINTS` in `CorsIntegrationTest`: checks the CORS header for allowed origins and its absence for a disallowed one.
+  - `PROTECTED_ENDPOINTS` in `AuthorizationIntegrationTest`, with the permission the endpoint needs: checks the `401` without a valid token.
+    Leave out endpoints that work without a token.
 - A shared integration-test base annotation seeds baseline SQL before each test and truncates after; outbound HTTP calls are
   stubbed.
 - **Never call an endpoint to prepare database state for a test.** Baseline data comes from one shared example-data SQL file —

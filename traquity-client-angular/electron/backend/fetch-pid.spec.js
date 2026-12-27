@@ -5,6 +5,7 @@ const {fetchPid} = require('./fetch-pid.js');
 
 describe('fetchPid', () => {
   const certificate = '-----BEGIN CERTIFICATE-----';
+  const token = 'token';
 
   /** @type {number} */
   let statusCode;
@@ -35,11 +36,11 @@ describe('fetchPid', () => {
   });
 
   it('returns true for a 200', async () => {
-    await expect(fetchPid(certificate, request)).resolves.toBe(true);
+    await expect(fetchPid(certificate, token, request)).resolves.toBe(true);
   });
 
-  it('accepts the given certificate only', async () => {
-    await fetchPid(certificate, request);
+  it('sends the token and accepts the given certificate only', async () => {
+    await fetchPid(certificate, token, request);
 
     expect(request).toHaveBeenCalledTimes(1);
     expect(request).toHaveBeenCalledWith(
@@ -47,7 +48,8 @@ describe('fetchPid', () => {
       {
         agent: false,
         ca: certificate,  // proves only the given certificate is accepted
-        allowPartialTrustChain: true
+        allowPartialTrustChain: true,
+        headers: {Authorization: 'Bearer token'}
       },
       expect.any(Function)
     );
@@ -58,12 +60,12 @@ describe('fetchPid', () => {
   it('returns false for any other status', async () => {
     statusCode = 503;
 
-    await expect(fetchPid(certificate, request)).resolves.toBe(false);
+    await expect(fetchPid(certificate, token, request)).resolves.toBe(false);
   });
 
   it('rejects when there is no response', async () => {
     failure = new Error('connect ECONNREFUSED 127.0.0.1:23726');
 
-    await expect(fetchPid(certificate, request)).rejects.toThrow('connect ECONNREFUSED 127.0.0.1:23726');
+    await expect(fetchPid(certificate, token, request)).rejects.toThrow('connect ECONNREFUSED 127.0.0.1:23726');
   });
 });

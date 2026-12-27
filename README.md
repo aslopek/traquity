@@ -202,7 +202,9 @@ on that. The reasoning behind each decision lives in the [security ADRs](./archi
   self-signed certificate it creates on every start and keeps in memory. It accepts TLS 1.3 with a post-quantum key exchange and AES-256,
   nothing older. The app trusts exactly the certificate its backend handed over, only for the backend's own addresses and only until that
   backend ends. CORS allows two origins: the packaged app's `file://` document and the local dev server. API responses forbid being embedded
-  in a frame. There is no login or session, because the process boundary is the access control. CSRF protection is off, argued in full in
+  in a frame. Every API request needs a token of 256 random bits. The backend creates it on every start, keeps it in memory and hands it
+  over to the app before opening the database. The app sends it to its own backend only and never logs or stores it. A backend that hands
+  over no token is not trusted. The database console has its own login. CSRF protection is off, argued in full in
   [Security ADR-007](./architecture/security.md).
 - **The desktop shell:** a sandboxed renderer with context isolation and without Node integration. Its only way to the main process is a
   preload bridge of named IPC channels, each checking the sender and validating its payload with a length-bounded zod schema. The window
@@ -217,7 +219,7 @@ on that. The reasoning behind each decision lives in the [security ADRs](./archi
 - **Refusing to start:** with `NODE_TLS_REJECT_UNAUTHORIZED` set to anything but `1`, the app starts into a screen that explains the
   variable, and spawns no backend.
 
-These trade-offs make `traquity-server-spring` **not suitable as a hosted service as-is**. That would need at least authentication,
+These trade-offs make `traquity-server-spring` **not suitable as a hosted service as-is**. That would need at least user accounts,
 per-tenant data isolation, a certificate clients can verify, a network exposure policy, no H2 console (better: another database), secrets
 management, rate limiting, audit logging and a data provider for end-of-day prices and dividend announcements that permits the usage of such
 data in a hosted SaaS environment.

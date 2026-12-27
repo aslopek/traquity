@@ -8,6 +8,7 @@ import {StartupBridgeService} from '../../../bridge/startup-bridge.service';
 import {AuthState, StartupMode, StartupState} from '../../../bridge/startup-bridge.type';
 import {AdminApi} from '../../../gen/api/admin';
 import {AppState} from '../../../store/app.state';
+import {BackendTokenService} from '../backend-token.service';
 import {startBackend} from './effects/start-backend';
 import {waitForBackend} from './effects/wait-for-backend';
 import {enterConfigure} from './methods/enter-configure';
@@ -56,8 +57,9 @@ export const StartupStore = signalStore(
                bridge: StartupBridgeService = inject(StartupBridgeService),
                router: Router = inject(Router),
                globalStore: Store<AppState> = inject(Store),
-               adminApi: AdminApi = inject(AdminApi)): StartupMethods => {
-    const startBackendMethod: RxMethod<string> = startBackend(signalStore, bridge, router, globalStore);
+               adminApi: AdminApi = inject(AdminApi),
+               backendToken: BackendTokenService = inject(BackendTokenService)): StartupMethods => {
+    const startBackendMethod: RxMethod<string> = startBackend(signalStore, bridge, router, globalStore, backendToken);
     const waitForBackendMethod: RxMethod<void> = waitForBackend(globalStore, adminApi);
     return {
       enterConfigure: (): void => enterConfigure(signalStore, router),

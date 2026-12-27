@@ -1,7 +1,7 @@
 package de.as.traquity.common.tls;
 
 import static java.net.HttpURLConnection.HTTP_BAD_REQUEST;
-import static java.net.HttpURLConnection.HTTP_FORBIDDEN;
+import static java.net.HttpURLConnection.HTTP_NOT_FOUND;
 import static java.net.HttpURLConnection.HTTP_OK;
 import static java.nio.charset.StandardCharsets.US_ASCII;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -57,7 +57,8 @@ import org.springframework.web.client.RestTemplate;
 @DirtiesContext
 class HttpsIntegrationTest {
 
-  private static final String START_MARKER = "===== OPENING TRAQUITY HANDOVER application/pem-certificate-chain =====";
+  private static final String CERTIFICATE_START_MARKER = "===== OPENING TRAQUITY HANDOVER application/pem-certificate-chain =====";
+  private static final String TOKEN_START_MARKER = "===== OPENING TRAQUITY HANDOVER application/vnd.traquity.token =====";
   private static final String END_MARKER = "===== CLOSING TRAQUITY HANDOVER =====";
   private static final String PROTOCOL = "TLSv1.3";
   private static final String KEY_EXCHANGE = "X25519MLKEM768";
@@ -73,7 +74,8 @@ class HttpsIntegrationTest {
   private RestTemplate restTemplate;
 
   private List<String> outputLines;
-  private List<String> handedOver;
+  private List<String> certificateBlock;
+  private List<String> tokenBlock;
   private SSLContext trustingContext;
 
   @DynamicPropertySource
@@ -84,26 +86,16 @@ class HttpsIntegrationTest {
   @BeforeEach
   void beforeEach(CapturedOutput output) throws Exception {
     outputLines = output.getOut().lines().toList();
-    handedOver = outputLines.subList(outputLines.indexOf(START_MARKER) + 1, outputLines.indexOf(END_MARKER));
-    trustingContext = trusting(String.join("\n", handedOver));
+    certificateBlock = blockAfter(CERTIFICATE_START_MARKER);
+    tokenBlock = blockAfter(TOKEN_START_MARKER);
+    trustingContext = trusting(String.join("\n", certificateBlock));
   }
 
   @Test
-  void request_allowedOrigin_served() throws Exception {
-    HttpResponse<String> response = getPid("http://localhost:1234");
+  void request_api_servedAndNotAllowedInAFrame() throws Exception {
+    HttpResponse<String> response = send(authorized("/admin/pid"));
 
     assertThat(response.statusCode()).isEqualTo(HTTP_OK);
-    assertThat(response.body()).containsOnlyDigits();
-    assertThat(response.headers().firstValue("Access-Control-Allow-Origin")).hasValue("http://localhost:1234");
-    assertThat(response.headers().firstValue("X-Frame-Options")).hasValue("DENY");
-  }
-
-  @Test
-  void request_otherOrigin_forbidden() throws Exception {
-    HttpResponse<String> response = getPid("http://localhost:1236");
-
-    assertThat(response.statusCode()).isEqualTo(HTTP_FORBIDDEN);
-    assertThat(response.headers().firstValue("Access-Control-Allow-Origin")).isEmpty();
     assertThat(response.headers().firstValue("X-Frame-Options")).hasValue("DENY");
   }
 
@@ -138,7 +130,7 @@ class HttpsIntegrationTest {
 
   @Test
   void getDatabaseConfig_consoleAddressUsesHttps() throws Exception {
-    HttpResponse<String> response = send(HttpRequest.newBuilder(url("https", Listener.API, "/admin/database")));
+    HttpResponse<String> response = send(authorized("/admin/database"));
 
     assertThat(new ObjectMapper().readValue(response.body(), DatabaseConfigDto.class).getWebInterfaceUrl())
         .isEqualTo("https://127.0.0.1:" + CONSOLE_PORT);
@@ -149,9 +141,19 @@ class HttpsIntegrationTest {
   void start_certificateHandedOverInOneBlock(Listener listener) throws Exception {
     byte[] presented = handshake(listener, parameters -> {}).getPeerCertificates()[0].getEncoded();
 
-    assertThat(outputLines).containsOnlyOnce(START_MARKER).containsOnlyOnce(END_MARKER);
-    assertThat(handedOver).startsWith("-----BEGIN CERTIFICATE-----").endsWith("-----END CERTIFICATE-----");
-    assertThat(Base64.getDecoder().decode(String.join("", handedOver.subList(1, handedOver.size() - 1)))).isEqualTo(presented);
+    assertThat(outputLines).containsOnlyOnce(CERTIFICATE_START_MARKER);
+    assertThat(certificateBlock).startsWith("-----BEGIN CERTIFICATE-----").endsWith("-----END CERTIFICATE-----");
+    assertThat(Base64.getDecoder().decode(String.join("", certificateBlock.subList(1, certificateBlock.size() - 1)))).isEqualTo(presented);
+  }
+
+  @Test
+  void start_tokenHandedOverInOneBlock() throws Exception {
+    HttpResponse<String> response = send(authorized("/admin/pid"));
+
+    assertThat(outputLines).containsOnlyOnce(TOKEN_START_MARKER);
+    assertThat(tokenBlock).hasSize(1);
+    assertThat(response.statusCode()).isEqualTo(HTTP_OK);
+    assertThat(response.body()).isEqualTo(String.valueOf(ProcessHandle.current().pid()));
   }
 
   @Test
@@ -209,14 +211,19 @@ class HttpsIntegrationTest {
         .withCauseInstanceOf(SSLHandshakeException.class);
   }
 
-  private HttpResponse<String> getPid(String origin) throws IOException, InterruptedException {
-    return send(HttpRequest.newBuilder(url("https", Listener.API, "/admin/pid")).header("Origin", origin));
+  private HttpRequest.Builder authorized(String path) {
+    return HttpRequest.newBuilder(url("https", Listener.API, path)).header("Authorization", "Bearer " + tokenBlock.getFirst());
   }
 
   private HttpResponse<String> send(HttpRequest.Builder request) throws IOException, InterruptedException {
     try (HttpClient client = HttpClient.newBuilder().sslContext(trustingContext).build()) {
       return client.send(request.build(), HttpResponse.BodyHandlers.ofString());
     }
+  }
+
+  private List<String> blockAfter(String startMarker) {
+    List<String> followingLines = outputLines.subList(outputLines.indexOf(startMarker) + 1, outputLines.size());
+    return followingLines.subList(0, followingLines.indexOf(END_MARKER));
   }
 
   private URI url(String scheme, Listener listener, String path) {
