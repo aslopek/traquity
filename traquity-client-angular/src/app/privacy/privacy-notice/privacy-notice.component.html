@@ -72,8 +72,11 @@
     <h4>The local backend</h4>
     <p>
         TraQuity's own backend runs as a second process on this computer and listens on <code>127.0.0.1</code> only,
-        so its traffic never reaches a network. Any other program on this machine can reach it while the app is open.
-        Therefore, while an encrypted database file is opened in the app, it can be read and manipulated by other
-        programs running on the computer.
+        so its traffic never reaches a network. It is protected through TLS and an authorization concept. Only TraQuity itself can read and
+        manipulate your data.
+    </p>
+    <p>
+        However, you may optionally choose to allow third-party apps to connect to TraQuity. If you choose to do so, it is beyond TraQuity's
+        control what such third-party apps do with the permission you grant.
     </p>
 </div>

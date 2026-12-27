@@ -35,7 +35,7 @@ describe('startupBridge', () => {
   const on = jest.fn(/** @type {IpcMainLike['on']} */ (() => {
   }));
   const start = jest.fn(/** @type {(password: string) => Promise<BackendStartOutcome>} */
-    (() => Promise.resolve({reachable: true, startedFrom: 'pending'})));
+    (() => Promise.resolve({reachable: true, startedFrom: 'pending', token: 'token'})));
   const verify = jest.fn(/** @type {(databasePath: string, candidate: string) => boolean} */ (() => true));
   const knownDatabases = jest.fn(/** @type {() => KnownDatabase[]} */ (() => known));
   const forget = jest.fn(/** @type {(databasePath: string) => void} */ (() => undefined));
@@ -154,7 +154,7 @@ describe('startupBridge', () => {
 
     jest.clearAllMocks();
     javaVerification = {status: 'ok', javaPath, versionOutput: 'openjdk 25'};
-    start.mockResolvedValue({reachable: true, startedFrom: 'pending'});
+    start.mockResolvedValue({reachable: true, startedFrom: 'pending', token: 'token'});
     verify.mockReturnValue(true);
     knownDatabases.mockReturnValue(known);
     apply.mockReturnValue('passwordless');

@@ -60,8 +60,18 @@ describe('StartupBridgeService', (): void => {
   let service: StartupBridgeService;
 
   beforeEach((): void => {
-    startupState = {authState: 'scrypt', databasePath, mode: 'unlock'};
-    startOutcome = {reachable: true, startedFrom: 'pending'};
+    startupState = {
+      authState: 'scrypt',
+      databasePath,
+      mode: 'unlock'
+    };
+
+    startOutcome = {
+      reachable: true,
+      startedFrom: 'pending',
+      token: 'token'
+    };
+
     configureState = {
       configFileState: 'read',
       knownDatabases: [

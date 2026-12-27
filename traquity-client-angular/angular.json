@@ -96,8 +96,8 @@
             "dev-server": {
               "fileReplacements": [
                 {
-                  "replace": "src/app/api-address.providers.ts",
-                  "with": "src/app/api-address.providers.dev-server.ts"
+                  "replace": "src/app/api.providers.ts",
+                  "with": "src/app/api.providers.dev-server.ts"
                 }
               ]
             }

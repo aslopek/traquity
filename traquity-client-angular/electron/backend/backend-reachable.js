@@ -6,7 +6,7 @@ const {API_HOST} = require('./backend-address.js');
  * connection during context refresh, which is where H2 validates the file password, so a serving port cannot
  * happen with a wrong password.
  *
- * Nothing is sent before there is a trusted certificate, and a response counts only over a connection using that certificate.
+ * A response counts only over a connection using the certificate of the backend.
  *
  * The poll is the main process' own, and duplicating whatever else watches that port is the point: recording a proven
  * start must not depend on another observer being there to report reachability.
@@ -15,13 +15,9 @@ const {API_HOST} = require('./backend-address.js');
 /** @type {number} how often the port is probed while waiting */
 const POLL_INTERVAL_MILLISECONDS = 500;
 
-/** @type {number} the poll that logs that there is still no certificate, about 30 seconds after the first one */
-const MISSING_CERTIFICATE_POLL = 60;
-
 /**
  * @typedef {Object} BackendReachabilityOptions
- * @property {() => string | null} trustedCertificate the certificate to accept, as PEM. Null while nothing is trusted.
- * @property {(certificate: string) => Promise<boolean>} fetchPid
+ * @property {(certificate: string, token: string) => Promise<boolean>} fetchPid
  * @property {(milliseconds: number) => Promise<void>} delay
  * @property {(message: string) => void} log
  */
@@ -35,7 +31,7 @@ const MISSING_CERTIFICATE_POLL = 60;
 
 /**
  * @typedef {Object} BackendReachability
- * @property {(child: SpawnedProcess) => Promise<boolean>} waitUntilReachable
+ * @property {(child: SpawnedProcess, certificate: string, token: string) => Promise<boolean>} waitUntilReachable
  */
 
 /**
@@ -51,7 +47,7 @@ function codeOf(error) {
  * @returns {BackendReachability}
  */
 function createBackendReachability(options) {
-  const {trustedCertificate, fetchPid, delay, log} = options;
+  const {fetchPid, delay, log} = options;
 
   /**
    * Resolves `true` on the first reachable poll, and `false` as soon as the child ends without ever having been
@@ -59,12 +55,13 @@ function createBackendReachability(options) {
    * proven start, because the file *was* decrypted.
    *
    * @param {SpawnedProcess} child
+   * @param {string} certificate the certificate to accept, as PEM
+   * @param {string} token the token to send
    * @returns {Promise<boolean>}
    */
-  function waitUntilReachable(child) {
+  function waitUntilReachable(child, certificate, token) {
     return new Promise(resolve => {
       let settled = false;
-      let pollsWithoutCertificate = 0;
       /** @type {Set<string>} */
       const loggedCodes = new Set();
 
@@ -101,26 +98,11 @@ function createBackendReachability(options) {
       }
 
       /**
-       * @returns {Promise<boolean>}
-       */
-      async function isReachable() {
-        const certificate = trustedCertificate();
-        if (certificate != null) {
-          return fetchPid(certificate).catch(reportFailure);
-        }
-        pollsWithoutCertificate++;
-        if (pollsWithoutCertificate === MISSING_CERTIFICATE_POLL) {
-          log('[backend] The backend has not handed over a certificate, so the app does not connect to it.');
-        }
-        return false;
-      }
-
-      /**
        * @returns {Promise<void>}
        */
       async function poll() {
         while (!settled) {
-          if (await isReachable()) {
+          if (await fetchPid(certificate, token).catch(reportFailure)) {
             settle(true);
             return;
           }

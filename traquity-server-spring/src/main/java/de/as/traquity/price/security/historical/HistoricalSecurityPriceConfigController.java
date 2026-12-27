@@ -2,6 +2,8 @@ package de.as.traquity.price.security.historical;
 
 import static java.lang.Boolean.TRUE;
 
+import de.as.traquity.common.authorization.CanReadHistoricalSecurityPrices;
+import de.as.traquity.common.authorization.CanWriteHistoricalSecurityPrices;
 import de.as.traquity.common.error.NotFoundException;
 import de.as.traquity.price.security.historical.api.controller.HistoricalSecurityPriceConfigApiDelegate;
 import de.as.traquity.price.security.historical.api.model.HistoricalSecurityPriceConfigCreateDto;
@@ -24,6 +26,7 @@ class HistoricalSecurityPriceConfigController implements HistoricalSecurityPrice
   private final SecurityService securityService;
 
   @Override
+  @CanWriteHistoricalSecurityPrices
   public ResponseEntity<HistoricalSecurityPriceConfigReadDto> createHistoricalSecurityPriceConfig(
       Long securityId, HistoricalSecurityPriceConfigCreateDto historicalSecurityPriceConfigCreateDto) {
     if (!securityService.securityExists(securityId)) {
@@ -41,12 +44,14 @@ class HistoricalSecurityPriceConfigController implements HistoricalSecurityPrice
   }
 
   @Override
+  @CanReadHistoricalSecurityPrices
   public ResponseEntity<HistoricalSecurityPriceConfigReadDto> getHistoricalSecurityPriceConfig(Long securityId) {
     HistoricalSecurityPriceConfig config = historicalSecurityPriceService.getConfig(securityId);
     return ResponseEntity.ok(historicalSecurityPriceConfigMapper.toDto(config));
   }
 
   @Override
+  @CanWriteHistoricalSecurityPrices
   public ResponseEntity<HistoricalSecurityPriceConfigReadDto> updateHistoricalSecurityPriceConfig(
       Long securityId, HistoricalSecurityPriceConfigUpdateDto historicalSecurityPriceConfigUpdateDto,
       Boolean removeExistingPrices) {

@@ -235,9 +235,12 @@ The `.mv.db` extension is added by the database engine; TraQuity refers to the f
 
 ### Third-party access while the app runs
 
-While TraQuity runs, its backend listens on `127.0.0.1:23726` without authentication. Other software running on your machine can therefore
-read and change your data through that HTTPS API. This is what makes third-party add-ons on top of TraQuity possible, and it also means the
-data is fully protected only while no TraQuity instance has the database open.
+While TraQuity runs, its backend listens on `127.0.0.1:23726`. Every request to that HTTPS API needs a token. The backend creates a new one
+on every start and hands it over to the app only. The token is never written to a file. Other software running on your machine can therefore
+not read or change your data through the API.
+
+The database console on `127.0.0.1:29232` needs no token. It has its own login, which requires the password of your database. If your
+database has no password, other software running on your machine can open it through the console while TraQuity runs.
 
 The connection is encrypted with a certificate the backend creates on every start. Browsers and other programs do not trust it by default.
 A program that connects needs a TLS library that supports the post-quantum key exchange `X25519MLKEM768`.
@@ -1368,8 +1371,8 @@ The app remembers a password for this database and your input does not match it.
 **Use a different database…**, then press **Re-verify the password on next start** in the configuration screen.
 
 **The app opens the configuration screen with a warning notice**
-A start failed for a database whose password was remembered, Java could not be resolved, or the backend handed over an invalid certificate.
-The notice names the file; `traquity.log` names the cause.
+A start failed for a database whose password was remembered, Java could not be resolved, or the backend handed over an invalid certificate
+or token. The notice names the file; `traquity.log` names the cause.
 
 **The app opens the configuration screen on every start**
 `traquity.config.json` cannot be read, or it names no database. Repair or delete the file, or select a database and press **Save & start**.

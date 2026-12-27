@@ -1,5 +1,6 @@
 const {PassThrough, Writable} = require('node:stream');
 const {afterEach, beforeEach, describe, expect, it, jest} = require('@jest/globals');
+const {CERTIFICATE, OTHER_CERTIFICATE} = require('../testing/backend-certificates.js');
 const {createBackendProcess} = require('./backend-process.js');
 
 /** @import {AuthRegistry} from '../config/auth-registry.js' */
@@ -8,6 +9,7 @@ const {createBackendProcess} = require('./backend-process.js');
 /** @import {BackendLogFileSystem, BackendProcess, BackendStdin, SpawnedBackendProcess} from './backend-process.js' */
 /** @import {BackendReachability} from './backend-reachable.js' */
 /** @import {BackendTrust} from './backend-trust.js' */
+/** @import {LogoAuthorization} from './logo-authorization.js' */
 
 describe('backendProcess', () => {
   const backendPath = 'C:\\app\\resources\\backend.jar';
@@ -15,9 +17,14 @@ describe('backendProcess', () => {
   const databasePath = 'C:\\Users\\x\\traquity';
   const password = 'hunter2';
   const java = 'java';
-  const certificate = '-----BEGIN CERTIFICATE-----\nMIIB\n-----END CERTIFICATE-----';
+
   const certificateBlock = `===== OPENING TRAQUITY HANDOVER application/pem-certificate-chain =====
-${certificate}
+${CERTIFICATE}===== CLOSING TRAQUITY HANDOVER =====
+`;
+
+  const token = 'mK3vQ9xT_7bLr2WcYd-8sNfHjE5uPzA1oGiVtRkX0Bw';
+  const tokenBlock = `===== OPENING TRAQUITY HANDOVER application/vnd.traquity.token =====
+${token}
 ===== CLOSING TRAQUITY HANDOVER =====
 `;
 
@@ -33,6 +40,9 @@ ${certificate}
   /** @type {PassThrough} */
   let stderr;
 
+  /** @type {string} what the backend writes to its standard output on every start */
+  let startOutput;
+
   /** @type {string} what was written to the log file */
   let logged;
 
@@ -45,8 +55,10 @@ ${certificate}
   const stateOf = jest.fn(/** @type {(databasePath: string) => AuthState} */ (() => 'pending'));
   const recordProvenStart = jest.fn(/** @type {AuthRegistry['recordProvenStart']} */ (() => undefined));
   const waitUntilReachable = jest.fn(/** @type {BackendReachability['waitUntilReachable']} */ (() => Promise.resolve(true)));
-  const trust = jest.fn(/** @type {BackendTrust['trust']} */ (() => true));
+  const trust = jest.fn(/** @type {BackendTrust['trust']} */ (() => undefined));
   const revoke = jest.fn(/** @type {BackendTrust['revoke']} */ (() => undefined));
+  const useToken = jest.fn(/** @type {LogoAuthorization['useToken']} */ (() => undefined));
+  const forgetToken = jest.fn(/** @type {LogoAuthorization['forgetToken']} */ (() => undefined));
   const createWriteStream = jest.fn(/** @type {(path: string, options: {flags: string, mode: number}) => import('node:fs').WriteStream} */
     (() => logStream));
   const error = jest.fn(/** @type {(message: string, cause: unknown) => void} */ (() => undefined));
@@ -66,7 +78,7 @@ ${certificate}
     resolveJava.mockResolvedValue(java);
     stateOf.mockReturnValue('pending');
     waitUntilReachable.mockResolvedValue(true);
-    trust.mockReturnValue(true);
+    startOutput = certificateBlock + tokenBlock;
     logged = '';
 
     // a stand-in for `WriteStream`, which would open a file
@@ -86,11 +98,10 @@ ${certificate}
       auth: {}
     };
 
-    stdout = new PassThrough();
     stderr = new PassThrough();
     child = {
       on: childOn,
-      stdout,
+      stdout: new PassThrough(),
       stderr,
       kill: childKill,
       stdin: {
@@ -99,7 +110,16 @@ ${certificate}
         on: childStdinOn
       }
     };
-    spawn.mockImplementation(() => child);
+    // every backend is its own process with its own output
+    spawn.mockImplementation(() => {
+      stdout = new PassThrough();
+      stdout.write(startOutput);
+      child = {
+        ...child,
+        stdout
+      };
+      return child;
+    });
 
     /** @type {Pick<AuthRegistry, 'recordProvenStart' | 'stateOf'>} */
     const authRegistry = {recordProvenStart, stateOf};
@@ -109,6 +129,9 @@ ${certificate}
 
     /** @type {Pick<BackendTrust, 'trust' | 'revoke'>} */
     const backendTrust = {trust, revoke};
+
+    /** @type {Pick<LogoAuthorization, 'useToken' | 'forgetToken'>} */
+    const logoAuthorization = {useToken, forgetToken};
 
     /** @type {BackendLogFileSystem} */
     const logFileSystem = {createWriteStream};
@@ -121,6 +144,7 @@ ${certificate}
       authRegistry,
       backendReachability,
       backendTrust,
+      logoAuthorization,
       logFileSystem,
       logPath,
       delay,
@@ -157,17 +181,6 @@ ${certificate}
    */
   function fireExit() {
     fire('exit');
-  }
-
-  /**
-   * Makes the reachability check wait for the child to exit, as it does for a backend that never becomes reachable.
-   *
-   * @returns {void}
-   */
-  function neverReachable() {
-    waitUntilReachable.mockImplementation(spawnedProcess => new Promise(resolve => {
-      spawnedProcess.on('exit', () => resolve(false));
-    }));
   }
 
   /**
@@ -254,7 +267,50 @@ ${certificate}
 
     const outcome = await backendProcess.start(password);
 
-    expect(outcome).toEqual({reachable: true, startedFrom: 'scrypt'});
+    expect(outcome).toEqual({
+      reachable: true,
+      startedFrom: 'scrypt',
+      token
+    });
+  });
+
+  it('ignores a second token of the backend', async () => {
+    startOutput = tokenBlock + tokenBlock.replace(token, 'A'.repeat(43)) + certificateBlock;
+
+    const outcome = await backendProcess.start(password);
+
+    expect(outcome).toEqual({
+      reachable: true,
+      startedFrom: 'pending',
+      token
+    });
+  });
+
+  it('checks the reachability with the certificate and the token of the backend', async () => {
+    await backendProcess.start(password);
+
+    expect(waitUntilReachable).toHaveBeenCalledTimes(1);
+    expect(waitUntilReachable).toHaveBeenCalledWith(child, CERTIFICATE, token);
+  });
+
+  it.each([
+    ['no certificate', tokenBlock],
+    ['no token', certificateBlock]
+  ])('resolves with an unreachable outcome for a backend that ends and handed over %s', async (_description, output) => {
+    startOutput = output;
+
+    const started = backendProcess.start(password);
+    await flushStreams();
+    fireExit();
+
+    await expect(started).resolves.toEqual({
+      reachable: false,
+      startedFrom: 'pending',
+      failure: 'unreachable'
+    });
+    expect(trust).not.toHaveBeenCalled();
+    expect(waitUntilReachable).not.toHaveBeenCalled();
+    expect(recordProvenStart).not.toHaveBeenCalled();
   });
 
   it('resolves with an unreachable outcome', async () => {
@@ -384,7 +440,6 @@ ${certificate}
       await flushStreams();
 
       expect(logged).toBe(`e1\n${certificateBlock}`);
-      expect(trust).not.toHaveBeenCalled();
     });
 
     it('is logged up to its last line once the backend has ended', async () => {
@@ -403,23 +458,28 @@ ${certificate}
     it('begins with the certificate the backend hands over', async () => {
       await backendProcess.start(password);
 
-      stdout.write(certificateBlock);
-      await flushStreams();
-
-      expect(trust).toHaveBeenCalledTimes(1);
-      expect(trust).toHaveBeenCalledWith(certificate);
+      // compared as text, because two certificates are always equal to jest
+      expect(trust.mock.calls.map(([certificate]) => certificate.toString())).toEqual([CERTIFICATE]);
       expect(revoke).not.toHaveBeenCalled();
     });
 
     it('ignores every certificate after the first one', async () => {
+      startOutput = certificateBlock + certificateBlock.replace(CERTIFICATE, OTHER_CERTIFICATE) + tokenBlock;
+
       await backendProcess.start(password);
 
-      stdout.write(certificateBlock);
-      stdout.write(certificateBlock.replace('MIIB', 'MIIC'));
+      expect(trust.mock.calls.map(([certificate]) => certificate.toString())).toEqual([CERTIFICATE]);
+    });
+
+    it('does not begin with a certificate on standard error', async () => {
+      startOutput = tokenBlock;
+      void backendProcess.start(password);
       await flushStreams();
 
-      expect(trust).toHaveBeenCalledTimes(1);
-      expect(trust).toHaveBeenCalledWith(certificate);
+      stderr.write(certificateBlock);
+      await flushStreams();
+
+      expect(trust).not.toHaveBeenCalled();
     });
 
     it.each([
@@ -447,12 +507,32 @@ ${certificate}
     });
 
     it('does not begin with a certificate read after the process ended', async () => {
-      await backendProcess.start(password);
+      startOutput = '';
+      const started = backendProcess.start(password);
+      await flushStreams();
       fireExit();
+      await started;
 
-      stdout.write(certificateBlock);
+      stdout.write(certificateBlock + tokenBlock);
       await flushStreams();
 
+      expect(trust).not.toHaveBeenCalled();
+    });
+
+    it('does not begin with a certificate read after the process was killed', async () => {
+      startOutput = '';
+      const started = backendProcess.start(password);
+      await flushStreams();
+      delay.mockResolvedValue(undefined);
+      await backendProcess.stop();
+
+      stdout.write(certificateBlock + tokenBlock);
+
+      await expect(started).resolves.toEqual({
+        reachable: false,
+        startedFrom: 'pending',
+        failure: 'unreachable'
+      });
       expect(trust).not.toHaveBeenCalled();
     });
 
@@ -461,8 +541,6 @@ ${certificate}
       delay.mockResolvedValue(undefined);
       await backendProcess.stop();
       const listenersOfKilled = childOn.mock.calls.filter(([event]) => event === 'exit').map(([, listener]) => listener);
-      // the next backend is its own process. Backends are told apart by identity, and without the copy `spawn` would return the killed one
-      child = {...child};
       await backendProcess.start(password);
       revoke.mockClear();
 
@@ -492,40 +570,89 @@ ${certificate}
       ['cannot be written to', logCannotBeWrittenTo]
     ])('begins even if the log file %s', async (_description, arrange) => {
       arrange();
-      await backendProcess.start(password);
+      startOutput = '';
+      const started = backendProcess.start(password);
+      await flushStreams();
 
       // more than the streams buffer, so that nothing gets through unless the output keeps being read
       stdout.write(`${'x'.repeat(1023)}\n`.repeat(1024));
       stderr.write(Buffer.alloc(1024 * 1024));
-      stdout.write(certificateBlock);
-      await flushStreams();
-      await flushStreams();
+      stdout.write(certificateBlock + tokenBlock);
+      await started;
 
-      expect(trust).toHaveBeenCalledTimes(1);
-      expect(trust).toHaveBeenCalledWith(certificate);
+      expect(trust.mock.calls.map(([certificate]) => certificate.toString())).toEqual([CERTIFICATE]);
       expect(stderr.readableLength).toBe(0);
     });
   });
 
-  describe('when the backend hands over something that is no certificate', () => {
-    beforeEach(() => {
-      trust.mockReturnValue(false);
-      neverReachable();
+  describe('the token for logos', () => {
+    it('is the one the backend hands over', async () => {
+      await backendProcess.start(password);
+
+      expect(useToken).toHaveBeenCalledTimes(1);
+      expect(useToken).toHaveBeenCalledWith(token);
+      expect(forgetToken).not.toHaveBeenCalled();
     });
 
-    it('terminates the backend and reports the invalid certificate', async () => {
+    it.each([
+      'exit',
+      'error'
+    ])('is forgotten with the process on %s', async event => {
+      await backendProcess.start(password);
+
+      fire(/** @type {'exit' | 'error'} */ (event));
+
+      expect(forgetToken).toHaveBeenCalledTimes(1);
+      expect(forgetToken).toHaveBeenCalledWith();
+    });
+  });
+
+  describe('when the backend hands over something unusable', () => {
+    const invalidCertificateBlock = certificateBlock.replace(CERTIFICATE, 'not a certificate\n');
+    const shortTokenBlock = tokenBlock.replace(token, token.slice(1));
+
+    beforeEach(() => {
+      startOutput = '';
+    });
+
+    it.each([
+      ['certificate', invalidCertificateBlock],
+      ['token', shortTokenBlock]
+    ])('terminates the backend and reports the invalid handover for something that is no %s', async (_description, block) => {
       const started = backendProcess.start(password);
       await flushStreams();
       expect(childStdinEnd).not.toHaveBeenCalled();
 
-      stdout.write(certificateBlock);
+      stdout.write(block);
       await flushStreams();
       expect(childStdinEnd).toHaveBeenCalledTimes(1);
       expect(childStdinEnd).toHaveBeenCalledWith();
       fireExit();
 
-      await expect(started).resolves.toEqual({reachable: false, startedFrom: 'pending', failure: 'invalid-certificate'});
+      await expect(started).resolves.toEqual({
+        reachable: false,
+        startedFrom: 'pending',
+        failure: 'invalid-handover'
+      });
+      expect(trust).not.toHaveBeenCalled();
+      expect(waitUntilReachable).not.toHaveBeenCalled();
       expect(recordProvenStart).not.toHaveBeenCalled();
+    });
+
+    it('does not terminate a newly started backend when a malformed token of the previous one arrives late', async () => {
+      const ended = backendProcess.start(password);
+      await flushStreams();
+      const stdoutOfEnded = stdout;
+      fireExit();
+      await ended;
+      void backendProcess.start(password);
+      await flushStreams();
+
+      stdoutOfEnded.write(shortTokenBlock);
+      await flushStreams();
+
+      expect(spawn).toHaveBeenCalledTimes(2);
+      expect(childStdinEnd).not.toHaveBeenCalled();
     });
 
     it('kills a backend that does not terminate in time', async () => {
@@ -533,7 +660,7 @@ ${certificate}
       void backendProcess.start(password);
       await flushStreams();
 
-      stdout.write(certificateBlock);
+      stdout.write(invalidCertificateBlock);
       await flushStreams();
 
       expect(childKill).toHaveBeenCalledTimes(1);
@@ -655,8 +782,9 @@ ${certificate}
     });
 
     it('kills a child that outlives the timeout', async () => {
-      delay.mockResolvedValue(undefined);
       await backendProcess.start(password);
+      delay.mockClear();
+      delay.mockResolvedValue(undefined);
 
       await backendProcess.stop();
 
@@ -693,7 +821,8 @@ ${certificate}
 
       await expect(started).resolves.toEqual({
         reachable: true,
-        startedFrom: 'pending'
+        startedFrom: 'pending',
+        token
       });
 
       expect(spawn).toHaveBeenCalledTimes(1);

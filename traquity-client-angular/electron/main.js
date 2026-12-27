@@ -1,4 +1,4 @@
-const {app, dialog, ipcMain} = require('electron');
+const {app, dialog, ipcMain, session} = require('electron');
 const {getTrustedRoot} = require('@sigstore/tuf');
 const spawn = require('child_process').spawn;
 const spawnSync = require('child_process').spawnSync;
@@ -25,6 +25,7 @@ const {createBackendReachability} = require('./backend/backend-reachable.js');
 const {createBackendProcess} = require('./backend/backend-process.js');
 const {createBackendTrust} = require('./backend/backend-trust.js');
 const {fetchPid} = require('./backend/fetch-pid.js');
+const {createLogoAuthorization, LOGO_REQUESTS} = require('./backend/logo-authorization.js');
 const {createDatabaseDialogs} = require('./window/database-dialogs.js');
 const {createJavaDialogs} = require('./window/java-dialogs.js');
 const {createAiDialogs} = require('./window/ai-dialogs.js');
@@ -107,9 +108,9 @@ const backendTrust = createBackendTrust({
   state: {certificate: null},
   log: logFile.write
 });
+const logoAuthorization = createLogoAuthorization({state: {token: null}});
 const backendReachability = createBackendReachability({
-  trustedCertificate: backendTrust.trustedCertificate,
-  fetchPid: certificate => fetchPid(certificate, https.request),
+  fetchPid: (certificate, token) => fetchPid(certificate, token, https.request),
   delay,
   log: logFile.write
 });
@@ -159,6 +160,7 @@ const backendProcess = createBackendProcess({
   authRegistry,
   backendReachability,
   backendTrust,
+  logoAuthorization,
   logFileSystem: fs,
   logPath,
   delay,
@@ -501,7 +503,13 @@ app.on('ready', () => {
     isTrustedSender: (event) => isTrustedSender(event, getMainWindow()),
     log: logFile.write
   }).register();
+
   updateBridge.register();
+
+  session.defaultSession.webRequest.onBeforeSendHeaders(LOGO_REQUESTS, ({requestHeaders}, callback) => {
+    callback({requestHeaders: logoAuthorization.authorize(requestHeaders)});
+  });
+
   createMainWindow();
 });
 

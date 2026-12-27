@@ -19,7 +19,7 @@ const UNTRUSTED = -202;
 /** @type {number} what `setCertificateVerifyProc` defines as 'use the verification result of Chromium' */
 const USUAL_VERIFICATION = -3;
 
-/** @type {import('zod').ZodType<X509Certificate, string>} */
+/** @type {import('zod').ZodType<X509Certificate, string>} a certificate given as PEM */
 const certificateSchema = z.string().transform((pem, context) => {
   try {
     return new X509Certificate(pem);
@@ -40,10 +40,8 @@ const certificateSchema = z.string().transform((pem, context) => {
 
 /**
  * @typedef {Object} BackendTrust
- * @property {(certificate: string) => boolean} trust trusts exactly this certificate, given as PEM, from now on. False if it is no
- *   certificate, which leaves nothing trusted.
+ * @property {(certificate: X509Certificate) => void} trust trusts exactly this certificate from now on
  * @property {() => void} revoke trusts nothing from now on
- * @property {() => string | null} trustedCertificate the trusted certificate as PEM, null while nothing is trusted
  * @property {(url: string, certificate: string) => boolean} accepts whether a connection to this URL may use this certificate, given as
  *   PEM. Always false for a URL that is not the backend's.
  */
@@ -68,13 +66,11 @@ function createBackendTrust(options) {
   }
 
   /**
-   * @param {string} certificate
-   * @returns {boolean}
+   * @param {X509Certificate} certificate
+   * @returns {void}
    */
   function trust(certificate) {
-    const parsed = certificateSchema.safeParse(certificate);
-    replaceTrusted(parsed.success ? parsed.data : null);
-    return parsed.success;
+    replaceTrusted(certificate);
   }
 
   /**
@@ -82,13 +78,6 @@ function createBackendTrust(options) {
    */
   function revoke() {
     replaceTrusted(null);
-  }
-
-  /**
-   * @returns {string | null}
-   */
-  function trustedCertificate() {
-    return state.certificate?.toString() ?? null;
   }
 
   /**
@@ -115,7 +104,7 @@ function createBackendTrust(options) {
     return false;
   }
 
-  return {trust, revoke, trustedCertificate, accepts};
+  return {trust, revoke, accepts};
 }
 
 /**
@@ -133,4 +122,4 @@ function certificateVerdict(hostname) {
   return hostname === BACKEND_HOSTNAME ? UNTRUSTED : USUAL_VERIFICATION;
 }
 
-module.exports = {certificateVerdict, createBackendTrust};
+module.exports = {certificateSchema, certificateVerdict, createBackendTrust};

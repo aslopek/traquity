@@ -1,5 +1,6 @@
 package de.as.traquity.price.security.historical;
 
+import de.as.traquity.common.authorization.CanReadHistoricalSecurityPrices;
 import de.as.traquity.common.error.NotFoundException;
 import de.as.traquity.price.security.historical.api.controller.HistoricalSecurityPriceApiDelegate;
 import de.as.traquity.price.security.historical.api.model.HistoricalSecurityPriceDto;
@@ -19,6 +20,7 @@ class HistoricalSecurityPriceController implements HistoricalSecurityPriceApiDel
   private final SecurityService securityService;
 
   @Override
+  @CanReadHistoricalSecurityPrices
   public ResponseEntity<List<HistoricalSecurityPriceDto>> getHistoricalSecurityPrices(Long securityId,
                                                                                       LocalDate startDate,
                                                                                       String currency) {

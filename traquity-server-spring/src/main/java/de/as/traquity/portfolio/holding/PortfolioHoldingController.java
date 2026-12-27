@@ -1,5 +1,6 @@
 package de.as.traquity.portfolio.holding;
 
+import de.as.traquity.common.authorization.CanReadHoldings;
 import de.as.traquity.common.error.NotFoundException;
 import de.as.traquity.portfolio.PortfolioService;
 import de.as.traquity.portfolio.holding.api.controller.PortfolioHoldingApiDelegate;
@@ -23,6 +24,7 @@ class PortfolioHoldingController implements PortfolioHoldingApiDelegate {
   private final LotMapper lotMapper;
 
   @Override
+  @CanReadHoldings
   public ResponseEntity<PortfolioCompositionDto> getPortfolioHoldings(List<Long> portfolios) {
     PortfolioComposition holdings;
 
@@ -37,6 +39,7 @@ class PortfolioHoldingController implements PortfolioHoldingApiDelegate {
   }
 
   @Override
+  @CanReadHoldings
   public ResponseEntity<List<LotDto>> getLots(Long portfolioId, Long securityId) {
     if (!portfolioService.portfolioExists(portfolioId) || !securityService.securityExists(securityId)) {
       throw new NotFoundException();

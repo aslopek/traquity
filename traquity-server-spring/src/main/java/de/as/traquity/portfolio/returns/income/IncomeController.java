@@ -1,5 +1,6 @@
 package de.as.traquity.portfolio.returns.income;
 
+import de.as.traquity.common.authorization.CanReadReturns;
 import de.as.traquity.portfolio.returns.api.controller.PortfolioReturnsIncomeApiDelegate;
 import de.as.traquity.portfolio.returns.api.model.IncomeDto;
 import de.as.traquity.portfolio.returns.api.model.IncomeTypeDto;
@@ -19,6 +20,7 @@ class IncomeController implements PortfolioReturnsIncomeApiDelegate {
   private final IncomeMapper incomeMapper;
 
   @Override
+  @CanReadReturns
   public ResponseEntity<List<IncomeDto>> getIncome(List<Long> portfolioIds, List<Long> securityIds, List<IncomeTypeDto> incomeTypes) {
     List<Income> incomes = incomeService.getIncome(Set.copyOf(portfolioIds), Set.copyOf(securityIds), Set.copyOf(incomeTypes));
     List<IncomeDto> responseBody = incomes.stream().map(incomeMapper::toIncomeDto).toList();
