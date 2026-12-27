@@ -11,6 +11,12 @@
         "inputSpec": "../traquity-api/admin.yaml",
         "config": "api/openapi-config.json"
       },
+      "traquity-authorization": {
+        "generatorName": "typescript-angular",
+        "output": "src/gen/api/authorization",
+        "inputSpec": "../traquity-api/authorization.yaml",
+        "config": "api/openapi-config.json"
+      },
       "traquity-configuration": {
         "generatorName": "typescript-angular",
         "output": "src/gen/api/configuration",

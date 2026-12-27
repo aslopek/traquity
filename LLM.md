@@ -74,7 +74,8 @@ expect(config.auth).toEqual({[databasePath]: {scrypt: {/* ... */}}});
 
 ## Documentation
 
-Write in plain, direct, modern language. No pompous or pseudo-intellectual phrasing, no lecturing. Keep it concise and to the point.
+Write in plain, direct, modern language. No pompous or pseudo-intellectual phrasing, no lecturing. Keep it concise and to the point. Don't
+chain sentences with ", and". Write separate sentences instead.
 
 Documentation (JavaDoc, JSDoc etc.) describes a class, method, function, interface, enum etc. Comments are prose attached to code.
 

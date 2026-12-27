@@ -9,8 +9,9 @@
     "**/*.yaml"
   ],
   "scripts": {
-    "test": "npm run test:admin && npm run test:configuration && npm run test:configuration-security-group && npm run test:historical-security-price && npm run test:notification-dividend-announcement && npm run test:portfolio && npm run test:portfolio-dividend && npm run test:portfolio-holding && npm run test:portfolio-returns && npm run test:portfolio-transaction && npm run test:security",
+    "test": "npm run test:admin && npm run test:authorization && npm run test:configuration && npm run test:configuration-security-group && npm run test:historical-security-price && npm run test:notification-dividend-announcement && npm run test:portfolio && npm run test:portfolio-dividend && npm run test:portfolio-holding && npm run test:portfolio-returns && npm run test:portfolio-transaction && npm run test:security",
     "test:admin": "npx @openapitools/openapi-generator-cli validate -i admin.yaml",
+    "test:authorization": "npx @openapitools/openapi-generator-cli validate -i authorization.yaml",
     "test:configuration": "npx @openapitools/openapi-generator-cli validate -i configuration.yaml",
     "test:configuration-security-group": "npx @openapitools/openapi-generator-cli validate -i configuration-security-group.yaml",
     "test:historical-security-price": "npx @openapitools/openapi-generator-cli validate -i historical-security-price.yaml",

@@ -229,6 +229,27 @@
                             </configOptions>
                         </configuration>
                     </execution>
+                    <!-- Generate source code for the Authorization API -->
+                    <execution>
+                        <id>generate-authorization-api</id>
+                        <phase>generate-sources</phase>
+                        <goals>
+                            <goal>generate</goal>
+                        </goals>
+                        <configuration>
+                            <inputSpec>
+                                ${project.basedir}/../traquity-api/authorization.yaml
+                            </inputSpec>
+                            <generatorName>spring</generatorName>
+                            <configurationFile>
+                                ${project.basedir}/api/openapi-config.json
+                            </configurationFile>
+                            <configOptions>
+                                <apiPackage>de.as.traquity.authorization.api.controller</apiPackage>
+                                <modelPackage>de.as.traquity.authorization.api.model</modelPackage>
+                            </configOptions>
+                        </configuration>
+                    </execution>
                     <!-- Generate source code for the Configuration API -->
                     <execution>
                         <id>generate-configuration-api</id>
