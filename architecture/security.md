@@ -302,18 +302,19 @@ a malicious app.
 - The declared name is at most 64 characters, holds no control or formatting characters, and differs from every registered name,
   ignoring letter case. A request breaking this gets `400` or `409` and raises no prompt.
 - A public key is registered once per database. A request holding a registered key gets `409` and raises no prompt.
-- TraQuity shows a prompt: the declared name, the verification code, and the rights per area, all preset to `None`. The code is the first
-  40 bits of SHA-256 over a fixed label, the public key and the SHA-256 fingerprint of TraQuity's certificate, written as two groups of
-  four base32 characters. The third party app should show the code it derives from its own key and the certificate it sees. However, what
+- TraQuity shows a prompt: the declared name, the verification code, and the permissions per area, all preset to `None`. The code is the
+  first 40 bits of SHA-256 over a fixed label, the public key and the SHA-256 fingerprint of TraQuity's certificate, written as two groups
+  of four base32 characters. The third party app should show the code it derives from its own key and the certificate it sees. However, what
   a third-party app does cannot be enforced, also users may choose to 'accept' without comparing.
-- Registering stores a generated application id, the name, the public key and the rights in the database, and the app receives its id and
-  access for the current run. Refusing stores nothing and returns `403`.
+- Registering stores a generated application id, the name, the public key and the permissions in the database, and the app receives its id
+  and access for the current run. Refusing stores nothing and returns `403`.
 - A registration or access prompt left undecided closes after a time limit and returns the same `403` as a refusal. The app is not told
   whether the user refused or did not respond.
 - Neither the registration prompt nor the access prompt opens with a focused button, so a key press meant for another field decides
   nothing.
 - A registration belongs to the database it was made in.
-- Removing an app deletes its registration, ends its access and deletes the settings it stored (if any exist).
+- Removing an app deletes its registration and ends its access. The settings it stored belong to another domain, so the backend leaves them
+  alone and TraQuity's UI deletes them with a separate request.
 
 **Rationale:**
 
@@ -332,6 +333,8 @@ a malicious app.
 - A program that keeps asking can win every opening. The codes then never match, and the user learns that something else is asking.
 - An app that loses its private key registers again, after the user removed its old registration.
 - How a third-party app keeps its private key and session token is outside TraQuity's control.
+- The settings of a removed app stay in the database if the second request fails. No app reaches them, because every registration gets a new
+  application id. This requires that no id is ever used twice.
 
 ## ADR-011: A registered app proves itself every run by signing a challenge and the certificate it sees, and the user allows each run
 
@@ -349,7 +352,7 @@ cannot pin it ahead of time.
 - For access, an app sends its public key, the challenge and its proof. The backend looks up the app by the key and checks the proof against
   that key and its own certificate's fingerprint. A failure returns `401` and raises no prompt, whether the key is unknown or the signature
   wrong.
-- A valid request raises a prompt showing the app's name and its rights. The request waits for the decision. Several waiting
+- A valid request raises a prompt showing the app's name and its permissions. The request waits for the decision. Several waiting
   requests show one prompt after the other.
 - Allowing creates a session token: 256 random bits, kept in memory only, tied to the app. It lasts for a configurable lifetime and at most
   until TraQuity quits. The app receives it together with its application id. Denying returns `403` and no token is generated.
@@ -364,8 +367,8 @@ cannot pin it ahead of time.
 - The public key identifies an app in every database it is registered in. An application id differs per database, and an app cannot know
   which database is open. With the id returned next to the token, an app keeps nothing but its private key.
 - The label keeps a proof made for one purpose from being used for another.
-- A random token kept in memory is revoked by deleting it, and rights are looked up on every request. A signed token would stay valid until
-  it expires, unless a list of revoked tokens was kept.
+- A random token kept in memory is revoked by deleting it, and permissions are looked up on every request. A signed token would stay valid
+  until it expires, unless a list of revoked tokens was kept.
 - Bounded challenges keep the one endpoint anybody may call from filling the backend's memory.
 - An expiry would promise more than TraQuity can keep. Access can end early at any time: the user ends it, TraQuity quits. Also when another
   database is opened, this results in a fresh key pair and certificate. An app has to handle `401` anyway, and that covers the expiration,
@@ -375,11 +378,14 @@ cannot pin it ahead of time.
 
 - The user confirms every registered app once per run, and again after each lifetime.
 - Integrators implement the challenge, the proof and trust on first use with a certificate kept for the run.
-- An app learns that its access ended from a `401` only. It then asks for access again, and registers again when that returns `401` too.
-- Receiving a `401` is the only case where a previously trusted certificate may be exchanged for a new one, since the cause is likely a
-  restart of TraQuity or database switch.
+- A `401` on the certificate the third-party app keeps means that the token expired or the user ended the access. The app may request access
+  again, and may register again when that returns `401`, too.
+- After a restart of TraQuity or a database switch, the app gets no `401`: the backend presents a new certificate, making the connection
+  fail before any response.
+- A new certificate can also come from another program on TraQuity's port. That program gets no token and no proof that works at TraQuity,
+  but it can pretend to grant access and receive what the app then writes. Trust on first use cannot prevent that.
 
-## ADR-012: Rights are set per area, and admin and authorization stay TraQuity's own
+## ADR-012: Permissions are set per area, and admin and authorization stay TraQuity's own
 
 **Status:** ACCEPTED
 
@@ -388,26 +394,26 @@ own settings.
 
 **Decision:**
 
-- Rights are granted per area, as the specs divide the API: `None`, `Read` or `Read & Write`. An area without writing operations offers
+- Permissions are granted per area, as the specs divide the API: `None`, `Read` or `Read & Write`. An area without writing operations offers
   `None` or `Read`.
 - The configuration spec is two areas: Currencies, read only, and Own Settings, `None` or `Read & Write`. Own Settings reaches the client
   configuration under the app's own application id, never another app's and never TraQuity's.
 - `Read` covers `GET` and `HEAD`, `Read & Write` also `POST`, `PUT`, `PATCH` and `DELETE`.
 - The admin operations and the authorization operations accept TraQuity's token only, except the entry points.
-- An operation outside the token's rights returns `403`.
-- Rights are looked up on every request, so a change takes effect on the next one.
+- An operation outside the token's permissions returns `403`.
+- Permissions are looked up on every request, so a change takes effect on the next one.
 - An area added later starts at `None` for every registered app.
 
-**Rationale:** The areas the specs already draw are the ones a user can reason about. Mapping rights to methods holds because no
+**Rationale:** The areas the specs already draw are the ones a user can reason about. Mapping permissions to methods holds because no
 state-changing operation uses `GET`.
 
 **Consequences, accepted:**
 
 - A state-changing `GET` would slip past `Read`. Never add one.
 - Own Settings compares a path segment, so it has to run on the decoded, normalized path.
-- Rights decide which operations an app reaches, not which data a response embeds. A response of one area may include data of another,
+- Permissions decide which operations an app reaches, not which data a response embeds. A response of one area may include data of another,
   such as a holding naming its security.
-- Some features of third-party apps may be broken if not all required access rights are granted. For example, allowing to read holdings
+- Some features of third-party apps may be broken if not all required permissions are granted. For example, allowing to read holdings
   without allowing to read portfolios may fail, since the third-party app needs to know which portfolios exist before querying their
   holdings.
 
