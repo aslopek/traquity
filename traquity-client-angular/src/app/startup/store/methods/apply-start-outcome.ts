@@ -10,7 +10,7 @@ import {StartupComputed, StartupPhase, StartupStoreState} from '../startup.store
 
 /**
  * A reachable outcome initializes the global store. It doesn't change the phase and doesn't navigate. A failed start routes on the state it
- * was started from, and is the only thing that ever sets `startFailed`.
+ * was started from and on why it failed, and is the only thing that ever sets `startFailed`.
  */
 export function applyStartOutcome(signalStore: WritableSignalStore<StartupStoreState, StartupComputed>,
                                   router: Pick<Router, 'navigate'>,
@@ -21,7 +21,7 @@ export function applyStartOutcome(signalStore: WritableSignalStore<StartupStoreS
     return;
   }
 
-  const phase: StartupPhase = phaseAfterFailedStart(outcome.startedFrom);
+  const phase: StartupPhase = phaseAfterFailedStart(outcome.startedFrom, outcome.failure);
   patchState(signalStore, {phase, startFailed: true});
 
   const route: string | null = startupRouteFor(phase);

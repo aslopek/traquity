@@ -1368,8 +1368,8 @@ The app remembers a password for this database and your input does not match it.
 **Use a different database…**, then press **Re-verify the password on next start** in the configuration screen.
 
 **The app opens the configuration screen with a warning notice**
-A start failed for a database whose password was remembered, or Java could not be resolved. The notice names the file; `traquity.log` names
-the cause.
+A start failed for a database whose password was remembered, Java could not be resolved, or the backend handed over an invalid certificate.
+The notice names the file; `traquity.log` names the cause.
 
 **The app opens the configuration screen on every start**
 `traquity.config.json` cannot be read, or it names no database. Repair or delete the file, or select a database and press **Save & start**.
@@ -1399,6 +1399,10 @@ No model is active. Download one and press **Activate** under **Settings → AI*
 The message names what went wrong; `traquity.log` carries the document text, the model's answer and the prompt file that was used. A
 larger model usually reads a difficult document better, and the instructions themselves can be replaced — see
 [Adjusting the PDF import prompt](#adjusting-the-pdf-import-prompt).
+
+**`traquity.log` says *Refused a connection to 127.0.0.1:…* or *No trusted connection to 127.0.0.1:…***
+Something other than TraQuity's own backend responded on that port, and the app sent it nothing. Close the program that occupies the port,
+which can also be a second TraQuity, and start the app again.
 
 **`traquity.log` says *Java … does not support the TLS key exchange X25519MLKEM768***
 The Java runtime is older than 25.0.5. Update it, or use **Download Corretto** in the configuration screen.

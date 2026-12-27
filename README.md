@@ -198,13 +198,15 @@ on that. The reasoning behind each decision lives in the [security ADRs](./archi
   writing. It never goes into the environment, which other processes can read on common systems. Closing the stream asks the backend to shut
   down.
 - **The backend:** binds to `127.0.0.1` only and serves its API over HTTPS only, on a key pair and a self-signed certificate it creates on
-  every start and keeps in memory. It accepts TLS 1.3 with a post-quantum key exchange and AES-256, nothing older. CORS allows two origins:
+  every start and keeps in memory. It accepts TLS 1.3 with a post-quantum key exchange and AES-256, nothing older. The app trusts exactly
+  the certificate its backend handed over, only for the backend's own addresses and only until that backend ends. CORS allows two origins:
   the packaged app's `file://` document and the local dev server. There is no login or session, because the process boundary is the access
   control. CSRF protection is off, argued in full in [Security ADR-007](./architecture/security.md).
 - **The desktop shell:** a sandboxed renderer with context isolation and without Node integration. Its only way to the main process is a
   preload bridge of named IPC channels, each checking the sender and validating its payload with a length-bounded zod schema. The window
   cannot navigate away from its document, refuses webviews and every permission request, and hands only `http:` and `https:` links to the
-  operating system. A restrictive CSP applies, DevTools are off. Electron fuses disable `RunAsNode`, `NODE_OPTIONS` and `--inspect` in the
+  operating system, and none that lead back to this machine. A restrictive CSP applies, which allows the addresses of the backend and the
+  database console and no other local port. DevTools are off. Electron fuses disable `RunAsNode`, `NODE_OPTIONS` and `--inspect` in the
   binary itself and load the app only from its asar.
 - **Spawning Java:** the JVM path comes from a config file or a file dialog, so it is treated as untrusted input: an absolute path to
   `java`/`java.exe` only, no shell, an argument vector, a timeout, a byte budget for its output and an environment stripped of
