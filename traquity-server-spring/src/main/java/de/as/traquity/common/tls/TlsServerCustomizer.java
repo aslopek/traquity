@@ -1,5 +1,6 @@
 package de.as.traquity.common.tls;
 
+import static lombok.AccessLevel.PACKAGE;
 import static org.springframework.core.Ordered.LOWEST_PRECEDENCE;
 
 import java.util.UUID;
@@ -18,12 +19,12 @@ import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 
 /**
- * Makes the web server serve HTTPS only, with the {@link ServerIdentity} and the {@link TlsPolicy}.
+ * Makes a web server serve HTTPS only, with the {@link ServerIdentity} and the {@link TlsPolicy}.
  */
 @Component
 @Order(LOWEST_PRECEDENCE) // after the customizer that applies server.ssl.*, so no property or environment variable switches TLS off
-@RequiredArgsConstructor
-class TlsServerCustomizer implements WebServerFactoryCustomizer<TomcatServletWebServerFactory> {
+@RequiredArgsConstructor(access = PACKAGE)
+public class TlsServerCustomizer implements WebServerFactoryCustomizer<TomcatServletWebServerFactory> {
 
   private static final String BUNDLE_NAME = "traquity";
 

@@ -1,10 +1,15 @@
 package de.as.traquity.common.tls;
 
+import static java.net.HttpURLConnection.HTTP_BAD_REQUEST;
+import static java.net.HttpURLConnection.HTTP_FORBIDDEN;
+import static java.net.HttpURLConnection.HTTP_OK;
 import static java.nio.charset.StandardCharsets.US_ASCII;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
+import de.as.traquity.admin.api.model.DatabaseConfigDto;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.net.URI;
@@ -18,6 +23,8 @@ import java.util.Arrays;
 import java.util.Base64;
 import java.util.List;
 import java.util.function.Consumer;
+import java.util.regex.MatchResult;
+import java.util.regex.Pattern;
 import javax.net.ssl.SSLContext;
 import javax.net.ssl.SSLException;
 import javax.net.ssl.SSLHandshakeException;
@@ -28,17 +35,25 @@ import javax.net.ssl.TrustManagerFactory;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.system.CapturedOutput;
 import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.test.annotation.DirtiesContext;
+import org.springframework.test.context.DynamicPropertyRegistry;
+import org.springframework.test.context.DynamicPropertySource;
+import org.springframework.test.util.TestSocketUtils;
 import org.springframework.web.client.ResourceAccessException;
 import org.springframework.web.client.RestTemplate;
 
 @ExtendWith(OutputCaptureExtension.class) // registered before the Spring extension, so it captures the start of the application, too
-@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT, properties = "server.address=127.0.0.1")
+@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT, properties = {
+    "server.address=127.0.0.1",
+    "server.h2.console.enabled=true"
+})
 @DirtiesContext
 class HttpsIntegrationTest {
 
@@ -47,6 +62,9 @@ class HttpsIntegrationTest {
   private static final String PROTOCOL = "TLSv1.3";
   private static final String KEY_EXCHANGE = "X25519MLKEM768";
   private static final String CIPHER_SUITE = "TLS_AES_256_GCM_SHA384";
+  private static final Pattern CONSOLE_SESSION = Pattern.compile("login\\.jsp\\?jsessionid=[0-9a-f]{32}");
+  private static final String CONSOLE_LOGIN_FORM = "<form name=\"login\"";
+  private static final int CONSOLE_PORT = TestSocketUtils.findAvailableTcpPort();
 
   @LocalServerPort
   private int port;
@@ -58,6 +76,11 @@ class HttpsIntegrationTest {
   private List<String> handedOver;
   private SSLContext trustingContext;
 
+  @DynamicPropertySource
+  static void consolePort(DynamicPropertyRegistry registry) {
+    registry.add("server.h2.console.port", () -> CONSOLE_PORT);
+  }
+
   @BeforeEach
   void beforeEach(CapturedOutput output) throws Exception {
     outputLines = output.getOut().lines().toList();
@@ -67,24 +90,64 @@ class HttpsIntegrationTest {
 
   @Test
   void request_allowedOrigin_served() throws Exception {
-    HttpResponse<String> response = get("https", "http://localhost:1234");
+    HttpResponse<String> response = getPid("http://localhost:1234");
 
-    assertThat(response.statusCode()).isEqualTo(200);
+    assertThat(response.statusCode()).isEqualTo(HTTP_OK);
     assertThat(response.body()).containsOnlyDigits();
     assertThat(response.headers().firstValue("Access-Control-Allow-Origin")).hasValue("http://localhost:1234");
+    assertThat(response.headers().firstValue("X-Frame-Options")).hasValue("DENY");
   }
 
   @Test
   void request_otherOrigin_forbidden() throws Exception {
-    HttpResponse<String> response = get("https", "http://localhost:1236");
+    HttpResponse<String> response = getPid("http://localhost:1236");
 
-    assertThat(response.statusCode()).isEqualTo(403);
+    assertThat(response.statusCode()).isEqualTo(HTTP_FORBIDDEN);
     assertThat(response.headers().firstValue("Access-Control-Allow-Origin")).isEmpty();
+    assertThat(response.headers().firstValue("X-Frame-Options")).hasValue("DENY");
   }
 
   @Test
-  void start_certificateHandedOverInOneBlock() throws Exception {
-    byte[] presented = handshake(parameters -> {}).getPeerCertificates()[0].getEncoded();
+  void request_consoleLoginPage_servedAndAllowedInAFrame() throws Exception {
+    String entryPage = send(HttpRequest.newBuilder(url("https", Listener.CONSOLE, "/"))).body();
+    String loginPage = CONSOLE_SESSION.matcher(entryPage).results().map(MatchResult::group).findFirst().orElseThrow();
+
+    HttpResponse<String> response = send(HttpRequest.newBuilder(url("https", Listener.CONSOLE, "/" + loginPage)));
+
+    assertThat(response.statusCode()).isEqualTo(HTTP_OK);
+    assertThat(response.body()).contains(CONSOLE_LOGIN_FORM);
+    assertThat(response.headers().map()).doesNotContainKeys("X-Frame-Options", "Content-Security-Policy");
+  }
+
+  @Test
+  void request_consoleOverPlainHttp_notServed() throws Exception {
+    HttpResponse<String> response = send(HttpRequest.newBuilder(url("http", Listener.CONSOLE, "/")));
+
+    assertThat(response.statusCode()).isEqualTo(HTTP_BAD_REQUEST);
+    assertThat(response.body()).doesNotContainPattern(CONSOLE_SESSION).doesNotContain(CONSOLE_LOGIN_FORM);
+  }
+
+  @Test
+  void request_consoleFormAboveTheDefaultLimitOfTomcat_accepted() throws Exception {
+    HttpResponse<String> response = send(HttpRequest.newBuilder(url("https", Listener.CONSOLE, "/query.do"))
+        .header("Content-Type", "application/x-www-form-urlencoded")
+        .POST(HttpRequest.BodyPublishers.ofString("sql=" + "-".repeat(3 * 1024 * 1024))));
+
+    assertThat(response.statusCode()).isEqualTo(HTTP_OK);
+  }
+
+  @Test
+  void getDatabaseConfig_consoleAddressUsesHttps() throws Exception {
+    HttpResponse<String> response = send(HttpRequest.newBuilder(url("https", Listener.API, "/admin/database")));
+
+    assertThat(new ObjectMapper().readValue(response.body(), DatabaseConfigDto.class).getWebInterfaceUrl())
+        .isEqualTo("https://127.0.0.1:" + CONSOLE_PORT);
+  }
+
+  @ParameterizedTest
+  @EnumSource
+  void start_certificateHandedOverInOneBlock(Listener listener) throws Exception {
+    byte[] presented = handshake(listener, parameters -> {}).getPeerCertificates()[0].getEncoded();
 
     assertThat(outputLines).containsOnlyOnce(START_MARKER).containsOnlyOnce(END_MARKER);
     assertThat(handedOver).startsWith("-----BEGIN CERTIFICATE-----").endsWith("-----END CERTIFICATE-----");
@@ -93,7 +156,7 @@ class HttpsIntegrationTest {
 
   @Test
   void certificate_validForTheLoopbackAddressOnlyAndSelfSigned() throws Exception {
-    X509Certificate[] chain = (X509Certificate[]) handshake(parameters -> {}).getPeerCertificates();
+    X509Certificate[] chain = (X509Certificate[]) handshake(Listener.API, parameters -> {}).getPeerCertificates();
 
     assertThat(chain).hasSize(1);
     assertThat(chain[0].getSubjectAlternativeNames()).containsExactly(List.of(7, "127.0.0.1"));
@@ -101,9 +164,10 @@ class HttpsIntegrationTest {
     assertThatCode(() -> chain[0].verify(chain[0].getPublicKey())).doesNotThrowAnyException();
   }
 
-  @Test
-  void handshake_acceptedParameters_ok() throws Exception {
-    SSLSession session = handshake(parameters -> {
+  @ParameterizedTest
+  @EnumSource
+  void handshake_acceptedParameters_ok(Listener listener) throws Exception {
+    SSLSession session = handshake(listener, parameters -> {
       parameters.setProtocols(new String[]{PROTOCOL});
       parameters.setNamedGroups(new String[]{KEY_EXCHANGE});
       parameters.setCipherSuites(new String[]{CIPHER_SUITE});
@@ -113,46 +177,61 @@ class HttpsIntegrationTest {
     assertThat(session.getCipherSuite()).isEqualTo(CIPHER_SUITE);
   }
 
-  @Test
-  void handshake_everyOtherKeyExchange_refused() {
+  @ParameterizedTest
+  @EnumSource
+  void handshake_everyOtherKeyExchange_refused(Listener listener) {
     assertThatExceptionOfType(SSLException.class)
-        .isThrownBy(() -> handshake(parameters -> parameters.setNamedGroups(without(parameters.getNamedGroups(), KEY_EXCHANGE))))
+        .isThrownBy(() -> handshake(listener, parameters -> parameters.setNamedGroups(without(parameters.getNamedGroups(), KEY_EXCHANGE))))
         .withMessageContaining("Received fatal alert");
   }
 
-  @Test
-  void handshake_everyOtherCipherSuite_refused() {
+  @ParameterizedTest
+  @EnumSource
+  void handshake_everyOtherCipherSuite_refused(Listener listener) {
     assertThatExceptionOfType(SSLException.class)
-        .isThrownBy(() -> handshake(parameters -> parameters.setCipherSuites(without(parameters.getCipherSuites(), CIPHER_SUITE))))
+        .isThrownBy(() ->
+            handshake(listener, parameters -> parameters.setCipherSuites(without(parameters.getCipherSuites(), CIPHER_SUITE))))
         .withMessageContaining("Received fatal alert");
   }
 
-  @Test
-  void handshake_everyOtherProtocol_refused() {
+  @ParameterizedTest
+  @EnumSource
+  void handshake_everyOtherProtocol_refused(Listener listener) {
     assertThatExceptionOfType(SSLException.class)
-        .isThrownBy(() -> handshake(parameters -> parameters.setProtocols(without(parameters.getProtocols(), PROTOCOL))))
+        .isThrownBy(() -> handshake(listener, parameters -> parameters.setProtocols(without(parameters.getProtocols(), PROTOCOL))))
         .withMessageContaining("Received fatal alert");
   }
 
   @Test
   void connectionToAnotherHost_ownCertificateNotAccepted() {
     assertThatExceptionOfType(ResourceAccessException.class)
-        .isThrownBy(() -> restTemplate.getForObject(url("https"), String.class))
+        .isThrownBy(() -> restTemplate.getForObject(url("https", Listener.API, "/admin/pid"), String.class))
         .withCauseInstanceOf(SSLHandshakeException.class);
   }
 
-  private HttpResponse<String> get(String scheme, String origin) throws IOException, InterruptedException {
+  private HttpResponse<String> getPid(String origin) throws IOException, InterruptedException {
+    return send(HttpRequest.newBuilder(url("https", Listener.API, "/admin/pid")).header("Origin", origin));
+  }
+
+  private HttpResponse<String> send(HttpRequest.Builder request) throws IOException, InterruptedException {
     try (HttpClient client = HttpClient.newBuilder().sslContext(trustingContext).build()) {
-      return client.send(HttpRequest.newBuilder(url(scheme)).header("Origin", origin).build(), HttpResponse.BodyHandlers.ofString());
+      return client.send(request.build(), HttpResponse.BodyHandlers.ofString());
     }
   }
 
-  private URI url(String scheme) {
-    return URI.create(scheme + "://127.0.0.1:" + port + "/admin/pid");
+  private URI url(String scheme, Listener listener, String path) {
+    return URI.create(scheme + "://127.0.0.1:" + portOf(listener) + path);
   }
 
-  private SSLSession handshake(Consumer<SSLParameters> restriction) throws IOException {
-    try (SSLSocket socket = (SSLSocket) trustingContext.getSocketFactory().createSocket("127.0.0.1", port)) {
+  private int portOf(Listener listener) {
+    return switch (listener) {
+      case API -> port;
+      case CONSOLE -> CONSOLE_PORT;
+    };
+  }
+
+  private SSLSession handshake(Listener listener, Consumer<SSLParameters> restriction) throws IOException {
+    try (SSLSocket socket = (SSLSocket) trustingContext.getSocketFactory().createSocket("127.0.0.1", portOf(listener))) {
       SSLParameters parameters = socket.getSSLParameters();
       restriction.accept(parameters);
       socket.setSSLParameters(parameters);
@@ -176,5 +255,10 @@ class HttpsIntegrationTest {
     SSLContext context = SSLContext.getInstance("TLS");
     context.init(null, trustManagers.getTrustManagers(), null);
     return context;
+  }
+
+  private enum Listener {
+    API,
+    CONSOLE
   }
 }
