@@ -12,7 +12,7 @@ import {provideApi as providePortfolioReturnsApi} from '../gen/api/portfolio-ret
 import {provideApi as providePortfolioTransactionApi} from '../gen/api/portfolio-transaction';
 import {provideApi as provideSecurityApi} from '../gen/api/security';
 
-/** The path `proxy.conf.json` forwards to the backend. */
+/** The path `proxy.conf.js` forwards to the backend. */
 const proxiedPath: string = '/api';
 
 /**

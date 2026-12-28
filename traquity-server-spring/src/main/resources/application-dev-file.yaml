@@ -5,3 +5,8 @@ spring:
     password: admin
   liquibase:
     change-log: classpath:db/liquibase.xml
+
+traquity:
+  security:
+    authorization:
+      enabled: false
