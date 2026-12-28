@@ -9,3 +9,8 @@ dividend-announcement:
     enabled: false
   update:
     enabled: false
+
+traquity:
+  security:
+    authorization:
+      enabled: false
