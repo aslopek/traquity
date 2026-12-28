@@ -1,5 +1,6 @@
 package de.as.traquity.common.authorization;
 
+import static de.as.traquity.common.authorization.Permission.TRAQUITY_ADMIN;
 import static org.springframework.http.HttpMethod.POST;
 import static org.springframework.http.HttpStatus.UNAUTHORIZED;
 import static org.springframework.security.config.http.SessionCreationPolicy.STATELESS;
@@ -7,9 +8,11 @@ import static org.springframework.security.config.http.SessionCreationPolicy.STA
 import jakarta.servlet.DispatcherType;
 import java.time.Duration;
 import java.util.List;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.core.env.Environment;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
@@ -66,25 +69,43 @@ class SpringSecurityConfig {
 
   /**
    * Requires the {@link TraquityToken} on every request except preflight requests and the entry points an app calls before it has a token.
+   * While {@link AuthorizationSwitch} is off, every request is served without looking at a token.
    *
    * @param httpSecurity  the builder of the filter chain
-   * @param traquityToken the token to check requests against
+   * @param environment   holds the value of the switch
+   * @param traquityToken the token to check requests against, only required while the switch is on
    * @return the filter chain
    */
   @Bean
-  public SecurityFilterChain filterChain(HttpSecurity httpSecurity, TraquityToken traquityToken) {
-    return httpSecurity.csrf(AbstractHttpConfigurer::disable)
+  public SecurityFilterChain filterChain(HttpSecurity httpSecurity, Environment environment, ObjectProvider<TraquityToken> traquityToken) {
+    httpSecurity.csrf(AbstractHttpConfigurer::disable)
         .httpBasic(AbstractHttpConfigurer::disable)
         .logout(AbstractHttpConfigurer::disable)
         .cors(c -> c.configurationSource(corsConfigurationSource()))
-        .sessionManagement(s -> s.sessionCreationPolicy(STATELESS))
-        .addFilterBefore(new BearerTokenFilter(traquityToken), AnonymousAuthenticationFilter.class)
+        .sessionManagement(s -> s.sessionCreationPolicy(STATELESS));
+
+    if (AuthorizationSwitch.isOn(environment)) {
+      requireToken(httpSecurity, traquityToken.getObject());
+    } else {
+      serveEveryRequest(httpSecurity);
+    }
+
+    return httpSecurity.build();
+  }
+
+  private static void requireToken(HttpSecurity httpSecurity, TraquityToken traquityToken) {
+    httpSecurity.addFilterBefore(new BearerTokenFilter(traquityToken), AnonymousAuthenticationFilter.class)
         .exceptionHandling(e -> e.authenticationEntryPoint(new HttpStatusEntryPoint(UNAUTHORIZED)))
         .authorizeHttpRequests(a -> a
             // the container forwards a failed request to the error page without its authentication
             .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
             .requestMatchers(POST, ENTRY_POINTS).permitAll()
-            .anyRequest().authenticated())
-        .build();
+            .anyRequest().authenticated());
+  }
+
+  private static void serveEveryRequest(HttpSecurity httpSecurity) {
+    // the pre authorize annotations stay in force, so a request without a token needs the permission that satisfies all of them
+    httpSecurity.anonymous(a -> a.authorities(List.of(TRAQUITY_ADMIN)))
+        .authorizeHttpRequests(a -> a.anyRequest().permitAll());
   }
 }
