@@ -1,6 +1,7 @@
 package de.as.traquity.admin;
 
 import de.as.traquity.admin.api.model.DatabaseConfigDto;
+import de.as.traquity.common.error.InternalServerErrorException;
 
 public interface AdminService {
 
@@ -12,5 +13,11 @@ public interface AdminService {
 
   boolean isDevModeActive();
 
-  void setDevModeActive(boolean active);
+  /**
+   * Switches dev mode on or off. The database console listens only while dev mode is on. If the console cannot start, dev mode stays off.
+   *
+   * @param active whether dev mode is on from now on
+   * @throws InternalServerErrorException if the console cannot start
+   */
+  void setDevModeActive(boolean active) throws InternalServerErrorException;
 }
