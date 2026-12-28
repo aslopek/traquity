@@ -23,6 +23,7 @@ import static org.springframework.http.HttpMethod.DELETE;
 import static org.springframework.http.HttpMethod.GET;
 import static org.springframework.http.HttpMethod.POST;
 import static org.springframework.http.HttpMethod.PUT;
+import static org.springframework.http.MediaType.APPLICATION_JSON;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.request;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -31,6 +32,7 @@ import java.util.List;
 import java.util.stream.Stream;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.FieldSource;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -53,17 +55,6 @@ class AuthorizationIntegrationTest {
       new Endpoint(PUT, "/admin/dev-mode", TRAQUITY_ADMIN),
       new Endpoint(GET, "/admin/pid", TRAQUITY_ADMIN),
       new Endpoint(GET, "/admin/third-party-licenses", TRAQUITY_ADMIN),
-
-      new Endpoint(GET, "/authorization/access-requests", TRAQUITY_ADMIN),
-      new Endpoint(PUT, "/authorization/access-requests/1/decision", TRAQUITY_ADMIN),
-      new Endpoint(GET, "/authorization/applications", TRAQUITY_ADMIN),
-      new Endpoint(DELETE, "/authorization/applications/1", TRAQUITY_ADMIN),
-      new Endpoint(PUT, "/authorization/applications/1/permissions", TRAQUITY_ADMIN),
-      new Endpoint(DELETE, "/authorization/applications/1/session", TRAQUITY_ADMIN),
-      new Endpoint(GET, "/authorization/registration-requests", TRAQUITY_ADMIN),
-      new Endpoint(PUT, "/authorization/registration-requests/1/decision", TRAQUITY_ADMIN),
-      new Endpoint(POST, "/authorization/registration-window", TRAQUITY_ADMIN),
-      new Endpoint(DELETE, "/authorization/registration-window", TRAQUITY_ADMIN),
 
       new Endpoint(GET, "/config/clients/1", OWN_SETTINGS_READ),
       new Endpoint(DELETE, "/config/clients/1", OWN_SETTINGS_WRITE),
@@ -129,7 +120,18 @@ class AuthorizationIntegrationTest {
       new Endpoint(PUT, "/securities/1/logo", SECURITIES_WRITE),
       new Endpoint(DELETE, "/securities/1/logo", SECURITIES_WRITE),
       new Endpoint(GET, "/securities/1/stock-splits", SECURITIES_READ),
-      new Endpoint(POST, "/securities/1/stock-splits", SECURITIES_WRITE)
+      new Endpoint(POST, "/securities/1/stock-splits", SECURITIES_WRITE),
+
+      new Endpoint(GET, "/third-party-access/access-requests", TRAQUITY_ADMIN),
+      new Endpoint(PUT, "/third-party-access/access-requests/1/decision", TRAQUITY_ADMIN),
+      new Endpoint(GET, "/third-party-access/registration-requests", TRAQUITY_ADMIN),
+      new Endpoint(PUT, "/third-party-access/registration-requests/1/decision", TRAQUITY_ADMIN),
+      new Endpoint(POST, "/third-party-access/registration-window", TRAQUITY_ADMIN),
+      new Endpoint(DELETE, "/third-party-access/registration-window", TRAQUITY_ADMIN),
+      new Endpoint(GET, "/third-party-access/third-party-apps", TRAQUITY_ADMIN),
+      new Endpoint(DELETE, "/third-party-access/third-party-apps/1", TRAQUITY_ADMIN),
+      new Endpoint(PUT, "/third-party-access/third-party-apps/1/permissions", TRAQUITY_ADMIN),
+      new Endpoint(DELETE, "/third-party-access/third-party-apps/1/session", TRAQUITY_ADMIN)
   };
 
   // %s stands for the valid token
@@ -161,6 +163,16 @@ class AuthorizationIntegrationTest {
   void request_toProtectedEndpoint_malformedOrUnknownToken_unauthorized(Endpoint endpoint, String authorization) throws Exception {
     mockMvc.perform(request(endpoint.method(), endpoint.path()).header(AUTHORIZATION, authorization.formatted(traquityToken.toText())))
         .andExpect(status().isUnauthorized());
+  }
+
+  @ParameterizedTest
+  @CsvSource({
+      "/third-party-access/access-requests, 400",
+      "/third-party-access/challenges, 201",
+      "/third-party-access/registration-requests, 400"
+  })
+  void request_thirdPartyRegistrationAccess_noToken_served(String path, int expectedStatus) throws Exception {
+    mockMvc.perform(request(POST, path).contentType(APPLICATION_JSON).content("{}")).andExpect(status().is(expectedStatus));
   }
 
   private static Stream<Arguments> protectedEndpointsWithMalformedOrUnknownTokens() {

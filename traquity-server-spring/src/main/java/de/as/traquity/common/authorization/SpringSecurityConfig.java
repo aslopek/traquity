@@ -1,6 +1,7 @@
 package de.as.traquity.common.authorization;
 
 import static de.as.traquity.common.authorization.Permission.TRAQUITY_ADMIN;
+import static org.springframework.http.HttpMethod.GET;
 import static org.springframework.http.HttpMethod.POST;
 import static org.springframework.http.HttpStatus.UNAUTHORIZED;
 import static org.springframework.security.config.http.SessionCreationPolicy.STATELESS;
@@ -31,9 +32,9 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 class SpringSecurityConfig {
 
   private static final String[] ENTRY_POINTS = {
-      "/authorization/challenges",
-      "/authorization/registrations",
-      "/authorization/sessions"
+      "/third-party-access/access-requests",
+      "/third-party-access/challenges",
+      "/third-party-access/registration-requests"
   };
 
   private static final Duration PREFLIGHT_MAX_AGE = Duration.ofHours(2);
@@ -68,7 +69,8 @@ class SpringSecurityConfig {
   }
 
   /**
-   * Requires the {@link TraquityToken} on every request except preflight requests and the entry points an app calls before it has a token.
+   * Requires the {@link TraquityToken} on every request except preflight requests, the entry points an app calls before it has a token and
+   * the handshake of the {@link TraquitySocket}, which checks the token itself.
    * While {@link AuthorizationSwitch} is off, every request is served without looking at a token.
    *
    * @param httpSecurity  the builder of the filter chain
@@ -100,6 +102,10 @@ class SpringSecurityConfig {
             // the container forwards a failed request to the error page without its authentication
             .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
             .requestMatchers(POST, ENTRY_POINTS).permitAll()
+            // A page cannot set the Authorization header on a WebSocket handshake, so the handshake passes without a token. The socket
+            // expects the token as the first message instead. It closes if that message is anything else or does not arrive in time. The
+            // check cannot be registered here, because this chain only sees HTTP requests and no messages.
+            .requestMatchers(GET, TraquitySocket.PATH).permitAll()
             .anyRequest().authenticated());
   }
 

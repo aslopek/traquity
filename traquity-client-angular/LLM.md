@@ -233,3 +233,9 @@ Further conventions:
 - Write expected values as literals in the assertion, so a reader can verify the claim without tracing it back through the
   arrange step or a helper. Derive an expected value by mapping if it supports understanding and validating the test case.
 - Do not pick fields out of the result; assert the whole result.
+- **Check an expected object with `satisfies` if its type is likely to change**, e.g. a generated API type, a store's state or a bridge
+  type: `toEqual({...} satisfies RegistrationRequestDecision)`. `toEqual`, `toStrictEqual` and the values of an expected marble accept
+  anything, so the compiler misses a renamed or new property.
+  - Not where the compiler checks the value already: `toHaveBeenCalledWith` on a typed mock, an action creator, a factory, a typed
+    parameter.
+  - Not for primitives or a list of them (`[['string']]`).

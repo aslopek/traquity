@@ -1,0 +1,77 @@
+databaseChangeLog:
+  - changeSet:
+      id: 21
+      author: Armin Slopek
+      changes:
+        - createTable:
+            tableName: THIRD_PARTY_APP
+            columns:
+              - column:
+                  name: ID
+                  type: BIGINT
+                  autoIncrement: true
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: CREATED_AT
+                  type: DATETIME
+                  constraints:
+                    nullable: false
+              - column:
+                  name: UPDATED_AT
+                  type: DATETIME
+                  constraints:
+                    nullable: false
+              - column:
+                  name: VERSION
+                  type: BIGINT
+                  constraints:
+                    nullable: false
+              - column:
+                  name: NAME
+                  type: VARCHAR(64)
+                  constraints:
+                    nullable: false
+                    unique: true
+                    uniqueConstraintName: UK_THIRD_PARTY_APP_NAME
+              - column:
+                  name: PUBLIC_KEY
+                  type: VARBINARY(91)
+                  constraints:
+                    nullable: false
+                    unique: true
+                    uniqueConstraintName: UK_THIRD_PARTY_APP_PUBLIC_KEY
+
+        - createTable:
+            tableName: THIRD_PARTY_APP_PERMISSION
+            columns:
+              - column:
+                  name: THIRD_PARTY_APP_ID
+                  type: BIGINT
+                  constraints:
+                    nullable: false
+              - column:
+                  name: AREA
+                  type: VARCHAR(64)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: ACCESS
+                  type: VARCHAR(16)
+                  constraints:
+                    nullable: false
+
+        - addPrimaryKey:
+            tableName: THIRD_PARTY_APP_PERMISSION
+            constraintName: PK_THIRD_PARTY_APP_PERMISSION
+            columnNames: THIRD_PARTY_APP_ID, AREA
+            validate: true
+
+        - addForeignKeyConstraint:
+            constraintName: FK_THIRD_PARTY_APP_PERMISSION_THIRD_PARTY_APP
+            baseTableName: THIRD_PARTY_APP_PERMISSION
+            baseColumnNames: THIRD_PARTY_APP_ID
+            referencedTableName: THIRD_PARTY_APP
+            referencedColumnNames: ID
+            onDelete: CASCADE

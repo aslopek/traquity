@@ -11,12 +11,6 @@
         "inputSpec": "../traquity-api/admin.yaml",
         "config": "api/openapi-config.json"
       },
-      "traquity-authorization": {
-        "generatorName": "typescript-angular",
-        "output": "src/gen/api/authorization",
-        "inputSpec": "../traquity-api/authorization.yaml",
-        "config": "api/openapi-config.json"
-      },
       "traquity-configuration": {
         "generatorName": "typescript-angular",
         "output": "src/gen/api/configuration",
@@ -75,6 +69,12 @@
         "generatorName": "typescript-angular",
         "output": "src/gen/api/security",
         "inputSpec": "../traquity-api/security.yaml",
+        "config": "api/openapi-config.json"
+      },
+      "traquity-third-party-access": {
+        "generatorName": "typescript-angular",
+        "output": "src/gen/api/third-party-access",
+        "inputSpec": "../traquity-api/third-party-access.yaml",
         "config": "api/openapi-config.json"
       }
     }

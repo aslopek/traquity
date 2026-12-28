@@ -69,7 +69,8 @@ describe('StartupBridgeService', (): void => {
     startOutcome = {
       reachable: true,
       startedFrom: 'pending',
-      token: 'token'
+      token: 'token',
+      certificateFingerprint: '0D:F1'
     };
 
     configureState = {

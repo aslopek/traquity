@@ -1,6 +1,5 @@
-import {FactoryProvider} from '@angular/core';
+import {FactoryProvider, ValueProvider} from '@angular/core';
 import {Configuration as AdminConfiguration, ConfigurationParameters} from '../gen/api/admin';
-import {Configuration as AuthorizationConfiguration} from '../gen/api/authorization';
 import {Configuration as ConfigurationConfiguration} from '../gen/api/configuration';
 import {Configuration as SecurityGroupConfiguration} from '../gen/api/configuration-security-group';
 import {Configuration as HistoricalSecurityPriceConfiguration} from '../gen/api/historical-security-price';
@@ -11,6 +10,8 @@ import {Configuration as PortfolioHoldingConfiguration} from '../gen/api/portfol
 import {Configuration as PortfolioReturnsConfiguration} from '../gen/api/portfolio-returns';
 import {Configuration as PortfolioTransactionConfiguration} from '../gen/api/portfolio-transaction';
 import {Configuration as SecurityConfiguration} from '../gen/api/security';
+import {Configuration as ThirdPartyAccessConfiguration} from '../gen/api/third-party-access';
+import {BACKEND_SOCKET_URL} from '../socket/backend-socket-url.token';
 import {BackendTokenService} from './startup/backend-token.service';
 
 type ApiConfiguration = new (parameters: ConfigurationParameters) => object;
@@ -33,7 +34,6 @@ function withToken(configuration: ApiConfiguration): FactoryProvider {
  */
 export const apiProviders: readonly FactoryProvider[] = [
   withToken(AdminConfiguration),
-  withToken(AuthorizationConfiguration),
   withToken(ConfigurationConfiguration),
   withToken(SecurityGroupConfiguration),
   withToken(HistoricalSecurityPriceConfiguration),
@@ -44,4 +44,11 @@ export const apiProviders: readonly FactoryProvider[] = [
   withToken(PortfolioReturnsConfiguration),
   withToken(PortfolioTransactionConfiguration),
   withToken(SecurityConfiguration),
+  withToken(ThirdPartyAccessConfiguration),
 ] as const;
+
+/** The address of the backend's WebSocket */
+export const backendSocketProvider: ValueProvider = {
+  provide: BACKEND_SOCKET_URL,
+  useValue: 'wss://127.0.0.1:23726/socket'
+} as const;

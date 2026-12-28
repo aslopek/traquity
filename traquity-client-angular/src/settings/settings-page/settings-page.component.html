@@ -53,6 +53,17 @@
             <app-security-group-page></app-security-group-page>
         </mat-expansion-panel>
 
+        <mat-expansion-panel class="settings__panel">
+            <mat-expansion-panel-header>
+                <mat-panel-title>
+                    <mat-icon class="settings__icon"
+                              fontIcon="key"></mat-icon>
+                    Third-Party Apps
+                </mat-panel-title>
+            </mat-expansion-panel-header>
+            <app-third-party-apps></app-third-party-apps>
+        </mat-expansion-panel>
+
         @if (bridgeAvailable) {
             <mat-expansion-panel class="settings__panel">
                 <mat-expansion-panel-header>

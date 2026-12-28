@@ -12,7 +12,7 @@ export type BackendStartFailure = 'invalid-handover' | 'unreachable';
 
 /** Mirrors the main process's `BackendStartOutcome` */
 export type BackendStartOutcome =
-  | { reachable: true, startedFrom: AuthState, token: string }
+  | { reachable: true, startedFrom: AuthState, token: string, certificateFingerprint: string }
   | { reachable: false, startedFrom: AuthState, failure: BackendStartFailure };
 
 /**

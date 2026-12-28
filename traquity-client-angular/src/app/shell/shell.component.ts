@@ -12,6 +12,7 @@ import {isPortfolioSliceInitialized} from '../../store/portfolio/portfolio.selec
 import {ChristmasOverlayComponent} from '../christmas-overlay/christmas-overlay.component';
 import {HeaderComponent} from '../header/header.component';
 import {Page} from '../page.type';
+import {RegistrationPromptHostComponent} from '../registration-prompt/registration-prompt-host/registration-prompt-host.component';
 import {SnackbarComponent} from '../snackbar/snackbar.component';
 import {SplashScreenComponent} from '../splash-screen/splash-screen.component';
 
@@ -26,6 +27,7 @@ import {SplashScreenComponent} from '../splash-screen/splash-screen.component';
     MatIconModule,
     RouterLink,
     ChristmasOverlayComponent,
+    RegistrationPromptHostComponent,
   ],
   providers: [securityPageStore],
   templateUrl: 'shell.component.html',

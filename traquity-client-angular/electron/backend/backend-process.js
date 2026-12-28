@@ -29,9 +29,16 @@ const {createStdoutChannel} = require('./stdout-channel.js');
  */
 
 /**
- * Whether a launched backend became reachable. `token` is needed to access the API.
+ * A backend that became reachable. `token` is needed to access the API. `certificateFingerprint` is the SHA-256 fingerprint of the
+ * certificate the backend serves the API with: 32 bytes as uppercase hex digits, separated by colons.
  *
- * @typedef {{reachable: true, token: string} | {reachable: false, failure: BackendStartFailure}} BackendLaunch
+ * @typedef {{reachable: true, token: string, certificateFingerprint: string}} ReachableBackend
+ */
+
+/**
+ * Whether a launched backend became reachable.
+ *
+ * @typedef {ReachableBackend | {reachable: false, failure: BackendStartFailure}} BackendLaunch
  */
 
 /**
@@ -263,7 +270,8 @@ function createBackendProcess(options) {
     const reachable = await backendReachability.waitUntilReachable(spawnedProcess, certificate.toString(), token);
     return reachable ? {
       reachable,
-      token
+      token,
+      certificateFingerprint: certificate.fingerprint256
     } : UNREACHABLE;
   }
 

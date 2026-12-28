@@ -4,6 +4,7 @@ import {DividendAnnouncementState} from './dividend-announcement/dividend-announ
 import {NotificationState} from './notification/notification.state';
 import {SecurityState} from './security/security.state';
 import {PortfolioState} from './portfolio/portfolio.state';
+import {ThirdPartyAccessState} from './third-party-access/third-party-access.state';
 import {UpdateState} from './update/update.state';
 
 export const aiSlice = 'ai';
@@ -12,6 +13,7 @@ export const portfolioSlice = 'portfolio';
 export const dividendAnnouncementSlice = 'dividend-announcement';
 export const notificationSlice = 'notification';
 export const securitySlice = 'security';
+export const thirdPartyAccessSlice = 'third-party-access';
 export const updateSlice = 'update';
 
 export type AppState = {
@@ -21,5 +23,6 @@ export type AppState = {
   [dividendAnnouncementSlice]: DividendAnnouncementState
   [notificationSlice]: NotificationState
   [securitySlice]: SecurityState
+  [thirdPartyAccessSlice]: ThirdPartyAccessState
   [updateSlice]: UpdateState
 };

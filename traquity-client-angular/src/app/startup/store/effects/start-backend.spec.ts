@@ -75,7 +75,8 @@ describe('startBackendPipe', (): void => {
       v: {
         reachable: true,
         startedFrom: 'scrypt',
-        token: 'token'
+        token: 'token',
+        certificateFingerprint: '0D:F1'
       }
     };
   });
@@ -104,7 +105,8 @@ describe('startBackendPipe', (): void => {
     expect(applyStartOutcomeMock).toHaveBeenCalledWith(store, router, globalStore, backendToken, {
       reachable: true,
       startedFrom: 'scrypt',
-      token: 'token'
+      token: 'token',
+      certificateFingerprint: '0D:F1'
     });
   });
 

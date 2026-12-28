@@ -46,7 +46,8 @@ describe('applyStartOutcome', (): void => {
     outcome = {
       reachable: true,
       startedFrom: 'pending',
-      token: 'token'
+      token: 'token',
+      certificateFingerprint: '0D:F1'
     };
 
     phaseAfterFailedStartMock = phaseAfterFailedStart as jest.Mock<PhaseAfterFailedStart>;
@@ -67,10 +68,13 @@ describe('applyStartOutcome', (): void => {
     expect(setToken.mock.invocationCallOrder[0]).toBeLessThan(dispatch.mock.invocationCallOrder[0]);
   });
 
-  it('keeps the phase and navigates nowhere when the outcome is reachable', (): void => {
+  it('sets the fingerprint, keeps the phase and navigates nowhere when the outcome is reachable', (): void => {
     applyStartOutcome(store, router, globalStore, backendToken, outcome);
 
-    expect(getState(store)).toEqual(initialState);
+    expect(getState(store)).toEqual({
+      ...initialState,
+      certificateFingerprint: '0D:F1'
+    } satisfies StartupStoreState);
     expect(phaseAfterFailedStartMock).not.toHaveBeenCalled();
     expect(navigate).not.toHaveBeenCalled();
   });

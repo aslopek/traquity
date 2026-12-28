@@ -45,20 +45,6 @@ class CorsIntegrationTest {
       new Endpoint(GET, "/admin/pid"),
       new Endpoint(GET, "/admin/third-party-licenses"),
 
-      new Endpoint(GET, "/authorization/access-requests"),
-      new Endpoint(PUT, "/authorization/access-requests/1/decision"),
-      new Endpoint(GET, "/authorization/applications"),
-      new Endpoint(DELETE, "/authorization/applications/1"),
-      new Endpoint(PUT, "/authorization/applications/1/permissions"),
-      new Endpoint(DELETE, "/authorization/applications/1/session"),
-      new Endpoint(POST, "/authorization/challenges"),
-      new Endpoint(GET, "/authorization/registration-requests"),
-      new Endpoint(PUT, "/authorization/registration-requests/1/decision"),
-      new Endpoint(POST, "/authorization/registration-window"),
-      new Endpoint(DELETE, "/authorization/registration-window"),
-      new Endpoint(POST, "/authorization/registrations"),
-      new Endpoint(POST, "/authorization/sessions"),
-
       new Endpoint(GET, "/config/clients/1"),
       new Endpoint(DELETE, "/config/clients/1"),
       new Endpoint(GET, "/config/clients/1/1"),
@@ -123,7 +109,21 @@ class CorsIntegrationTest {
       new Endpoint(PUT, "/securities/1/logo"),
       new Endpoint(DELETE, "/securities/1/logo"),
       new Endpoint(GET, "/securities/1/stock-splits"),
-      new Endpoint(POST, "/securities/1/stock-splits")
+      new Endpoint(POST, "/securities/1/stock-splits"),
+
+      new Endpoint(GET, "/third-party-access/access-requests"),
+      new Endpoint(POST, "/third-party-access/access-requests"),
+      new Endpoint(PUT, "/third-party-access/access-requests/1/decision"),
+      new Endpoint(POST, "/third-party-access/challenges"),
+      new Endpoint(GET, "/third-party-access/registration-requests"),
+      new Endpoint(POST, "/third-party-access/registration-requests"),
+      new Endpoint(PUT, "/third-party-access/registration-requests/1/decision"),
+      new Endpoint(POST, "/third-party-access/registration-window"),
+      new Endpoint(DELETE, "/third-party-access/registration-window"),
+      new Endpoint(GET, "/third-party-access/third-party-apps"),
+      new Endpoint(DELETE, "/third-party-access/third-party-apps/1"),
+      new Endpoint(PUT, "/third-party-access/third-party-apps/1/permissions"),
+      new Endpoint(DELETE, "/third-party-access/third-party-apps/1/session")
   };
 
   @Autowired

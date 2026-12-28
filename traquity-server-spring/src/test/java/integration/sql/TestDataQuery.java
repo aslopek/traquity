@@ -2,6 +2,9 @@ package integration.sql;
 
 import de.as.traquity.portfolio.transaction.Transaction;
 import de.as.traquity.price.security.historical.HistoricalSecurityPrice;
+import de.as.traquity.thirdpartyaccess.thirdpartyapp.Access;
+import de.as.traquity.thirdpartyaccess.thirdpartyapp.Area;
+import de.as.traquity.thirdpartyaccess.thirdpartyapp.ThirdPartyAppPermission;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.PreparedStatement;
@@ -119,6 +122,20 @@ public class TestDataQuery {
 
   public static long getHistoricalSecurityPriceCountBySecurityIdAndDate(long securityId, LocalDate date) {
     return getCount("SELECT COUNT(*) FROM HISTORICAL_SECURITY_PRICE WHERE SECURITY_ID = ? AND DATE = ?", securityId, date);
+  }
+
+  public static long getThirdPartyAppCount() {
+    return getCount("SELECT COUNT(*) FROM THIRD_PARTY_APP");
+  }
+
+  public static ThirdPartyAppRow getThirdPartyApp(long thirdPartyAppId) {
+    List<ThirdPartyAppPermission> permissions = queryRows(
+        "SELECT AREA, ACCESS FROM THIRD_PARTY_APP_PERMISSION WHERE THIRD_PARTY_APP_ID = ?",
+        result -> new ThirdPartyAppPermission(Area.valueOf(result.getString("AREA")), Access.valueOf(result.getString("ACCESS"))),
+        thirdPartyAppId);
+    return querySingleRow("SELECT NAME, PUBLIC_KEY, VERSION FROM THIRD_PARTY_APP WHERE ID = ?",
+        result -> new ThirdPartyAppRow(result.getString("NAME"), result.getBytes("PUBLIC_KEY"), result.getLong("VERSION"), permissions),
+        thirdPartyAppId);
   }
 
   public static List<TableColumn> getColumns(String tableName) {

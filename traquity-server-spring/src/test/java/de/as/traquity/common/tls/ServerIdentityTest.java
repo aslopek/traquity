@@ -6,6 +6,7 @@ import static org.assertj.core.api.Assertions.assertThatCode;
 
 import java.io.ByteArrayInputStream;
 import java.security.KeyStore;
+import java.security.MessageDigest;
 import java.security.PrivateKey;
 import java.security.Signature;
 import java.security.cert.Certificate;
@@ -52,6 +53,11 @@ class ServerIdentityTest {
     assertThat(pem.lines()).allSatisfy(line -> assertThat(line).hasSizeBetween(1, 64));
     assertThat(CertificateFactory.getInstance("X.509").generateCertificate(new ByteArrayInputStream(pem.getBytes(US_ASCII))))
         .isEqualTo(certificate);
+  }
+
+  @Test
+  void toFingerprint_sha256OfTheEncodedCertificate() throws Exception {
+    assertThat(subject.toFingerprint()).isEqualTo(MessageDigest.getInstance("SHA-256").digest(certificate.getEncoded()));
   }
 
   @Test

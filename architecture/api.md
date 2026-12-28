@@ -127,9 +127,9 @@ value.
 
 **Status:** ACCEPTED
 
-**Decision:** Every operation in every spec declares `401` and `403`, referring to one `Unauthorized` and one `Forbidden` response
-defined in that spec's own `components` (ADR-008 forbids reaching into another spec). Registering a third-party app and asking for access
-are the only exceptions: they describe both codes themselves (ADR-014).
+**Decision:** Every operation in every spec declares `401` and `403`, referring to one `Unauthorized` and one `Forbidden` response defined
+in that spec's own `components` (ADR-008 forbids reaching into another spec). Registration requests and access requests are the only
+exceptions: they describe both codes themselves (ADR-014).
 
 **Both say the server MAY answer this way, but not that it has to.** A deployment that does not authenticate will not emit `401`, and one
 that does not authorize will not emit `403`. What the declaration buys is that no client is entitled to be surprised by these response
@@ -138,7 +138,7 @@ codes. The API as a stand-alone product that anyone may implement and the TraQui
 - `401` says the caller is unknown: its request holds no valid token
   ([Security ADR-008](./security.md#adr-008-every-request-needs-a-token-and-traquitys-own-is-created-per-start-and-handed-over-on-standard-output)).
 - `403` says a known caller attempted more than it may. The user grants each third-party app its permissions per area of the API
-  ([Security ADR-012](./security.md#adr-012-permissions-are-set-per-area-and-admin-and-authorization-stay-traquitys-own)).
+  ([Security ADR-012](./security.md#adr-012-permissions-are-set-per-area-and-admin-and-third-party-access-stay-traquitys-own)).
 
 ADR-014 defines how the specs declare the token. The API is served over HTTPS only, see
 [Security ADR-002](./security.md#adr-002-the-backend-serves-https-only-using-an-ephemeral-key-pair-and-self-signed-certificate).
@@ -200,7 +200,7 @@ DRY is violated in favor of avoiding tight coupling between domains.
 - `application/json` when it is not — `GET`/`PUT` on `/admin/dev-mode` (a boolean), `GET /admin/pid` (an integer)
 
 Binary data is never a scalar body. It is a `format: byte` property of a JSON object, even if that object has no other property, as in
-`POST /authorization/challenges`.
+`POST /third-party-access/challenges`.
 
 **Rationale:** A JSON string body is a quoted, escaped string. A client wanting to store the value `dark` would have to write `"dark"`, and
 every reader would have to unquote it, for a payload with no structure to carry — pure ceremony over a media type that transmits the string
@@ -298,7 +298,8 @@ already practises this within the shipped app by answering `404` where no web in
 
 These endpoints also make the API describe the machine it runs on: `DatabaseConfig` contains a `fileLocation`, a `connectionString` and a
 `password` that is non-empty in development mode. They therefore accept TraQuity's own token only, and the user cannot grant a third-party
-app access to them ([Security ADR-012](./security.md#adr-012-permissions-are-set-per-area-and-admin-and-authorization-stay-traquitys-own)).
+app access to them
+([Security ADR-012](./security.md#adr-012-permissions-are-set-per-area-and-admin-and-third-party-access-stay-traquitys-own)).
 The specs stay public, but a third-party app calling these endpoints gets `403`. It is also precisely the surface a hosted implementation
 must not reproduce — which is expressible as "does not serve `admin.yaml`" rather than as a per-endpoint caveat.
 
@@ -313,9 +314,9 @@ never interprets: keys and values are strings, and the only structure the API im
 `GET`. No key is declared anywhere in the specs, no value is validated beyond being a string, and nothing in the server changes behavior
 because of what is stored here.
 
-TraQuity's own frontend picks its `clientId` itself (`angular-material` today). A third-party app uses the application id it receives with
-every session token as its `clientId`, and reaches no other client's configuration
-([Security ADR-012](./security.md#adr-012-permissions-are-set-per-area-and-admin-and-authorization-stay-traquitys-own)).
+TraQuity's own frontend picks its `clientId` itself (`angular-material` today). A third-party app uses the id it receives with every
+session token as its `clientId`, and reaches no other client's configuration
+([Security ADR-012](./security.md#adr-012-permissions-are-set-per-area-and-admin-and-third-party-access-stay-traquitys-own)).
 
 **Rationale:** The alternative is the server knowing about the client's screens — a `theme` field, a `lastOpenedPage` field, a schema per
 preference — which is the coupling the root `LLM.md` forbids in the other direction too: presentation belongs to the tier that presents.
@@ -385,7 +386,7 @@ the API and accepted in favor of polluting the API's / app's major versions for 
 **Context:** Every request needs a token
 ([Security ADR-008](./security.md#adr-008-every-request-needs-a-token-and-traquitys-own-is-created-per-start-and-handed-over-on-standard-output)),
 and what a third-party app's token reaches depends on the permissions the user granted
-([Security ADR-012](./security.md#adr-012-permissions-are-set-per-area-and-admin-and-authorization-stay-traquitys-own)).
+([Security ADR-012](./security.md#adr-012-permissions-are-set-per-area-and-admin-and-third-party-access-stay-traquitys-own)).
 The specs have to tell clients so.
 
 **Decision:**
@@ -393,19 +394,45 @@ The specs have to tell clients so.
 - Every spec declares its own `bearerToken` scheme in `components.securitySchemes`, type `http`, scheme `bearer` (ADR-008 rules out sharing
   it across files), and a top-level `security` requiring it.
 - The entry points a third-party app reaches before it has a token declare an empty `security` of their own.
-- The scheme has no description. Which tokens a server issues, and to whom, is up to that server. Only the admin and the authorization spec
-  name a token, because they accept TraQuity's own.
+- The scheme has no description. Which tokens a server issues, and to whom, is up to that server. Only the admin and the third-party access
+  spec name a token, because they accept TraQuity's own.
 - `Unauthorized` names a missing, unknown or expired token; `Forbidden` an operation outside the token's permissions.
-- Registering and requesting access describe their own `401` and `403`. These requests hold no token, so `401` stands for a proof that does
-  not hold and `403` for closed registration or the user's refusal.
+- Registration requests and access requests describe their own `401` and `403`. They hold no token, so `401` stands for a proof that does
+  not hold and `403` for a closed registration window or the user's rejection.
 - The specs define requests and responses, including the bytes a proof signs and a verification code is derived from.
 
 **Rationale:** The generators treat a security scheme as a credential: the generated clients send it from their configured credentials, and
 the backend's generated interfaces gain no parameter for it.
 
-Apart from the admin and the authorization spec, the API is a product of its own that anyone may implement, as a client or as a server.
-Servers may differ in how they authorize. TraQuity issues one token to itself and one to each third-party app the user allows. A hosted
+Apart from the admin and the third-party access spec, the API is a product of its own that anyone may implement, as a client or as a server.
+Servers may differ in how they authorize. TraQuity issues one token to itself and one to each third-party app the user accepts. A hosted
 service may issue one per user.
 
-**Consequences, accepted:** The specs name the operations that return a token, and that each of them needs the user's consent. A spec alone
-does not tell an integrator everything a well-behaved app has to do.
+**Consequences, accepted:** The specs name the operations that return a token, and that the user has to accept each of these requests. A
+spec alone does not tell an integrator everything a well-behaved app has to do.
+
+## ADR-015: The API serves the data, sockets hint to updates
+
+**Status:** ACCEPTED
+
+**Context:** The backend creates own events that the TraQuity UI needs to be aware of. This can be new data (e.g. dividend announcements)
+or errors (e.g. failed to connect to a data source). Events like a third-party app requesting access is another example of notification.
+
+**Decision:**
+
+- The TraQuity UI opens a Web Socket connection to the backend. The Backend uses it to push notifications to the UI.
+- A message is a JSON object with a `subject`, which says what changed. It contains no data.
+- TraQuity loads the data over the appropriate REST API once it is notified by the backend.
+- One socket serves all subjects.
+
+**Rationale:**
+
+- The data has a single source and a single format, defined by the OpenAPI specs. OpenAPI cannot describe a WebSocket, so data in a message
+  would have a second format outside the specs. Also, no code generation ensures a drift between client and server is ruled out.
+- A second socket would need its own connection, token check and reconnect.
+
+**Consequences, accepted:**
+
+- Messages sent while the socket is down are lost. The next message about the same subject makes up for them, because TraQuity always loads
+  the current state.
+- The backend and TraQuity each define the subjects. No build step checks that both definitions agree.
