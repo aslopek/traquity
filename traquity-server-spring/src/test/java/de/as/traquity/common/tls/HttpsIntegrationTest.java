@@ -52,7 +52,8 @@ import org.springframework.web.client.RestTemplate;
 @ExtendWith(OutputCaptureExtension.class) // registered before the Spring extension, so it captures the start of the application, too
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT, properties = {
     "server.address=127.0.0.1",
-    "server.h2.console.enabled=true"
+    "server.h2.console.enabled=true",
+    "spring.liquibase.change-log=classpath:db/liquibase-dev.xml" // has dev mode on, so the console listens from the start
 })
 @DirtiesContext
 class HttpsIntegrationTest {

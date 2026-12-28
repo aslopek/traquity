@@ -1,11 +1,17 @@
 package de.as.traquity.admin;
 
 import de.as.traquity.admin.api.model.DatabaseConfigDto;
+import de.as.traquity.common.config.DatabaseConsole;
+import de.as.traquity.common.error.InternalServerErrorException;
 import java.util.Optional;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.web.server.WebServerException;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 class AdminServiceImpl implements AdminService {
@@ -17,7 +23,7 @@ class AdminServiceImpl implements AdminService {
   private static final String DEV_MODE = "dev-mode.active";
 
   private final ServerConfigurationRepository serverConfigurationRepository;
-  private final String h2ConsolePath;
+  private final DatabaseConsole databaseConsole;
 
   @Value("${spring.datasource.url:}")
   private String datasourceUrl;
@@ -35,8 +41,9 @@ class AdminServiceImpl implements AdminService {
     databaseConfigDto.setPassword(this.isDevModeActive() ? datasourcePassword : "");
     databaseConfigDto.setConnectionString(datasourceUrl);
 
-    if (h2ConsolePath != null && !h2ConsolePath.isBlank()) {
-      databaseConfigDto.setWebInterfaceUrl(h2ConsolePath);
+    String consoleAddress = databaseConsole.getAddress();
+    if (!consoleAddress.isBlank()) {
+      databaseConfigDto.setWebInterfaceUrl(consoleAddress);
     }
 
     if (datasourceUrl.startsWith(H2_FILE_PREFIX) && !datasourceUrl.startsWith(H2_MEMORY_PREFIX)) {
@@ -64,7 +71,8 @@ class AdminServiceImpl implements AdminService {
   }
 
   @Override
-  public void setDevModeActive(boolean active) {
+  @Transactional
+  public void setDevModeActive(boolean active) throws InternalServerErrorException {
     Optional<ServerConfigurationEntity> devMode = serverConfigurationRepository.findByConfigKey(DEV_MODE);
     if (devMode.isEmpty()) {
       ServerConfigurationEntity entity = new ServerConfigurationEntity();
@@ -74,6 +82,21 @@ class AdminServiceImpl implements AdminService {
     } else {
       devMode.get().setConfigValue(Boolean.toString(active));
       serverConfigurationRepository.saveAndFlush(devMode.get());
+    }
+
+    if (active) {
+      startDatabaseConsole();
+    } else {
+      databaseConsole.stop();
+    }
+  }
+
+  private void startDatabaseConsole() throws InternalServerErrorException {
+    try {
+      databaseConsole.start();
+    } catch (WebServerException e) {
+      log.error("The database console could not start, so dev mode stays off", e);
+      throw new InternalServerErrorException();
     }
   }
 }

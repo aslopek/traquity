@@ -45,7 +45,7 @@ short sentences, names buttons and screens exactly as the app labels them, and a
 | Downloaded AI model     | A folder you pick per download (only if you choose to download one)                                                       |
 | AI prompt overrides     | `ai/prompts/` in the same `traquity` folder (only if you create them)                                                     |
 | Backend port            | `127.0.0.1:23726`                                                                                                         |
-| H2 console port         | `127.0.0.1:29232` (reachable through the app's dev mode)                                                                  |
+| H2 console port         | `127.0.0.1:29232` (only while dev mode is on)                                                                             |
 | Required runtime        | Java 25.0.5 or a later update of Java 25 (any distribution) — configured, on the `PATH`, or downloaded by the app         |
 | Supported platforms     | Windows x64, macOS Apple Silicon, Linux x64                                                                               |
 
@@ -239,8 +239,9 @@ While TraQuity runs, its backend listens on `127.0.0.1:23726`. Every request to 
 on every start and hands it over to the app only. The token is never written to a file. Other software running on your machine can therefore
 not read or change your data through the API.
 
-The database console on `127.0.0.1:29232` needs no token. It has its own login, which requires the password of your database. If your
-database has no password, other software running on your machine can open it through the console while TraQuity runs.
+The database console on `127.0.0.1:29232` runs only while [dev mode](#dev-mode-and-direct-database-access) is on. It needs no token. It has
+its own login, which requires the password of your database. If your database has no password, other software running on your machine can
+open it through the console while dev mode is on.
 
 The connection is encrypted with a certificate the backend creates on every start. Browsers and other programs do not trust it by default.
 A program that connects needs a TLS library that supports the post-quantum key exchange `X25519MLKEM768`.
@@ -1353,7 +1354,8 @@ What follows from that:
 ## Dev mode and direct database access
 
 Enable **Dev Mode** under **Settings → Appearance** and a database button appears in the header. It opens a dialog with the embedded H2 web
-console and the connection details — JDBC URL, user, password, file location. Copy or type these into the web console to gain access.
+console and the connection details — JDBC URL, user, password, file location. Copy or type these into the web console to gain access. The
+console runs only while dev mode is on. Turning dev mode off closes it, along with every open session.
 
 This is raw SQL access to your live data. Make a backup before changing anything, and treat the connection details as sensitive: they
 include the database password in plain text.
@@ -1385,7 +1387,8 @@ The configured path points at a file that does not exist, so a new, empty databa
 the real database file with **Use existing…** in the configuration screen. See [Moving the database](#moving-the-database).
 
 **The splash screen never goes away**
-The backend did not become reachable. Check `traquity.log`, and check that nothing else occupies ports `23726` or `29232`.
+The backend did not become reachable. Check `traquity.log`, and check that nothing else occupies port `23726` or, with dev mode on, port
+`29232`.
 
 **A data source file cannot be saved**
 The file is not valid JSON, misses a required field, or carries a key the app does not know. Compare it against

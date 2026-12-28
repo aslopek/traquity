@@ -147,9 +147,10 @@ npm run electron:pack
 
 For development, run the backend directly (`mvn spring-boot:run -Dspring-boot.run.profiles=dev`) and the frontend via `npm run serve` on
 `http://localhost:4200`. Its development server forwards the API calls to the backend over HTTPS and accepts the backend's certificate,
-which a browser would refuse. The database console is not forwarded: to use it in the browser, open `https://127.0.0.1:29232` and accept the
-certificate after every start of the backend. API changes start in `traquity-api`; both sides regenerate their clients/delegates from the
-specs (`npm run generate` / `mvn generate-sources`). See `LLM.md` for the full development workflow.
+which a browser would refuse. The database console is not forwarded: to use it in the browser, turn on **Enable Dev Mode** in the settings,
+open `https://127.0.0.1:29232` and accept the certificate after every start of the backend. API changes start in `traquity-api`; both sides
+regenerate their clients/delegates from the specs (`npm run generate` / `mvn generate-sources`). See `LLM.md` for the full development
+workflow.
 
 ## How it's built
 
@@ -162,7 +163,8 @@ An OpenAPI-first monorepo with three parts:
 | `traquity-server-spring`  | Spring Boot (Java 25) backend, bundled into the desktop app as `backend.jar`         |
 
 The Electron shell spawns the Spring Boot backend as a local child process on `127.0.0.1:23726` and points the Angular UI at it. Data lives
-in an (encrypted) H2 file, schema-managed by Liquibase. The backend serves H2's web console over HTTPS on `127.0.0.1:29232`.
+in an (encrypted) H2 file, schema-managed by Liquibase. While dev mode is on, the backend serves H2's web console over HTTPS on
+`127.0.0.1:29232`.
 
 The two port numbers are the birthdays of my grandparents, July 23, 1926 and February 29, 1932, and are named in their honor.
 
@@ -204,8 +206,8 @@ on that. The reasoning behind each decision lives in the [security ADRs](./archi
   backend ends. CORS allows two origins: the packaged app's `file://` document and the local dev server. API responses forbid being embedded
   in a frame. Every API request needs a token of 256 random bits. The backend creates it on every start, keeps it in memory and hands it
   over to the app before opening the database. The app sends it to its own backend only and never logs or stores it. A backend that hands
-  over no token is not trusted. The database console has its own login. CSRF protection is off, argued in full in
-  [Security ADR-007](./architecture/security.md).
+  over no token is not trusted. The database console has its own login and listens only while dev mode is on. CSRF protection is off, argued
+  in full in [Security ADR-007](./architecture/security.md).
 - **The desktop shell:** a sandboxed renderer with context isolation and without Node integration. Its only way to the main process is a
   preload bridge of named IPC channels, each checking the sender and validating its payload with a length-bounded zod schema. The window
   cannot navigate away from its document, refuses webviews and every permission request, and hands only `http:` and `https:` links to the
