@@ -6,7 +6,7 @@ const {createBackendProcess} = require('./backend-process.js');
 /** @import {AuthRegistry} from '../config/auth-registry.js' */
 /** @import {AuthState} from '../config/auth.js' */
 /** @import {TraQuityConfig} from '../config/config-schema.js' */
-/** @import {BackendLogFileSystem, BackendProcess, BackendStdin, SpawnedBackendProcess} from './backend-process.js' */
+/** @import {BackendLogFileSystem, BackendProcess, BackendStartOutcome, BackendStdin, SpawnedBackendProcess} from './backend-process.js' */
 /** @import {BackendReachability} from './backend-reachable.js' */
 /** @import {BackendTrust} from './backend-trust.js' */
 /** @import {LogoAuthorization} from './logo-authorization.js' */
@@ -21,6 +21,9 @@ describe('backendProcess', () => {
   const certificateBlock = `===== OPENING TRAQUITY HANDOVER application/pem-certificate-chain =====
 ${CERTIFICATE}===== CLOSING TRAQUITY HANDOVER =====
 `;
+
+  // the SHA-256 fingerprint of CERTIFICATE
+  const certificateFingerprint = '0D:F1:F7:E7:55:DC:F3:AB:A3:CB:44:2F:B5:96:DC:B6:5F:0E:41:DA:9B:A9:CE:28:9B:E8:8C:0E:34:63:EC:D1';
 
   const token = 'mK3vQ9xT_7bLr2WcYd-8sNfHjE5uPzA1oGiVtRkX0Bw';
   const tokenBlock = `===== OPENING TRAQUITY HANDOVER application/vnd.traquity.token =====
@@ -267,11 +270,12 @@ ${token}
 
     const outcome = await backendProcess.start(password);
 
-    expect(outcome).toEqual({
+    expect(outcome).toEqual(/** @satisfies {BackendStartOutcome} */ ({
       reachable: true,
       startedFrom: 'scrypt',
-      token
-    });
+      token,
+      certificateFingerprint
+    }));
   });
 
   it('ignores a second token of the backend', async () => {
@@ -279,11 +283,12 @@ ${token}
 
     const outcome = await backendProcess.start(password);
 
-    expect(outcome).toEqual({
+    expect(outcome).toEqual(/** @satisfies {BackendStartOutcome} */ ({
       reachable: true,
       startedFrom: 'pending',
-      token
-    });
+      token,
+      certificateFingerprint
+    }));
   });
 
   it('checks the reachability with the certificate and the token of the backend', async () => {
@@ -819,11 +824,12 @@ ${token}
       fireExit();
       await stopped;
 
-      await expect(started).resolves.toEqual({
+      await expect(started).resolves.toEqual(/** @satisfies {BackendStartOutcome} */ ({
         reachable: true,
         startedFrom: 'pending',
-        token
-      });
+        token,
+        certificateFingerprint
+      }));
 
       expect(spawn).toHaveBeenCalledTimes(1);
       expect(spawn).toHaveBeenCalledWith(java, ['-jar', backendPath], {

@@ -32,6 +32,8 @@ export type StartupMethods = {
 
 export type StartupStoreState = {
   authState: AuthState | null
+  /** The SHA-256 fingerprint of the backend's certificate as hex bytes separated by colons. Null while it is unknown. */
+  certificateFingerprint: string | null
   databasePath: string | null
   // null means no bridge (`ng serve` in a browser)
   mode: StartupMode | null
@@ -41,6 +43,7 @@ export type StartupStoreState = {
 
 export const initialState: StartupStoreState = {
   authState: null,
+  certificateFingerprint: null,
   databasePath: null,
   mode: null,
   phase: 'booting',

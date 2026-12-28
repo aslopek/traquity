@@ -73,8 +73,8 @@
   --tq-glass-blur: blur(0.75rem) saturate(1.4);
 
   --tq-font: Roboto, "Helvetica Neue", sans-serif;
-  // Only for literal code (JSON paths, URL patterns, headers). Resolves to a font already on the machine,
-  // so it fetches nothing and needs no bundled file.
+  // Only for literal code (JSON paths, URL patterns, headers) and codes the user compares character by character.
+  // Resolves to a font already on the machine, so it fetches nothing and needs no bundled file.
   --tq-font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   --tq-font-size-xs: 0.6875rem;
   --tq-font-size-sm: 0.75rem;

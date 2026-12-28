@@ -18,7 +18,14 @@ describe('setStartupState', (): void => {
 
     setStartupState(store, state);
 
-    expect(getState(store)).toEqual({authState: 'passwordless', databasePath, mode: 'boot', phase: 'booting', startFailed: false});
+    expect(getState(store)).toEqual({
+      authState: 'passwordless',
+      certificateFingerprint: null,
+      databasePath,
+      mode: 'boot',
+      phase: 'booting',
+      startFailed: false
+    } satisfies StartupStoreState);
   });
 
   it('enters the unlock phase for unlock mode (pending database)', (): void => {
@@ -26,7 +33,14 @@ describe('setStartupState', (): void => {
 
     setStartupState(store, state);
 
-    expect(getState(store)).toEqual({authState: 'pending', databasePath, mode: 'unlock', phase: 'unlock', startFailed: false});
+    expect(getState(store)).toEqual({
+      authState: 'pending',
+      certificateFingerprint: null,
+      databasePath,
+      mode: 'unlock',
+      phase: 'unlock',
+      startFailed: false
+    } satisfies StartupStoreState);
   });
 
   it('\'enters the unlock phase for unlock mode (scrypt database)', (): void => {
@@ -34,7 +48,14 @@ describe('setStartupState', (): void => {
 
     setStartupState(store, state);
 
-    expect(getState(store)).toEqual({authState: 'scrypt', databasePath, mode: 'unlock', phase: 'unlock', startFailed: false});
+    expect(getState(store)).toEqual({
+      authState: 'scrypt',
+      certificateFingerprint: null,
+      databasePath,
+      mode: 'unlock',
+      phase: 'unlock',
+      startFailed: false
+    } satisfies StartupStoreState);
   });
 
   it('enters the configure phase for configure mode', (): void => {
@@ -42,7 +63,14 @@ describe('setStartupState', (): void => {
 
     setStartupState(store, state);
 
-    expect(getState(store)).toEqual({authState: 'pending', databasePath, mode: 'configure', phase: 'configure', startFailed: false});
+    expect(getState(store)).toEqual({
+      authState: 'pending',
+      certificateFingerprint: null,
+      databasePath,
+      mode: 'configure',
+      phase: 'configure',
+      startFailed: false
+    } satisfies StartupStoreState);
   });
 
   it('enters the insecure phase for insecure mode, with a null database path and null auth state', (): void => {
@@ -50,7 +78,14 @@ describe('setStartupState', (): void => {
 
     setStartupState(store, state);
 
-    expect(getState(store)).toEqual({authState: null, databasePath: null, mode: 'insecure', phase: 'insecure', startFailed: false});
+    expect(getState(store)).toEqual({
+      authState: null,
+      certificateFingerprint: null,
+      databasePath: null,
+      mode: 'insecure',
+      phase: 'insecure',
+      startFailed: false
+    } satisfies StartupStoreState);
   });
 
   it('records a null database path and null auth state when the config names no database', (): void => {
@@ -58,6 +93,13 @@ describe('setStartupState', (): void => {
 
     setStartupState(store, state);
 
-    expect(getState(store)).toEqual({authState: null, databasePath: null, mode: 'configure', phase: 'configure', startFailed: false});
+    expect(getState(store)).toEqual({
+      authState: null,
+      certificateFingerprint: null,
+      databasePath: null,
+      mode: 'configure',
+      phase: 'configure',
+      startFailed: false
+    } satisfies StartupStoreState);
   });
 });

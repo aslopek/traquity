@@ -13,6 +13,7 @@ import {RestartConfigureComponent} from '../restart-configure/restart-configure.
 import {StartupBridgeService} from '../../bridge/startup-bridge.service';
 import {AiIconComponent} from '../../common/components/ai-icon/ai-icon.component';
 import {AiPageComponent} from '../ai/ai-page/ai-page.component';
+import {ThirdPartyAppsComponent} from '../third-party-apps/third-party-apps.component';
 
 @Component({
   selector: 'app-settings-page',
@@ -28,6 +29,7 @@ import {AiPageComponent} from '../ai/ai-page/ai-page.component';
     SecurityGroupPageComponent,
     RestartConfigureComponent,
     AiIconComponent,
+    ThirdPartyAppsComponent,
   ],
   templateUrl: 'settings-page.component.html',
   styleUrls: ['settings-page.component.scss'],

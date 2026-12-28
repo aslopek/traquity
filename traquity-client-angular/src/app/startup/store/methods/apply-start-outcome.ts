@@ -10,9 +10,9 @@ import {phaseAfterFailedStart, startupRouteFor} from '../routing/startup-route';
 import {StartupComputed, StartupPhase, StartupStoreState} from '../startup.store';
 
 /**
- * Applies the outcome of a backend start. A reachable outcome passes its token to `backendToken` before it initializes the global store. It
- * leaves the startup state and the route unchanged. An unreachable outcome sets the phase and `startFailed`. It navigates if the phase has
- * a route.
+ * Applies the outcome of a backend start. A reachable outcome passes its token to `backendToken` and sets the fingerprint of its
+ * certificate before it initializes the global store. It leaves the phase and the route unchanged. An unreachable outcome sets the phase
+ * and `startFailed`. It navigates if the phase has a route.
  *
  * @param signalStore the startup state to update
  * @param router the router to navigate with
@@ -27,6 +27,7 @@ export function applyStartOutcome(signalStore: WritableSignalStore<StartupStoreS
                                   outcome: BackendStartOutcome): void {
   if (outcome.reachable) {
     backendToken.set(outcome.token);
+    patchState(signalStore, {certificateFingerprint: outcome.certificateFingerprint});
     globalStore.dispatch(AppActions.initialize());
     return;
   }

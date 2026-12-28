@@ -17,6 +17,7 @@ import java.security.GeneralSecurityException;
 import java.security.KeyPair;
 import java.security.KeyPairGenerator;
 import java.security.KeyStore;
+import java.security.MessageDigest;
 import java.security.PrivateKey;
 import java.security.SecureRandom;
 import java.security.cert.Certificate;
@@ -48,7 +49,7 @@ import org.bouncycastle.operator.jcajce.JcaContentSignerBuilder;
  * A key pair and the self-signed certificate for it, valid for {@code 127.0.0.1} only.
  */
 @RequiredArgsConstructor(access = PRIVATE)
-class ServerIdentity {
+public class ServerIdentity {
 
   static final String KEY_ALIAS = "traquity";
 
@@ -63,6 +64,17 @@ class ServerIdentity {
 
   @Getter(PACKAGE)
   private final X509Certificate certificate;
+
+  /**
+   * @return the 32 bytes of the SHA-256 hash over the certificate's DER encoding
+   */
+  public byte[] toFingerprint() {
+    try {
+      return MessageDigest.getInstance("SHA-256").digest(certificate.getEncoded());
+    } catch (GeneralSecurityException e) {
+      throw new IllegalStateException("The TLS certificate could not be hashed", e);
+    }
+  }
 
   /**
    * Creates a new key pair and the certificate for it.
@@ -80,27 +92,6 @@ class ServerIdentity {
     } catch (GeneralSecurityException | OperatorCreationException | IOException e) {
       throw new IllegalStateException("The TLS key pair and certificate could not be created", e);
     }
-  }
-
-  private static X509Certificate selfSign(KeyPair keyPair, Instant now)
-      throws GeneralSecurityException, OperatorCreationException, IOException {
-    X509v3CertificateBuilder builder = new JcaX509v3CertificateBuilder(
-        NAME,
-        // RFC 5280 requires a positive serial number, setting the lowest bit ensures that
-        new BigInteger(SERIAL_NUMBER_BITS, new SecureRandom()).setBit(0),
-        Date.from(now.minus(VALID_BEFORE_CREATION)),
-        Date.from(now.plus(VALID_AFTER_CREATION)),
-        NAME,
-        keyPair.getPublic()
-    );
-
-    builder.addExtension(subjectAlternativeName, false, new GeneralNames(new GeneralName(iPAddress, ADDRESS)));
-    builder.addExtension(basicConstraints, true, new BasicConstraints(false));
-    builder.addExtension(keyUsage, true, new KeyUsage(digitalSignature));
-    builder.addExtension(extendedKeyUsage, false, new ExtendedKeyUsage(id_kp_serverAuth));
-    return new JcaX509CertificateConverter().getCertificate(builder
-        .build(new JcaContentSignerBuilder("SHA256withECDSA")
-        .build(keyPair.getPrivate())));
   }
 
   /**
@@ -132,5 +123,26 @@ class ServerIdentity {
     } catch (GeneralSecurityException | IOException e) {
       throw new IllegalStateException("The TLS key store could not be created", e);
     }
+  }
+
+  private static X509Certificate selfSign(KeyPair keyPair, Instant now)
+      throws GeneralSecurityException, OperatorCreationException, IOException {
+    X509v3CertificateBuilder builder = new JcaX509v3CertificateBuilder(
+        NAME,
+        // RFC 5280 requires a positive serial number, setting the lowest bit ensures that
+        new BigInteger(SERIAL_NUMBER_BITS, new SecureRandom()).setBit(0),
+        Date.from(now.minus(VALID_BEFORE_CREATION)),
+        Date.from(now.plus(VALID_AFTER_CREATION)),
+        NAME,
+        keyPair.getPublic()
+    );
+
+    builder.addExtension(subjectAlternativeName, false, new GeneralNames(new GeneralName(iPAddress, ADDRESS)));
+    builder.addExtension(basicConstraints, true, new BasicConstraints(false));
+    builder.addExtension(keyUsage, true, new KeyUsage(digitalSignature));
+    builder.addExtension(extendedKeyUsage, false, new ExtendedKeyUsage(id_kp_serverAuth));
+    return new JcaX509CertificateConverter().getCertificate(builder
+        .build(new JcaContentSignerBuilder("SHA256withECDSA")
+        .build(keyPair.getPrivate())));
   }
 }

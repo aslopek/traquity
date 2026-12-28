@@ -1,0 +1,46 @@
+<section class="third-party-apps__certificate">
+    <span class="tq-muted">TraQuity's certificate</span>
+    <span class="third-party-apps__fingerprint">{{ certificateFingerprint() | certificateFingerprint }}</span>
+    <span class="tq-field-hint">An app that shows the certificate it trusts must show this fingerprint.</span>
+</section>
+
+@for (thirdPartyApp of thirdPartyApps(); track thirdPartyApp.id) {
+    <article class="tq-card third-party-apps__app">
+        <div class="third-party-apps__identity">
+            <span class="third-party-apps__name">{{ thirdPartyApp.name }}</span>
+            <span class="tq-muted tq-numeric">Registered {{ thirdPartyApp.registrationDate | tqDate }}</span>
+        </div>
+        <div class="third-party-apps__permissions">
+            @for (permission of thirdPartyApp.permissions; track permission.area) {
+                <span class="tq-pill tq-pill--neutral">
+                    {{ permission.area | areaDisplayName }} · {{ permission.access | accessDisplayName }}
+                </span>
+            } @empty {
+                <span class="tq-muted">No permissions</span>
+            }
+        </div>
+    </article>
+} @empty {
+    <span class="tq-muted">No third-party app is registered.</span>
+}
+
+@let remainingSeconds = store.remainingSeconds();
+@if (remainingSeconds == null) {
+    <button (click)="openRegistrationWindow()"
+            class="third-party-apps__action"
+            matButton="filled">
+        Allow a New App
+    </button>
+} @else {
+    <div class="tq-notice tq-notice--info">
+        <mat-icon class="tq-notice__icon"
+                  fontIcon="info">
+        </mat-icon>
+        <span class="tq-numeric">New apps can register for {{ remainingSeconds | remainingTime }}</span>
+    </div>
+    <button (click)="closeRegistrationWindow()"
+            class="third-party-apps__action"
+            matButton="outlined">
+        Stop Allowing
+    </button>
+}

@@ -1,6 +1,5 @@
-import {EnvironmentProviders} from '@angular/core';
+import {EnvironmentProviders, ValueProvider} from '@angular/core';
 import {provideApi as provideAdminApi} from '../gen/api/admin';
-import {provideApi as provideAuthorizationApi} from '../gen/api/authorization';
 import {provideApi as provideConfigurationApi} from '../gen/api/configuration';
 import {provideApi as provideSecurityGroupApi} from '../gen/api/configuration-security-group';
 import {provideApi as provideHistoricalSecurityPriceApi} from '../gen/api/historical-security-price';
@@ -11,6 +10,8 @@ import {provideApi as providePortfolioHoldingApi} from '../gen/api/portfolio-hol
 import {provideApi as providePortfolioReturnsApi} from '../gen/api/portfolio-returns';
 import {provideApi as providePortfolioTransactionApi} from '../gen/api/portfolio-transaction';
 import {provideApi as provideSecurityApi} from '../gen/api/security';
+import {provideApi as provideThirdPartyAccessApi} from '../gen/api/third-party-access';
+import {BACKEND_SOCKET_URL} from '../socket/backend-socket-url.token';
 
 /** The path `proxy.conf.js` forwards to the backend. */
 const proxiedPath: string = '/api';
@@ -22,7 +23,6 @@ const proxiedPath: string = '/api';
  */
 export const apiProviders: readonly EnvironmentProviders[] = [
   provideAdminApi(proxiedPath),
-  provideAuthorizationApi(proxiedPath),
   provideConfigurationApi(proxiedPath),
   provideSecurityGroupApi(proxiedPath),
   provideHistoricalSecurityPriceApi(proxiedPath),
@@ -33,4 +33,11 @@ export const apiProviders: readonly EnvironmentProviders[] = [
   providePortfolioReturnsApi(proxiedPath),
   providePortfolioTransactionApi(proxiedPath),
   provideSecurityApi(proxiedPath),
+  provideThirdPartyAccessApi(proxiedPath),
 ] as const;
+
+/** The address of the backend's WebSocket for a page served by `ng serve` */
+export const backendSocketProvider: ValueProvider = {
+  provide: BACKEND_SOCKET_URL,
+  useValue: `${proxiedPath}/socket`
+} as const;

@@ -236,8 +236,8 @@ The `.mv.db` extension is added by the database engine; TraQuity refers to the f
 ### Third-party access while the app runs
 
 While TraQuity runs, its backend listens on `127.0.0.1:23726`. Every request to that HTTPS API needs a token. The backend creates a new one
-on every start and hands it over to the app only. The token is never written to a file. Other software running on your machine can therefore
-not read or change your data through the API.
+on every start and hands it over to the app only. The token is never written to a file. Other software running on your machine can read or
+change your data through the API only if you accept it, see [Registering a third-party app](#registering-a-third-party-app).
 
 The database console on `127.0.0.1:29232` runs only while [dev mode](#dev-mode-and-direct-database-access) is on. It needs no token. It has
 its own login, which requires the password of your database. If your database has no password, other software running on your machine can
@@ -245,6 +245,29 @@ open it through the console while dev mode is on.
 
 The connection is encrypted with a certificate the backend creates on every start. Browsers and other programs do not trust it by default.
 A program that connects needs a TLS library that supports the post-quantum key exchange `X25519MLKEM768`.
+
+### Registering a third-party app
+
+The security measures of TraQuity prevent any other tools from connecting to it. To give you both maximum security, but also freedom to
+deal with your data in any way you want, you can therefore register third-party apps and grant them access to your data on a read and write
+basis:
+
+1. Open **Settings → Third-Party Apps** and press **Allow a New App**. This opens the registration window: new apps can register for the
+   next two minutes. **Stop Allowing** closes it early.
+2. Initiate the registration in the third-party app.
+3. TraQuity shows the app's registration request. Compare the verification code with the one the app shows.
+4. Choose the app's permissions. Every area starts with `None`, which gives the app no access to it.
+5. Press **Accept** to register the app. The button becomes available after three seconds to prevent accidentally accepting a third-party
+   app. Press **Reject** if you did not initiate any third-party app registration or if the codes do not match.
+
+Different codes mean that another program sent the registration request or sits between the app and TraQuity, enabling it to steal your
+data and database password.
+
+The first valid registration request closes the registration window, so you accept one app at a time. If you do not decide within two
+minutes, the registration request is rejected then. The registration window closes automatically after two minutes.
+
+**Third-Party Apps** lists every registered app with its permissions. It also shows the fingerprint of the certificate TraQuity uses to
+secure its connection to the third-party apps. An app that shows the certificate it trusts must show the same fingerprint.
 
 ### Moving the database
 
@@ -1064,6 +1087,8 @@ Upcoming dividend announcements, grouped by week. New announcements also appear 
   [Dev mode and direct database access](#dev-mode-and-direct-database-access).
 - **Historical Security Prices** / **Dividend Announcements** — manage your data sources and their API keys.
 - **Security Groups** — organize securities into named groups.
+- **Third-Party Apps** — register third-party apps and see their permissions. See
+  [Registering a third-party app](#registering-a-third-party-app).
 - **Database** — **Restart & configure database…** restarts the app into the configuration screen, where the database file and the Java
   runtime can be changed.
 - **AI** — download, activate and remove the local model used by the PDF import. See[AI features](#ai-features).
