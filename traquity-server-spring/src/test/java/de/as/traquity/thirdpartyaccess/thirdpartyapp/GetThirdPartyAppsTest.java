@@ -22,6 +22,7 @@ import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.time.ZoneId;
 import java.util.List;
+import java.util.Set;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -57,9 +58,9 @@ class GetThirdPartyAppsTest {
     when(clock.getZone()).thenReturn(ZoneId.of("Europe/Berlin"));
     // the session of the first app has expired in this very moment, the session of the second app lasts for another minute
     when(clock.instant()).thenReturn(NOW.minusHours(8).toInstant());
-    sessionService.createSession(1);
+    sessionService.createSession(1, Set.of());
     when(clock.instant()).thenReturn(NOW.minusHours(8).plusMinutes(1).toInstant());
-    sessionService.createSession(2);
+    sessionService.createSession(2, Set.of());
     when(clock.instant()).thenReturn(NOW.toInstant());
   }
 

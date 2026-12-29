@@ -8,6 +8,7 @@ import static de.as.traquity.thirdpartyaccess.api.model.AreaDto.RETURNS;
 import static de.as.traquity.thirdpartyaccess.api.model.RegistrationRequestDecisionTypeDto.ACCEPT;
 import static de.as.traquity.thirdpartyaccess.api.model.RegistrationRequestDecisionTypeDto.REJECT;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.params.provider.Arguments.arguments;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
@@ -19,6 +20,9 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import de.as.traquity.common.authorization.AuthenticatedThirdPartyApp;
+import de.as.traquity.common.authorization.Permission;
+import de.as.traquity.common.authorization.ThirdPartyAppAuthenticator;
 import de.as.traquity.common.authorization.TraquityChannel;
 import de.as.traquity.thirdpartyaccess.api.model.AccessDto;
 import de.as.traquity.thirdpartyaccess.api.model.AreaDto;
@@ -38,11 +42,14 @@ import java.time.OffsetDateTime;
 import java.time.ZoneId;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.FieldSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -58,7 +65,7 @@ import org.springframework.test.web.servlet.MockMvc;
  * <p>Breaks the rule that nothing under test witnesses itself: only {@link RegistrationDesk} knows the waiting registration request, so
  * using its {@link RegistrationDesk#findWaiting()} is the only way to make an assertion on it. Only {@link SessionService} knows the
  * sessions, so using its {@link SessionService#getExpirationsByThirdPartyAppId()} is the only way to make an assertion on the existence of
- * a created session.
+ * a created session. Only {@link ThirdPartyAppAuthenticator#authenticate(String)} returns the permissions of a session.
  */
 @IntegrationTest
 class SetRegistrationRequestDecisionTest {
@@ -67,6 +74,25 @@ class SetRegistrationRequestDecisionTest {
   private static final long REQUEST_ID = 5;
   private static final long NEXT_THIRD_PARTY_APP_ID = 3;
   private static final OffsetDateTime NOW = OffsetDateTime.parse("2026-12-28T11:00:00Z");
+
+  private static final List<Arguments> GRANTED_PERMISSIONS = List.of(
+      arguments(AreaDto.SECURITIES, READ, Set.of(Permission.SECURITIES_READ)),
+      arguments(AreaDto.SECURITIES, READ_WRITE, Set.of(Permission.SECURITIES_READ, Permission.SECURITIES_WRITE)),
+      arguments(AreaDto.HISTORICAL_SECURITY_PRICES, READ, Set.of(Permission.HISTORICAL_SECURITY_PRICES_READ)),
+      arguments(AreaDto.HISTORICAL_SECURITY_PRICES, READ_WRITE,
+          Set.of(Permission.HISTORICAL_SECURITY_PRICES_READ, Permission.HISTORICAL_SECURITY_PRICES_WRITE)),
+      arguments(AreaDto.DIVIDEND_ANNOUNCEMENTS, READ, Set.of(Permission.DIVIDEND_ANNOUNCEMENTS_READ)),
+      arguments(AreaDto.DIVIDEND_ANNOUNCEMENTS, READ_WRITE,
+          Set.of(Permission.DIVIDEND_ANNOUNCEMENTS_READ, Permission.DIVIDEND_ANNOUNCEMENTS_WRITE)),
+      arguments(PORTFOLIOS, READ, Set.of(Permission.PORTFOLIOS_READ)),
+      arguments(PORTFOLIOS, READ_WRITE, Set.of(Permission.PORTFOLIOS_READ, Permission.PORTFOLIOS_WRITE)),
+      arguments(AreaDto.TRANSACTIONS, READ, Set.of(Permission.TRANSACTIONS_READ)),
+      arguments(AreaDto.TRANSACTIONS, READ_WRITE, Set.of(Permission.TRANSACTIONS_READ, Permission.TRANSACTIONS_WRITE)),
+      arguments(AreaDto.HOLDINGS, READ, Set.of(Permission.HOLDINGS_READ)),
+      arguments(AreaDto.DIVIDENDS, READ, Set.of(Permission.DIVIDENDS_READ)),
+      arguments(RETURNS, READ, Set.of(Permission.RETURNS_READ)),
+      arguments(AreaDto.CURRENCIES, READ, Set.of(Permission.CURRENCIES_READ)),
+      arguments(AreaDto.OWN_SETTINGS, READ_WRITE, Set.of(Permission.OWN_SETTINGS_READ, Permission.OWN_SETTINGS_WRITE)));
 
   private final ObjectMapper objectMapper = new ObjectMapper().findAndRegisterModules();
 
@@ -84,6 +110,9 @@ class SetRegistrationRequestDecisionTest {
 
   @Autowired
   private SessionService sessionService;
+
+  @Autowired
+  private ThirdPartyAppAuthenticator thirdPartyAppAuthenticator;
 
   private CompletableFuture<Session> outcome;
   private RegistrationRequestDecisionDto requestBody;
@@ -117,6 +146,26 @@ class SetRegistrationRequestDecisionTest {
   void setRegistrationRequestDecision_acceptWithoutPermissions_noneStored() throws Exception {
     requestBody.setPermissions(List.of());
     runAcceptTestCase();
+  }
+
+  @ParameterizedTest
+  @FieldSource("GRANTED_PERMISSIONS")
+  void setRegistrationRequestDecision_accept_sessionHasPermissions(AreaDto area, AccessDto access, Set<Permission> expectedPermissions)
+      throws Exception {
+    requestBody.setPermissions(List.of(new ThirdPartyAppPermissionDto(area, access)));
+
+    putDecision(REQUEST_ID, NO_CONTENT);
+
+    assertThat(thirdPartyAppAuthenticator.authenticate(outcome.join().token()))
+        .isEqualTo(new AuthenticatedThirdPartyApp(NEXT_THIRD_PARTY_APP_ID, expectedPermissions));
+  }
+
+  @Test
+  void setRegistrationRequestDecision_acceptSeveralAreas_sessionHasPermissionsOfEveryArea() throws Exception {
+    putDecision(REQUEST_ID, NO_CONTENT);
+
+    assertThat(thirdPartyAppAuthenticator.authenticate(outcome.join().token())).isEqualTo(new AuthenticatedThirdPartyApp(
+        NEXT_THIRD_PARTY_APP_ID, Set.of(Permission.PORTFOLIOS_READ, Permission.PORTFOLIOS_WRITE, Permission.RETURNS_READ)));
   }
 
   @ParameterizedTest

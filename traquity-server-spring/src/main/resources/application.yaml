@@ -26,6 +26,9 @@ server:
 logging:
   level:
     root: ${TQ_LOG_LEVEL:WARN}
+    # these print bearer tokens at TRACE
+    org.apache.coyote.http11.Http11InputBuffer: WARN
+    org.springframework.web.socket.handler.LoggingWebSocketHandlerDecorator: WARN
 
 cors:
   # "null" is the literal Origin header Chromium sends for file:// pages, i.e. the packaged Electron app. Electron sends "file://" instead

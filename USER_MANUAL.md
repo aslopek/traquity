@@ -256,7 +256,9 @@ basis:
    next two minutes. **Stop Allowing** closes it early.
 2. Initiate the registration in the third-party app.
 3. TraQuity shows the app's registration request. Compare the verification code with the one the app shows.
-4. Choose the app's permissions. Every area starts with `None`, which gives the app no access to it.
+4. Choose the app's permissions. Every area starts with `None`, which gives the app no access to it. `Read` lets the app read the data of
+   the area. `Read & Write` also lets it create, change and delete data. `Own Settings` is a place where the app stores settings of its
+   own. It never reaches the settings of TraQuity or of other apps.
 5. Press **Accept** to register the app. The button becomes available after three seconds to prevent accidentally accepting a third-party
    app. Press **Reject** if you did not initiate any third-party app registration or if the codes do not match.
 
