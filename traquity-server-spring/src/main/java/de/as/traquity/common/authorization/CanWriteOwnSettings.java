@@ -12,5 +12,5 @@ import java.lang.annotation.Target;
  */
 @Target(METHOD)
 @Retention(RUNTIME)
-@RequiresPermission(OWN_SETTINGS_WRITE)
+@RequiresOwnSettingsPermission(OWN_SETTINGS_WRITE)
 public @interface CanWriteOwnSettings {}

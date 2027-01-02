@@ -1,8 +1,12 @@
 package de.as.traquity.thirdpartyaccess.thirdpartyapp;
 
+import static java.util.stream.Collectors.toUnmodifiableSet;
+
+import de.as.traquity.common.authorization.Permission;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.List;
+import java.util.Set;
 
 /**
  * A registered third-party app.
@@ -19,4 +23,14 @@ public record ThirdPartyApp(
     LocalDate registrationDate,
     List<ThirdPartyAppPermission> permissions,
     OffsetDateTime sessionExpiresAt
-) {}
+) {
+
+  /**
+   * @return the permissions of every granted area, or an empty set if no access is granted
+   */
+  public Set<Permission> toAuthorities() {
+    return permissions.stream()
+        .flatMap(permission -> permission.area().getPermissions(permission.access()).stream())
+        .collect(toUnmodifiableSet());
+  }
+}

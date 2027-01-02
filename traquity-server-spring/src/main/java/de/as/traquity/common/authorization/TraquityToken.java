@@ -1,11 +1,7 @@
 package de.as.traquity.common.authorization;
 
-import static java.nio.charset.StandardCharsets.UTF_8;
 import static lombok.AccessLevel.PRIVATE;
 
-import java.security.MessageDigest;
-import java.security.SecureRandom;
-import java.util.Base64;
 import lombok.RequiredArgsConstructor;
 
 /**
@@ -14,17 +10,13 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor(access = PRIVATE)
 final class TraquityToken {
 
-  private static final int SIZE_IN_BYTES = 32;
-
   private final String value;
 
   /**
    * @return the token
    */
   static TraquityToken create() {
-    byte[] bytes = new byte[SIZE_IN_BYTES];
-    new SecureRandom().nextBytes(bytes);
-    return new TraquityToken(Base64.getUrlEncoder().withoutPadding().encodeToString(bytes));
+    return new TraquityToken(BearerTokens.create());
   }
 
   /**
@@ -41,6 +33,6 @@ final class TraquityToken {
    * @return whether the text is this token
    */
   boolean matches(String text) {
-    return MessageDigest.isEqual(text.getBytes(UTF_8), value.getBytes(UTF_8));
+    return BearerTokens.matches(text, value);
   }
 }

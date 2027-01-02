@@ -409,8 +409,8 @@ own settings.
   configuration under the app's own id, never another app's and never TraQuity's.
 - `Read` covers `GET` and `HEAD`, `Read & Write` also `POST`, `PUT`, `PATCH` and `DELETE`.
 - The admin operations and the third-party access operations accept TraQuity's token only, except the entry points.
-- An operation outside the token's permissions returns `403`.
-- Permissions are looked up on every request, so a change takes effect on the next one.
+- Each session keeps its app's permissions in memory, so checking a request never reads the database. Changing an app's permissions also
+  changes them in its session, so the change takes effect on the next request.
 - An area added later starts without a permission for every registered app.
 
 **Rationale:** The areas the specs already draw are the ones a user can reason about. Mapping permissions to methods holds because no
@@ -419,7 +419,8 @@ state-changing operation uses `GET`.
 **Consequences, accepted:**
 
 - A state-changing `GET` would slip past `Read`. Never add one.
-- Own Settings compares a path segment, so it has to run on the decoded, normalized path.
+- A malformed request gets `400` whatever the permissions, because it is validated first. At that point no data is read or written. But it
+  might offer an opportunity to exploit vulnerabilities in the validation code.
 - Permissions decide which operations an app reaches, not which data a response embeds. A response of one area may include data of another,
   such as a holding naming its security.
 - Some features of third-party apps may be broken if not all required permissions are granted. For example, allowing to read holdings

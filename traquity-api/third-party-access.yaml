@@ -467,6 +467,7 @@ components:
         token:
           description: The session token the app sends as bearer token with every request
           type: string
+          format: password
           nullable: false
           minLength: 1
           example: kki3WyEEnug4QXNKXcR5gCu74nH6kxZCVvC6wyHc0jY

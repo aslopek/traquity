@@ -92,7 +92,7 @@ class RegistrationServiceImpl implements RegistrationService {
     try {
       ThirdPartyApp thirdPartyApp =
           thirdPartyAppService.createThirdPartyApp(waiting.request().name(), waiting.publicKey(), decision.permissions());
-      waiting.outcome().complete(sessionService.createSession(thirdPartyApp.id()));
+      waiting.outcome().complete(sessionService.createSession(thirdPartyApp.id(), thirdPartyApp.toAuthorities()));
     } catch (RuntimeException e) {
       waiting.outcome().completeExceptionally(e);
       throw e;

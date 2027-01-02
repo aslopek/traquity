@@ -24,7 +24,9 @@ VALUES('some-client', 'some-key', '123', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
       ('prefix-client', 'prefix1.bar', 'def', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
       ('prefix-client', 'prefix2.foo', '123', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
       ('prefix-client', 'prefix2.bar', '456', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
-      ('prefix-client', 'prefix2.baz', '789', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP);
+      ('prefix-client', 'prefix2.baz', '789', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+      ('2', 'layout', 'compact', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+      ('2', 'columns', '3', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP);
 
 INSERT INTO SECURITY (ID, NAME, ISIN, WKN, SECTOR, SECURITY_TYPE, CREATED_AT, UPDATED_AT, VERSION)
 VALUES (1, 'Microsoft', 'US5949181045', '870747', 'Technology', 'STOCK', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 1),

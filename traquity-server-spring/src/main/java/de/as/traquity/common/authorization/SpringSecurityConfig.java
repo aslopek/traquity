@@ -14,8 +14,6 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.env.Environment;
-import org.springframework.http.HttpMethod;
-import org.springframework.http.HttpStatus;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
@@ -69,17 +67,19 @@ class SpringSecurityConfig {
   }
 
   /**
-   * Requires the {@link TraquityToken} on every request except preflight requests, the entry points an app calls before it has a token and
-   * the handshake of the {@link TraquitySocket}, which checks the token itself.
+   * Requires the {@link TraquityToken} or the token of a third-party app on every request except preflight requests, the entry points an
+   * app calls before it has a token and the handshake of the {@link TraquitySocket}, which checks the token itself.
    * While {@link AuthorizationSwitch} is off, every request is served without looking at a token.
    *
-   * @param httpSecurity  the builder of the filter chain
-   * @param environment   holds the value of the switch
-   * @param traquityToken the token to check requests against, only required while the switch is on
+   * @param httpSecurity               the builder of the filter chain
+   * @param environment                holds the value of the switch
+   * @param traquityToken              the token to check requests against, only required while the switch is on
+   * @param thirdPartyAppAuthenticator identifies the third-party apps by their tokens
    * @return the filter chain
    */
   @Bean
-  public SecurityFilterChain filterChain(HttpSecurity httpSecurity, Environment environment, ObjectProvider<TraquityToken> traquityToken) {
+  public SecurityFilterChain filterChain(HttpSecurity httpSecurity, Environment environment, ObjectProvider<TraquityToken> traquityToken,
+      ThirdPartyAppAuthenticator thirdPartyAppAuthenticator) {
     httpSecurity.csrf(AbstractHttpConfigurer::disable)
         .httpBasic(AbstractHttpConfigurer::disable)
         .logout(AbstractHttpConfigurer::disable)
@@ -87,7 +87,7 @@ class SpringSecurityConfig {
         .sessionManagement(s -> s.sessionCreationPolicy(STATELESS));
 
     if (AuthorizationSwitch.isOn(environment)) {
-      requireToken(httpSecurity, traquityToken.getObject());
+      requireToken(httpSecurity, new BearerTokenFilter(traquityToken.getObject(), thirdPartyAppAuthenticator));
     } else {
       serveEveryRequest(httpSecurity);
     }
@@ -95,8 +95,8 @@ class SpringSecurityConfig {
     return httpSecurity.build();
   }
 
-  private static void requireToken(HttpSecurity httpSecurity, TraquityToken traquityToken) {
-    httpSecurity.addFilterBefore(new BearerTokenFilter(traquityToken), AnonymousAuthenticationFilter.class)
+  private static void requireToken(HttpSecurity httpSecurity, BearerTokenFilter bearerTokenFilter) {
+    httpSecurity.addFilterBefore(bearerTokenFilter, AnonymousAuthenticationFilter.class)
         .exceptionHandling(e -> e.authenticationEntryPoint(new HttpStatusEntryPoint(UNAUTHORIZED)))
         .authorizeHttpRequests(a -> a
             // the container forwards a failed request to the error page without its authentication
