@@ -132,8 +132,9 @@ Roboto only, bundled (see `LLM.md`'s font rules). The scale is `--tq-font-size-x
 `--tq-line-height-*`. Weights: 400 body, 500 labels and emphasis, 700 numbers that carry the screen.
 
 `--tq-font-mono` is the one other family, and only for literal code a user wrote or a config file supplied — JSON paths, URL patterns,
-header values. It is a stack of fonts already installed on the machine, so it fetches nothing and needs no bundled file. Never reach for
-it to make ordinary numbers line up; `.tq-numeric` on Roboto does that better.
+header values — and for a code the user compares character by character: a verification code, a certificate fingerprint. It is a stack of
+fonts already installed on the machine, so it fetches nothing and needs no bundled file. Never reach for it to make ordinary numbers line
+up; `.tq-numeric` on Roboto does that better.
 
 **Every number rendered for reading gets tabular figures.** Use the `.tq-numeric` class (or `font-variant-numeric: tabular-nums` where a
 class cannot reach). This covers currency, percentages, quantities, dates in tables, and chart axis labels. Proportional figures in a

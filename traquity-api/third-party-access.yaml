@@ -1,0 +1,642 @@
+openapi: 3.0.3
+
+info:
+  title: Third-Party Access API
+  description: The API definitions for registering third-party apps, giving them access and managing their permissions.
+  version: 1.0.0
+
+servers:
+  - url: 'https://127.0.0.1:23726'
+    description: The TraQuity backend
+
+security:
+  - bearerToken: []
+
+paths:
+  /third-party-access/challenges:
+    post:
+      tags:
+        - ThirdPartyAccess
+      operationId: createChallenge
+      description: >
+        Issues a challenge for one registration request or one access request. This is a `POST` because every call creates a new challenge.
+        A `GET` must not have such side effects. A response to a GET may also be cached, which is not the case for a challenge. The response
+        to this `POST` has no `Location` header because a challenge has no URL.
+      security: []
+      responses:
+        '201':
+          description: Returns a single-use challenge.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ChallengeRead'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+  /third-party-access/third-party-apps:
+    get:
+      tags:
+        - ThirdPartyAccess
+      operationId: getThirdPartyApps
+      description: Returns every registered app. Accepts TraQuity's own token only.
+      responses:
+        '200':
+          description: Successfully returned the registered apps, or an empty array if none exist.
+          content:
+            application/json:
+              schema:
+                type: array
+                nullable: false
+                minItems: 0
+                items:
+                  $ref: '#/components/schemas/ThirdPartyAppRead'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+  /third-party-access/third-party-apps/{thirdPartyAppId}:
+    parameters:
+      - $ref: '#/components/parameters/ThirdPartyAppId'
+    delete:
+      tags:
+        - ThirdPartyAccess
+      operationId: deleteThirdPartyApp
+      description: Removes a registered app and ends its session. Accepts TraQuity's own token only.
+      responses:
+        '204':
+          description: Successfully removed the app.
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          description: No third-party app with the given id is registered
+
+  /third-party-access/third-party-apps/{thirdPartyAppId}/permissions:
+    parameters:
+      - $ref: '#/components/parameters/ThirdPartyAppId'
+    put:
+      tags:
+        - ThirdPartyAccess
+      operationId: setThirdPartyAppPermissions
+      description: Replaces the permissions of a registered app, effective from its next request. Accepts TraQuity's own token only.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: array
+              nullable: false
+              minItems: 0
+              items:
+                $ref: '#/components/schemas/ThirdPartyAppPermission'
+      responses:
+        '204':
+          description: Successfully replaced the app's permissions.
+        '400':
+          description: The request is malformed, lists an area twice, or grants an access its area does not offer.
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          description: No third-party app with the given id is registered.
+
+  /third-party-access/third-party-apps/{thirdPartyAppId}/session:
+    parameters:
+      - $ref: '#/components/parameters/ThirdPartyAppId'
+    delete:
+      tags:
+        - ThirdPartyAccess
+      operationId: deleteThirdPartyAppSession
+      description: Ends the session of a registered app. The app stays registered. Accepts TraQuity's own token only.
+      responses:
+        '204':
+          description: Successfully ended the app's session, or it had none.
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          description: No third-party app with the given id is registered.
+
+  /third-party-access/registration-window:
+    post:
+      tags:
+        - ThirdPartyAccess
+      operationId: createRegistrationWindow
+      description: >
+        Opens the registration window for a limited time. The first valid registration request closes it early. Accepts TraQuity's own token
+        only.
+      responses:
+        '201':
+          description: The registration window is open.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RegistrationWindow'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+    delete:
+      tags:
+        - ThirdPartyAccess
+      operationId: deleteRegistrationWindow
+      description: Closes the registration window. Accepts TraQuity's own token only.
+      responses:
+        '204':
+          description: The registration window is closed, or it was not open.
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+  /third-party-access/registration-requests:
+    post:
+      tags:
+        - ThirdPartyAccess
+      operationId: createRegistrationRequest
+      description: Lets a third-party app request registration.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegistrationRequestCreate'
+      responses:
+        '201':
+          description: The registration request was accepted.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SessionRead'
+        '400':
+          description: The request is malformed, or the name breaks the name rules.
+        '401':
+          description: The proof does not hold, or its challenge is unknown, expired or already used.
+        '403':
+          description: The registration window is closed or the registration request was rejected.
+        '409':
+          description: A registered app already has the name or the public key
+    get:
+      tags:
+        - ThirdPartyAccess
+      operationId: getRegistrationRequests
+      description: Returns the registration requests waiting for decision. Accepts TraQuity's own token only.
+      responses:
+        '200':
+          description: Successfully returned the waiting registration requests, or an empty array if none are waiting.
+          content:
+            application/json:
+              schema:
+                type: array
+                nullable: false
+                minItems: 0
+                items:
+                  $ref: '#/components/schemas/RegistrationRequestRead'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+  /third-party-access/registration-requests/{requestId}/decision:
+    parameters:
+      - $ref: '#/components/parameters/RequestId'
+    put:
+      tags:
+        - ThirdPartyAccess
+      operationId: setRegistrationRequestDecision
+      description: Accepts or rejects a waiting registration request. Accepts TraQuity's own token only.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegistrationRequestDecision'
+      responses:
+        '204':
+          description: Successfully decided on the registration request.
+        '400':
+          description: The request is malformed, lists an area twice, or grants an access its area does not offer.
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          description: No registration request with the given id is waiting for a decision.
+
+  /third-party-access/access-requests:
+    post:
+      tags:
+        - ThirdPartyAccess
+      operationId: createAccessRequest
+      description: Lets a registered app request access.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AccessRequestCreate'
+      responses:
+        '201':
+          description: The access request was accepted.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SessionRead'
+        '400':
+          description: The request is malformed.
+        '401':
+          description: >
+            No app is registered with the public key, the proof does not hold, or its challenge is unknown, expired or already used.
+        '403':
+          description: The access request was rejected.
+        '409':
+          description: Another access request of the same app is already waiting for decision.
+    get:
+      tags:
+        - ThirdPartyAccess
+      operationId: getAccessRequests
+      description: Returns the access requests waiting for decision. Accepts TraQuity's own token only.
+      responses:
+        '200':
+          description: Successfully returned the waiting access requests, or an empty array if none are waiting.
+          content:
+            application/json:
+              schema:
+                type: array
+                nullable: false
+                minItems: 0
+                items:
+                  $ref: '#/components/schemas/AccessRequestRead'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+  /third-party-access/access-requests/{requestId}/decision:
+    parameters:
+      - $ref: '#/components/parameters/RequestId'
+    put:
+      tags:
+        - ThirdPartyAccess
+      operationId: setAccessRequestDecision
+      description: Accepts or rejects a waiting access request. Accepts TraQuity's own token only.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AccessRequestDecision'
+      responses:
+        '204':
+          description: Successfully decided on the access request.
+        '400':
+          description: The request is malformed.
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          description: No access request with the given id is waiting for a decision.
+
+components:
+  securitySchemes:
+    bearerToken:
+      type: http
+      scheme: bearer
+      description: |
+        TraQuity's own token.
+
+  parameters:
+    ThirdPartyAppId:
+      name: thirdPartyAppId
+      in: path
+      required: true
+      description: Identifies a registered app
+      schema:
+        $ref: '#/components/schemas/Id'
+
+    RequestId:
+      name: requestId
+      in: path
+      required: true
+      description: Identifies a waiting request
+      schema:
+        $ref: '#/components/schemas/Id'
+
+  responses:
+    Unauthorized:
+      description: |
+        The request's token is missing, unknown or expired.
+    Forbidden:
+      description: |
+        The operation is outside the permissions of the request's token.
+
+  schemas:
+    Id:
+      type: integer
+      format: int64
+      nullable: false
+      minimum: 1
+      example: 1
+
+    ThirdPartyAppName:
+      description: >
+        The name an app declares for itself. Holds no control or formatting characters.
+      type: string
+      nullable: false
+      minLength: 1
+      maxLength: 64
+      pattern: '^[^\p{Cc}\p{Cf}]+$'
+      example: TraQuity CLI
+
+    PublicKey:
+      description: >
+        The public key's SubjectPublicKeyInfo encoding in DER. The key is an ECDSA key on the curve P-256, its point uncompressed.
+      type: string
+      format: byte
+      nullable: false
+      minLength: 1
+      maxLength: 124
+      example: MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEHajMdPKUknJlDSCZEG53nwbPbIX1srnuo+OvqqAxXSrtwQz7AuVDOmuZ24Er+JM6Hs+Eyx1l/e1DELBq9pNkUg==
+
+    Challenge:
+      description: A single-use random value
+      type: string
+      format: byte
+      nullable: false
+      minLength: 1
+      maxLength: 255
+      example: L+c/MV6rtsI4s5ixwSTlsJu+K0/QM+onqabQv5UeLw4=
+
+    ChallengeRead:
+      type: object
+      nullable: false
+      required:
+        - challenge
+      properties:
+        challenge:
+          $ref: '#/components/schemas/Challenge'
+
+    RegistrationRequestProof:
+      description: |
+        An ECDSA signature with SHA-256 in DER (`Ecdsa-Sig-Value` of RFC 3279), made with the private key of the request's public key. It
+        signs the following bytes, joined without separators:
+
+        1. `TraQuity registration request v1` in UTF-8
+        2. the decoded challenge
+        3. the SHA-256 fingerprint of the certificate the app sees: the 32 bytes of the hash over the certificate's DER encoding
+      type: string
+      format: byte
+      nullable: false
+      minLength: 1
+      maxLength: 96
+      example: MEYCIQDmPXjtnrsx8n3aX2L1+IjJ138VFRzFHAJvA1L0yUOijwIhAPeKYsgs3HE2YZ+SWWQkqCbakxvSYhWOUJmqE3EO6pVb
+
+    AccessRequestProof:
+      description: Same as `RegistrationRequestProof`, with `TraQuity access request v1` as the first part of the signed bytes
+      type: string
+      format: byte
+      nullable: false
+      minLength: 1
+      maxLength: 96
+      example: MEYCIQDlwoW9Dfj/mxWL9acLCtWCOUOM99Llk2lxANn4tPLf0gIhAPIypuX/DCYO+vxLbvRT1BRnE2znGFlvNbnUUZx0xA++
+
+    VerificationCode:
+      description: |
+        The first 40 bits of a SHA-256 hash in base32, as two groups of four characters separated by a space. The hash is taken over the
+        following bytes, joined without separators:
+
+        1. `TraQuity verification v1` in UTF-8
+        2. the app's decoded public key
+        3. the SHA-256 fingerprint of the server's certificate: the 32 bytes of the hash over the certificate's DER encoding
+      type: string
+      nullable: false
+      pattern: '^[A-Z2-7]{4} [A-Z2-7]{4}$'
+      example: 7GSB J23W
+
+    RegistrationRequestCreate:
+      type: object
+      nullable: false
+      required:
+        - name
+        - publicKey
+        - challenge
+        - proof
+      properties:
+        name:
+          $ref: '#/components/schemas/ThirdPartyAppName'
+        publicKey:
+          $ref: '#/components/schemas/PublicKey'
+        challenge:
+          $ref: '#/components/schemas/Challenge'
+        proof:
+          $ref: '#/components/schemas/RegistrationRequestProof'
+
+    AccessRequestCreate:
+      type: object
+      nullable: false
+      required:
+        - publicKey
+        - challenge
+        - proof
+      properties:
+        publicKey:
+          $ref: '#/components/schemas/PublicKey'
+        challenge:
+          $ref: '#/components/schemas/Challenge'
+        proof:
+          $ref: '#/components/schemas/AccessRequestProof'
+
+    SessionRead:
+      type: object
+      nullable: false
+      required:
+        - thirdPartyAppId
+        - token
+      properties:
+        thirdPartyAppId:
+          $ref: '#/components/schemas/ThirdPartyAppId'
+        token:
+          description: The session token the app sends as bearer token with every request
+          type: string
+          nullable: false
+          minLength: 1
+          example: kki3WyEEnug4QXNKXcR5gCu74nH6kxZCVvC6wyHc0jY
+
+    ThirdPartyAppId:
+      description: Identifies the app in the database.
+      type: integer
+      format: int64
+      nullable: false
+      minimum: 1
+      example: 1
+
+    ThirdPartyAppRead:
+      type: object
+      nullable: false
+      required:
+        - id
+        - name
+        - registrationDate
+        - permissions
+      properties:
+        id:
+          $ref: '#/components/schemas/ThirdPartyAppId'
+        name:
+          $ref: '#/components/schemas/ThirdPartyAppName'
+        registrationDate:
+          type: string
+          format: date
+          nullable: false
+          example: 2026-12-20
+        permissions:
+          type: array
+          nullable: false
+          minItems: 0
+          items:
+            $ref: '#/components/schemas/ThirdPartyAppPermission'
+        sessionExpiresAt:
+          description: When the app's session expires. Set if and only if the app has a session.
+          type: string
+          format: date-time
+          nullable: false
+          example: 2026-12-25T18:30:00Z
+
+    ThirdPartyAppPermission:
+      description: The access to one area. A list of permissions may hold every area at most once. An area not listed is not granted.
+      type: object
+      nullable: false
+      required:
+        - area
+        - access
+      properties:
+        area:
+          $ref: '#/components/schemas/Area'
+        access:
+          $ref: '#/components/schemas/Access'
+
+    Area:
+      description: A part or domain of that a third-party app can be granted access to.
+      type: string
+      nullable: false
+      example: PORTFOLIOS
+      enum:
+        - SECURITIES
+        - HISTORICAL_SECURITY_PRICES
+        - DIVIDEND_ANNOUNCEMENTS
+        - PORTFOLIOS
+        - TRANSACTIONS
+        - HOLDINGS
+        - DIVIDENDS
+        - RETURNS
+        - CURRENCIES
+        - OWN_SETTINGS
+
+    Access:
+      description: >
+        `READ` covers the `GET` and `HEAD` operations of an area, `READ_WRITE` all of its operations.
+      type: string
+      nullable: false
+      example: READ
+      enum:
+        - READ
+        - READ_WRITE
+
+    RegistrationWindow:
+      type: object
+      nullable: false
+      required:
+        - closesAt
+      properties:
+        closesAt:
+          description: When the registration window closes on its own
+          type: string
+          format: date-time
+          nullable: false
+          example: 2026-12-20T18:30:00Z
+
+    RegistrationRequestRead:
+      type: object
+      nullable: false
+      required:
+        - id
+        - name
+        - verificationCode
+      properties:
+        id:
+          $ref: '#/components/schemas/Id'
+        name:
+          $ref: '#/components/schemas/ThirdPartyAppName'
+        verificationCode:
+          $ref: '#/components/schemas/VerificationCode'
+
+    RegistrationRequestDecision:
+      type: object
+      nullable: false
+      required:
+        - decision
+      properties:
+        decision:
+          $ref: '#/components/schemas/RegistrationRequestDecisionType'
+        permissions:
+          type: array
+          nullable: false
+          minItems: 0
+          items:
+            $ref: '#/components/schemas/ThirdPartyAppPermission'
+
+    RegistrationRequestDecisionType:
+      description: '`ACCEPT` registers the app with the given permissions. `REJECT` rejects it and ignores the permissions.'
+      type: string
+      nullable: false
+      example: ACCEPT
+      enum:
+        - ACCEPT
+        - REJECT
+
+    AccessRequestRead:
+      type: object
+      nullable: false
+      required:
+        - id
+        - thirdPartyAppId
+        - name
+        - permissions
+      properties:
+        id:
+          $ref: '#/components/schemas/Id'
+        thirdPartyAppId:
+          $ref: '#/components/schemas/ThirdPartyAppId'
+        name:
+          $ref: '#/components/schemas/ThirdPartyAppName'
+        permissions:
+          type: array
+          nullable: false
+          minItems: 0
+          items:
+            $ref: '#/components/schemas/ThirdPartyAppPermission'
+
+    AccessRequestDecision:
+      type: object
+      nullable: false
+      required:
+        - decision
+      properties:
+        decision:
+          $ref: '#/components/schemas/AccessRequestDecisionType'
+
+    AccessRequestDecisionType:
+      type: string
+      nullable: false
+      example: ACCEPT
+      enum:
+        - ACCEPT
+        - REJECT

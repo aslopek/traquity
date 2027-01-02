@@ -10,7 +10,7 @@ spring:
     driver-class-name: org.h2.Driver
     username: ${TQ_DB_USER:admin}
     password: ${TQ_DB_FILE_PASSWORD:} ${TQ_DB_USER_PASSWORD:admin}
-    url: jdbc:h2:file:${TQ_DB_FILE_PATH:~/traquity/traquity};CIPHER=AES;TRACE_LEVEL_FILE=0
+    url: jdbc:h2:file:${TQ_DB_FILE_PATH:~/traquity/traquity};CIPHER=AES;TRACE_LEVEL_FILE=0;DEFRAG_ALWAYS=TRUE
   liquibase:
     change-log: classpath:db/liquibase.xml
 
@@ -28,8 +28,9 @@ logging:
     root: ${TQ_LOG_LEVEL:WARN}
 
 cors:
-  # "null" is the literal Origin header Chromium sends for file:// pages, i.e. the packaged Electron app.
-  allowed-origins: ${TQ_CORS_ALLOWED_ORIGINS:http://localhost:4200,null}
+  # "null" is the literal Origin header Chromium sends for file:// pages, i.e. the packaged Electron app. Electron sends "file://" instead
+  # for images loaded with CORS.
+  allowed-origins: ${TQ_CORS_ALLOWED_ORIGINS:http://localhost:4200,null,file://}
 
 dividend-announcement:
   remove-old:

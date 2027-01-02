@@ -133,7 +133,7 @@ downloaded this way triggers no SmartScreen or Gatekeeper warning. See [Updating
 
 ### Build from source
 
-Prerequisites: Java 25, Maven 3.9+, Node.js 24.
+Prerequisites: Java 25.0.5 or a later update of Java 25, Maven 3.9+, Node.js 24.
 
 ```shell
 git clone https://github.com/aslopek/traquity.git
@@ -145,10 +145,12 @@ npm run build
 npm run electron:pack
 ```
 
-For development, run the backend directly (`mvn spring-boot:run -Dspring-boot.run.profiles=dev`)
-and the frontend via `npm run serve` on `http://localhost:4200`. API changes start in
-`traquity-api`; both sides regenerate their clients/delegates from the specs
-(`npm run generate` / `mvn generate-sources`). See `LLM.md` for the full development workflow.
+For development, run the backend directly (`mvn spring-boot:run -Dspring-boot.run.profiles=dev`) and the frontend via `npm run serve` on
+`http://localhost:4200`. Its development server forwards the API calls to the backend over HTTPS and accepts the backend's certificate,
+which a browser would refuse. The database console is not forwarded: to use it in the browser, turn on **Enable Dev Mode** in the settings,
+open `https://127.0.0.1:29232` and accept the certificate after every start of the backend. API changes start in `traquity-api`; both sides
+regenerate their clients/delegates from the specs (`npm run generate` / `mvn generate-sources`). See `LLM.md` for the full development
+workflow.
 
 ## How it's built
 
@@ -161,7 +163,8 @@ An OpenAPI-first monorepo with three parts:
 | `traquity-server-spring`  | Spring Boot (Java 25) backend, bundled into the desktop app as `backend.jar`         |
 
 The Electron shell spawns the Spring Boot backend as a local child process on `127.0.0.1:23726` and points the Angular UI at it. Data lives
-in an (encrypted) H2 file, schema-managed by Liquibase. Its web console listens on `127.0.0.1:29232`.
+in an (encrypted) H2 file, schema-managed by Liquibase. While dev mode is on, the backend serves H2's web console over HTTPS on
+`127.0.0.1:29232`.
 
 The two port numbers are the birthdays of my grandparents, July 23, 1926 and February 29, 1932, and are named in their honor.
 
@@ -197,13 +200,19 @@ on that. The reasoning behind each decision lives in the [security ADRs](./archi
 - **The password handover:** the password reaches the backend as the first line of its standard input, and the buffer is zeroed after
   writing. It never goes into the environment, which other processes can read on common systems. Closing the stream asks the backend to shut
   down.
-- **The backend:** binds to `127.0.0.1` only. CORS allows two origins: the packaged app's `file://` document and the local dev server. There
-  is no login or session, because the process boundary is the access control. For the same reason CSRF protection is off, argued in full in
-  [Security ADR-001](./architecture/security.md).
+- **The backend:** binds to `127.0.0.1` only and serves its API and the database console over HTTPS only, both on one key pair and a
+  self-signed certificate it creates on every start and keeps in memory. It accepts TLS 1.3 with a post-quantum key exchange and AES-256,
+  nothing older. The app trusts exactly the certificate its backend handed over, only for the backend's own addresses and only until that
+  backend ends. CORS allows two origins: the packaged app's `file://` document and the local dev server. API responses forbid being embedded
+  in a frame. Every API request needs a token of 256 random bits. The backend creates it on every start, keeps it in memory and hands it
+  over to the app before opening the database. The app sends it to its own backend only and never logs or stores it. A backend that hands
+  over no token is not trusted. The database console has its own login and listens only while dev mode is on. CSRF protection is off, argued
+  in full in [Security ADR-007](./architecture/security.md).
 - **The desktop shell:** a sandboxed renderer with context isolation and without Node integration. Its only way to the main process is a
   preload bridge of named IPC channels, each checking the sender and validating its payload with a length-bounded zod schema. The window
   cannot navigate away from its document, refuses webviews and every permission request, and hands only `http:` and `https:` links to the
-  operating system. A restrictive CSP applies, DevTools are off. Electron fuses disable `RunAsNode`, `NODE_OPTIONS` and `--inspect` in the
+  operating system, and none that lead back to this machine. A restrictive CSP applies, which allows the addresses of the backend and the
+  database console and no other local port. DevTools are off. Electron fuses disable `RunAsNode`, `NODE_OPTIONS` and `--inspect` in the
   binary itself and load the app only from its asar.
 - **Spawning Java:** the JVM path comes from a config file or a file dialog, so it is treated as untrusted input: an absolute path to
   `java`/`java.exe` only, no shell, an argument vector, a timeout, a byte budget for its output and an environment stripped of
@@ -212,10 +221,10 @@ on that. The reasoning behind each decision lives in the [security ADRs](./archi
 - **Refusing to start:** with `NODE_TLS_REJECT_UNAUTHORIZED` set to anything but `1`, the app starts into a screen that explains the
   variable, and spawns no backend.
 
-These trade-offs make `traquity-server-spring` **not suitable as a hosted service as-is**. That would need at least authentication,
-per-tenant data isolation, TLS, a network exposure policy, no H2 console (better: another database), secrets management, rate limiting,
-audit logging and a data provider for end-of-day prices and dividend announcements that permits the usage of such data in a hosted SaaS
-environment.
+These trade-offs make `traquity-server-spring` **not suitable as a hosted service as-is**. That would need at least user accounts,
+per-tenant data isolation, a certificate clients can verify, a network exposure policy, no H2 console (better: another database), secrets
+management, rate limiting, audit logging and a data provider for end-of-day prices and dividend announcements that permits the usage of such
+data in a hosted SaaS environment.
 
 ## Code Ownership and Use of AI
 

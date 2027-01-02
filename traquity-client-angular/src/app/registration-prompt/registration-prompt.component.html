@@ -1,0 +1,55 @@
+<app-title-toolbar (onClose)="store.rejectRegistrationRequest()"
+                   title="Accept a New App?">
+</app-title-toolbar>
+
+<div class="tq-dialog__body">
+    <section class="registration-prompt__section">
+        <span class="tq-muted">An app asks to be registered under the name</span>
+        <span class="registration-prompt__name">“{{ request.name }}”</span>
+        <span class="tq-field-hint">Any program can choose this name. Accept only an app you just started yourself.</span>
+    </section>
+
+    <section class="registration-prompt__section">
+        <span class="tq-muted">Verification code</span>
+        <div class="registration-prompt__verification">
+            <span class="registration-prompt__code">{{ request.verificationCode }}</span>
+            <span class="tq-field-hint">The app shows a code as well. Accept only if both codes match.</span>
+        </div>
+    </section>
+
+    <section class="registration-prompt__section">
+        <span class="registration-prompt__heading">Permissions</span>
+        <div class="registration-prompt__permissions">
+            @for (area of areas; track area) {
+                @let areaName = area | areaDisplayName;
+                <div class="registration-prompt__permission">
+                    <span class="tq-muted">{{ areaName }}</span>
+                    <mat-form-field class="registration-prompt__access"
+                                    subscriptSizing="dynamic">
+                        <mat-select (selectionChange)="store.setPermission(area, $event.value)"
+                                    [aria-label]="areaName"
+                                    [value]="store.accessByArea()[area] ?? null"
+                                    canSelectNullableOptions>
+                            <mat-option [value]="null">None</mat-option>
+                            @for (access of accessesByArea[area]; track access) {
+                                <mat-option [value]="access">{{ access | accessDisplayName }}</mat-option>
+                            }
+                        </mat-select>
+                    </mat-form-field>
+                </div>
+            }
+        </div>
+    </section>
+</div>
+
+<div class="tq-dialog__actions">
+    <button (click)="store.rejectRegistrationRequest()"
+            matButton>
+        Reject
+    </button>
+    <button (click)="store.acceptRegistrationRequest()"
+            [disabled]="!store.acceptEnabled()"
+            matButton="filled">
+        Accept
+    </button>
+</div>

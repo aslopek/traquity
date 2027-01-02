@@ -7,10 +7,13 @@ export type StartupState = {
   mode: StartupMode
 };
 
-export type BackendStartOutcome = {
-  reachable: boolean
-  startedFrom: AuthState
-};
+/** Mirrors the main process's `BackendStartFailure` */
+export type BackendStartFailure = 'invalid-handover' | 'unreachable';
+
+/** Mirrors the main process's `BackendStartOutcome` */
+export type BackendStartOutcome =
+  | { reachable: true, startedFrom: AuthState, token: string, certificateFingerprint: string }
+  | { reachable: false, startedFrom: AuthState, failure: BackendStartFailure };
 
 /**
  * 'pending' is the only  AuthState where the app does not know anything about the database.

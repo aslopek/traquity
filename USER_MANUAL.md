@@ -45,8 +45,8 @@ short sentences, names buttons and screens exactly as the app labels them, and a
 | Downloaded AI model     | A folder you pick per download (only if you choose to download one)                                                       |
 | AI prompt overrides     | `ai/prompts/` in the same `traquity` folder (only if you create them)                                                     |
 | Backend port            | `127.0.0.1:23726`                                                                                                         |
-| H2 console port         | `127.0.0.1:29232` (reachable through the app's dev mode)                                                                  |
-| Required runtime        | Java 25 (any distribution) — configured, found on the `PATH`, or downloaded by the app                                    |
+| H2 console port         | `127.0.0.1:29232` (only while dev mode is on)                                                                             |
+| Required runtime        | Java 25.0.5 or a later update of Java 25 (any distribution) — configured, on the `PATH`, or downloaded by the app         |
 | Supported platforms     | Windows x64, macOS Apple Silicon, Linux x64                                                                               |
 
 ## Installation
@@ -235,9 +235,39 @@ The `.mv.db` extension is added by the database engine; TraQuity refers to the f
 
 ### Third-party access while the app runs
 
-While TraQuity runs, its backend listens on `127.0.0.1:23726` without authentication. Other software running on your machine can therefore
-read and change your data through that HTTP API. This is what makes third-party add-ons on top of TraQuity possible, and it also means the
-data is fully protected only while no TraQuity instance has the database open.
+While TraQuity runs, its backend listens on `127.0.0.1:23726`. Every request to that HTTPS API needs a token. The backend creates a new one
+on every start and hands it over to the app only. The token is never written to a file. Other software running on your machine can read or
+change your data through the API only if you accept it, see [Registering a third-party app](#registering-a-third-party-app).
+
+The database console on `127.0.0.1:29232` runs only while [dev mode](#dev-mode-and-direct-database-access) is on. It needs no token. It has
+its own login, which requires the password of your database. If your database has no password, other software running on your machine can
+open it through the console while dev mode is on.
+
+The connection is encrypted with a certificate the backend creates on every start. Browsers and other programs do not trust it by default.
+A program that connects needs a TLS library that supports the post-quantum key exchange `X25519MLKEM768`.
+
+### Registering a third-party app
+
+The security measures of TraQuity prevent any other tools from connecting to it. To give you both maximum security, but also freedom to
+deal with your data in any way you want, you can therefore register third-party apps and grant them access to your data on a read and write
+basis:
+
+1. Open **Settings → Third-Party Apps** and press **Allow a New App**. This opens the registration window: new apps can register for the
+   next two minutes. **Stop Allowing** closes it early.
+2. Initiate the registration in the third-party app.
+3. TraQuity shows the app's registration request. Compare the verification code with the one the app shows.
+4. Choose the app's permissions. Every area starts with `None`, which gives the app no access to it.
+5. Press **Accept** to register the app. The button becomes available after three seconds to prevent accidentally accepting a third-party
+   app. Press **Reject** if you did not initiate any third-party app registration or if the codes do not match.
+
+Different codes mean that another program sent the registration request or sits between the app and TraQuity, enabling it to steal your
+data and database password.
+
+The first valid registration request closes the registration window, so you accept one app at a time. If you do not decide within two
+minutes, the registration request is rejected then. The registration window closes automatically after two minutes.
+
+**Third-Party Apps** lists every registered app with its permissions. It also shows the fingerprint of the certificate TraQuity uses to
+secure its connection to the third-party apps. An app that shows the certificate it trusts must show the same fingerprint.
 
 ### Moving the database
 
@@ -352,7 +382,9 @@ Notes:
 
 ## The Java runtime
 
-TraQuity's backend is a Java program. The app resolves a runtime in this order at every start:
+TraQuity's backend is a Java program and needs Java 25.0.5 or a later update of Java 25. Earlier builds lack the post-quantum key exchange
+the backend secures its connections with. Without this capability, the backend does not start. The app resolves a runtime in this order at
+every start:
 
 1. `java.path` from the configuration file, if it points at a runnable `java` binary.
 2. `java` from the `PATH`.
@@ -1055,6 +1087,8 @@ Upcoming dividend announcements, grouped by week. New announcements also appear 
   [Dev mode and direct database access](#dev-mode-and-direct-database-access).
 - **Historical Security Prices** / **Dividend Announcements** — manage your data sources and their API keys.
 - **Security Groups** — organize securities into named groups.
+- **Third-Party Apps** — register third-party apps and see their permissions. See
+  [Registering a third-party app](#registering-a-third-party-app).
 - **Database** — **Restart & configure database…** restarts the app into the configuration screen, where the database file and the Java
   runtime can be changed.
 - **AI** — download, activate and remove the local model used by the PDF import. See[AI features](#ai-features).
@@ -1345,7 +1379,8 @@ What follows from that:
 ## Dev mode and direct database access
 
 Enable **Dev Mode** under **Settings → Appearance** and a database button appears in the header. It opens a dialog with the embedded H2 web
-console and the connection details — JDBC URL, user, password, file location. Copy or type these into the web console to gain access.
+console and the connection details — JDBC URL, user, password, file location. Copy or type these into the web console to gain access. The
+console runs only while dev mode is on. Turning dev mode off closes it, along with every open session.
 
 This is raw SQL access to your live data. Make a backup before changing anything, and treat the connection details as sensitive: they
 include the database password in plain text.
@@ -1363,8 +1398,8 @@ The app remembers a password for this database and your input does not match it.
 **Use a different database…**, then press **Re-verify the password on next start** in the configuration screen.
 
 **The app opens the configuration screen with a warning notice**
-A start failed for a database whose password was remembered, or Java could not be resolved. The notice names the file; `traquity.log` names
-the cause.
+A start failed for a database whose password was remembered, Java could not be resolved, or the backend handed over an invalid certificate
+or token. The notice names the file; `traquity.log` names the cause.
 
 **The app opens the configuration screen on every start**
 `traquity.config.json` cannot be read, or it names no database. Repair or delete the file, or select a database and press **Save & start**.
@@ -1377,7 +1412,8 @@ The configured path points at a file that does not exist, so a new, empty databa
 the real database file with **Use existing…** in the configuration screen. See [Moving the database](#moving-the-database).
 
 **The splash screen never goes away**
-The backend did not become reachable. Check `traquity.log`, and check that nothing else occupies ports `23726` or `29232`.
+The backend did not become reachable. Check `traquity.log`, and check that nothing else occupies port `23726` or, with dev mode on, port
+`29232`.
 
 **A data source file cannot be saved**
 The file is not valid JSON, misses a required field, or carries a key the app does not know. Compare it against
@@ -1394,6 +1430,13 @@ No model is active. Download one and press **Activate** under **Settings → AI*
 The message names what went wrong; `traquity.log` carries the document text, the model's answer and the prompt file that was used. A
 larger model usually reads a difficult document better, and the instructions themselves can be replaced — see
 [Adjusting the PDF import prompt](#adjusting-the-pdf-import-prompt).
+
+**`traquity.log` says *Refused a connection to 127.0.0.1:…* or *No trusted connection to 127.0.0.1:…***
+Something other than TraQuity's own backend responded on that port, and the app sent it nothing. Close the program that occupies the port,
+which can also be a second TraQuity, and start the app again.
+
+**`traquity.log` says *Java … does not support the TLS key exchange X25519MLKEM768***
+The Java runtime is older than 25.0.5. Update it, or use **Download Corretto** in the configuration screen.
 
 **Java verification fails in the configuration screen**
 The configured path does not point at a runnable `java`. Pick another one with **Custom path…**, switch to **Automatic**, or use **Download

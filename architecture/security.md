@@ -4,7 +4,7 @@ The Spring backend is a single-user process on `127.0.0.1:23726`, spawned by the
 user accounts and no cookies. Its clients are the desktop app and the third-party apps the user registered, and each of them sends a token
 with its requests. Much of what a public web backend has to defend against therefore has no counterpart here, while two things a public
 backend never faces do apply: other programs on the same machine can reach it, and the renderer that calls it is a `file://` page, whose
-`Origin` is the literal string `null`.
+`Origin` is the literal string `null`, or `file://` for images loaded with CORS.
 
 ## ADR-001: CSRF stays disabled; the origin allowlist is what protects state-changing requests
 
@@ -88,6 +88,7 @@ needs to be ensured that no secrets leak into the log file or other places.
 - Nothing inside a block ever reaches a log: the backend never logs it, and the app writes neither the block's lines nor its markers to
   `traquity.log`.
 - A block of a media type the app does not know is discarded.
+- A block larger than the app allows is discarded, so one without an end marker cannot fill up the memory.
 - The backend writes every block before it reads any data, from the database or from a third party.
 
 **Rationale:** Markers free the backend from handing over before anything else writes: a handover can follow the banner and the first log
@@ -211,12 +212,14 @@ HTTPS on a certificate only the app trusts. The follow-up authorization epic is 
 **Consequences, accepted:**
 
 - This decision needs to be revisited before storing credentials in a cookie, for example a session cookie.
+- Electron adds the token to every image request for a logo in TraQuity's window (ADR-014), including one the framed database console
+  triggers.
 - Browsers can call a `POST` endpoint without a preflight if it has no request body, or accepts `multipart/form-data`,
   `application/x-www-form-urlencoded` or `text/plain`. This decision needs to be revisited before adding one of those.
 - The CodeQL alert `java/spring-disabled-csrf-protection` keeps recurring and is dismissed as a false positive, with a reference to this
   ADR.
 
-## ADR-008: Every request needs a token, and TraQuity's own is created per start and handed over on standard output
+## ADR-008: Every request needs a token
 
 **Status:** ACCEPTED
 
@@ -227,9 +230,9 @@ a message the page sends itself.
 
 **Decision:**
 
-- Every request needs a token in its `Authorization: Bearer` header. Exempt are preflight requests, the three entry points a third-party
-  app reaches before it has a token (asking for a challenge, registering, asking for access; ADR-010, ADR-011), and the WebSocket
-  handshake, which authenticates with its first message (ADR-013).
+- Every request needs a token in its `Authorization: Bearer` header. Exempt are preflight requests, the three entry points a third-party app
+  reaches before it has a token (challenge, registration request and access request; ADR-010, ADR-011), and the WebSocket handshake, which
+  authenticates with its first message (ADR-013).
 - On every start the backend creates TraQuity's token, 256 random bits in memory, and hands it to TraQuity as a block of its own media type
   (ADR-003), before it reads any data. It reaches every operation.
 - TraQuity accepts the first token of a run only, sends it on every request to its backend and to no other host, never logs it and never
@@ -245,8 +248,8 @@ a message the page sends itself.
 
 **Consequences, accepted:**
 
-- Every request TraQuity sends now has a header that is not CORS-safelisted, so every request is preflighted. The backend lets the browser
-  cache preflight results.
+- Every request the generated clients send now has a header that is not CORS-safelisted, so every one of them is preflighted. The backend
+  lets the browser cache preflight results.
 - A program without a token reads nothing anymore.
 
 ## ADR-009: Authorization is on unless an opt-out switch is exactly `false`
@@ -261,8 +264,8 @@ started separately there, often from the IDE, so the frontend is unable to recei
 - `traquity.security.authorization.enabled` switches the token check. It is on when not set, or set to anything but exactly `false`.
 - The development profiles set it to `false`; no shipped configuration does.
 - Switched off, the backend creates no token for TraQuity, hands none over, and serves every request without looking at a token.
-- Registration and access requests work whether the switch is on or off, so they can be tried in development. Their proofs are checked the
-  same way in both cases.
+- Registration requests and access requests work whether the switch is on or off, so they can be tried in development. Their proofs are
+  checked the same way in both cases.
 - `ng serve` sends no token.
 
 **Rationale:** The switch cannot silently weaken a packaged app. No shipped file can guarantee the check is on; the guarantee comes from
@@ -295,35 +298,42 @@ a malicious app.
 **Decision:**
 
 - A third-party app creates an ECDSA P-256 key pair and keeps the private key itself. Its registration request holds a declared name, the
-  public key and a registration proof (ADR-011), made with that key.
-- Registration requests are accepted only while the user has opened registration in Settings, for a limited time. The first valid request
-  closes it again. Outside it, a request gets `403` and raises no prompt.
+  public key and a registration request proof (ADR-011), made with that key.
+- The backend admits registration requests only while the registration window is open. The user opens it in Settings, for a limited time.
+  The first valid registration request closes it again. Outside it, a request gets `403` and raises no prompt.
 - The declared name is at most 64 characters, holds no control or formatting characters, and differs from every registered name,
   ignoring letter case. A request breaking this gets `400` or `409` and raises no prompt.
 - A public key is registered once per database. A request holding a registered key gets `409` and raises no prompt.
-- TraQuity shows a prompt: the declared name, the verification code, and the rights per area, all preset to `None`. The code is the first
-  40 bits of SHA-256 over a fixed label, the public key and the SHA-256 fingerprint of TraQuity's certificate, written as two groups of
-  four base32 characters. The third party app should show the code it derives from its own key and the certificate it sees. However, what
+- TraQuity shows a prompt: the declared name, the verification code, and the permissions per area, all preset to `None`. The code is the
+  first 40 bits of SHA-256 over a fixed label, the public key and the SHA-256 fingerprint of TraQuity's certificate, written as two groups
+  of four base32 characters. The third party app should show the code it derives from its own key and the certificate it sees. However, what
   a third-party app does cannot be enforced, also users may choose to 'accept' without comparing.
-- Registering stores a generated application id, the name, the public key and the rights in the database, and the app receives its id and
-  access for the current run. Refusing stores nothing and returns `403`.
-- A registration or access prompt left undecided closes after a time limit and returns the same `403` as a refusal. The app is not told
-  whether the user refused or did not respond.
+- Accepting stores a generated third-party app id, the name, the public key and the permissions in the database. The app receives its id and
+  a session for the current run. Rejecting stores nothing and returns `403`.
+- A registration or access prompt left undecided closes after a time limit and returns the same `403` as a rejection. The app is not told
+  whether the user rejected it or did not respond.
 - Neither the registration prompt nor the access prompt opens with a focused button, so a key press meant for another field decides
   nothing.
 - A registration belongs to the database it was made in.
-- Removing an app deletes its registration, ends its access and deletes the settings it stored (if any exist).
+- Removing an app deletes its registration and ends its session. The settings it stored belong to another domain, so the backend leaves them
+  alone and TraQuity's UI deletes them with a separate request.
 
 **Rationale:**
 
 - Only a public key is stored. Reading the database yields nothing to authenticate with, and the private key never leaves the third-party
   app.
-- With registration closed by default, no program can raise a prompt the user did not initiate. One request per opening ensures the user
-  has to initiate every registration.
+- With the registration window closed by default, no program can raise a prompt the user did not initiate. One request per opening ensures
+  the user has to initiate every registration.
 - One short code covers both risks of the open window. A program racing the user's app registers another key, and a program between app
   and TraQuity presents another certificate. Either way the codes differ. After registration, ADR-011's proof covers the second risk
   without the user.
+- The backend generates the finished verification code, although display values are usually generated by the component that shows them. This
+  keeps the cryptography in one place.
 - Unique, plain names keep a prompt from passing off one app as another.
+- The number of unused challenges, the lifetimes and the time limits are constants in the code. No profile, config file or environment
+  variable changes them.
+- The user's config file passes environment variables to the backend. As settings, the limits could be lifted by any program that is able to
+  write that file.
 
 **Consequences, accepted:**
 
@@ -331,54 +341,60 @@ a malicious app.
 - A program that keeps asking can win every opening. The codes then never match, and the user learns that something else is asking.
 - An app that loses its private key registers again, after the user removed its old registration.
 - How a third-party app keeps its private key and session token is outside TraQuity's control.
+- The settings of a removed app stay in the database if the second request fails. No app reaches them, because every registration gets a new
+  third-party app id. This requires that no id is ever used twice.
 
-## ADR-011: A registered app proves itself every run by signing a challenge and the certificate it sees, and the user allows each run
+## ADR-011: A registered app proves itself every run by signing a challenge and the certificate it sees, and the user accepts it each run
 
 **Status:** ACCEPTED
 
-**Context:** No registered app has access after a start until the user allows it. TraQuity's certificate changes every run, so an app
-cannot pin it ahead of time.
+**Context:** No registered app has a session after a start until the user accepts its access request. TraQuity's certificate changes every
+run, so an app cannot pin it ahead of time.
 
 **Decision:**
 
-- An app asks for a challenge: 256 random bits, single-use, valid for one minute. The backend keeps a configurable upper bound of unused
-  challenges and drops the oldest beyond that.
+- An app asks for a challenge: 256 random bits, single-use, valid for one minute. The backend keeps a fixed number of unused challenges and
+  drops the oldest beyond that.
 - A proof is an ECDSA signature with SHA-256 over a fixed label defining its purpose and version, the challenge and the SHA-256 fingerprint
-  of the certificate the third-party app sees. A registration proof is no access proof, and an access proof no registration proof.
-- For access, an app sends its public key, the challenge and its proof. The backend looks up the app by the key and checks the proof against
-  that key and its own certificate's fingerprint. A failure returns `401` and raises no prompt, whether the key is unknown or the signature
-  wrong.
-- A valid request raises a prompt showing the app's name and its rights. The request waits for the decision. Several waiting
+  of the certificate the third-party app sees. A registration request proof does not pass as an access request proof, nor the other way
+  round.
+- An access request holds the app's public key, the challenge and the access request proof. The backend looks up the app by the key and
+  checks the proof against that key and its own certificate's fingerprint. A failure returns `401` and raises no prompt, whether the key is
+  unknown or the signature wrong.
+- A valid access request raises a prompt showing the app's name and its permissions. The request waits for the decision. Several waiting
   requests show one prompt after the other.
-- Allowing creates a session token: 256 random bits, kept in memory only, tied to the app. It lasts for a configurable lifetime and at most
-  until TraQuity quits. The app receives it together with its application id. Denying returns `403` and no token is generated.
+- Accepting creates a session. Its token is 256 random bits, kept in memory only, tied to the app. It lasts for a fixed lifetime and at most
+  until TraQuity quits. The app receives it together with its third-party app id. Rejecting returns `403` and creates no session.
 - No response to a third-party app holds an expiry, neither the challenge's nor the token's.
-- One request per app waits at a time. A new approval replaces the app's previous token.
+- One access request per app waits at a time. Accepting a new one replaces the app's previous session.
 
 **Rationale:**
 
 - The proof names the certificate the app sees. An impostor collects a proof that works nowhere else, and a program relaying between app
   and TraQuity fails, because the real backend's fingerprint differs from the one the app saw. No secret is sent, and nobody has to compare
   anything by hand for this.
-- The public key identifies an app in every database it is registered in. An application id differs per database, and an app cannot know
+- The public key identifies an app in every database it is registered in. A third-party app id differs per database, and an app cannot know
   which database is open. With the id returned next to the token, an app keeps nothing but its private key.
 - The label keeps a proof made for one purpose from being used for another.
-- A random token kept in memory is revoked by deleting it, and rights are looked up on every request. A signed token would stay valid until
-  it expires, unless a list of revoked tokens was kept.
+- A random token kept in memory is revoked by deleting it, and permissions are looked up on every request. A signed token would stay valid
+  until it expires, unless a list of revoked tokens was kept.
 - Bounded challenges keep the one endpoint anybody may call from filling the backend's memory.
-- An expiry would promise more than TraQuity can keep. Access can end early at any time: the user ends it, TraQuity quits. Also when another
-  database is opened, this results in a fresh key pair and certificate. An app has to handle `401` anyway, and that covers the expiration,
-  too.
+- An expiry would promise more than TraQuity can keep. A session can end early at any time: the user ends it, TraQuity quits. Also when
+  another database is opened, this results in a fresh key pair and certificate. An app has to handle `401` anyway, and that covers the
+  expiration, too.
 
 **Consequences, accepted:**
 
-- The user confirms every registered app once per run, and again after each lifetime.
+- The user accepts every registered app once per run, and again after each lifetime.
 - Integrators implement the challenge, the proof and trust on first use with a certificate kept for the run.
-- An app learns that its access ended from a `401` only. It then asks for access again, and registers again when that returns `401` too.
-- Receiving a `401` is the only case where a previously trusted certificate may be exchanged for a new one, since the cause is likely a
-  restart of TraQuity or database switch.
+- A `401` on the certificate the third-party app keeps means that the session expired or the user ended it. The app may send another access
+  request. When that returns `401`, too, it may send another registration request.
+- After a restart of TraQuity or a database switch, the app gets no `401`: the backend presents a new certificate, making the connection
+  fail before any response.
+- A new certificate can also come from another program on TraQuity's port. That program gets no token and no proof that works at TraQuity,
+  but it can pretend to accept a request and receive what the app then writes. Trust on first use cannot prevent that.
 
-## ADR-012: Rights are set per area, and admin and authorization stay TraQuity's own
+## ADR-012: Permissions are set per area, and admin and third-party access stay TraQuity's own
 
 **Status:** ACCEPTED
 
@@ -387,26 +403,26 @@ own settings.
 
 **Decision:**
 
-- Rights are granted per area, as the specs divide the API: `None`, `Read` or `Read & Write`. An area without writing operations offers
-  `None` or `Read`.
-- The configuration spec is two areas: Currencies, read only, and Own Settings, `None` or `Read & Write`. Own Settings reaches the client
-  configuration under the app's own application id, never another app's and never TraQuity's.
+- Permissions are granted per area, as the specs divide the API: `Read` or `Read & Write`. An area without writing operations offers `Read`
+  only. An area the user does not grant has no permission. Only the UI shows that as `None`.
+- The configuration spec is two areas: Currencies, `Read` only, and Own Settings, `Read & Write` only. Own Settings reaches the client
+  configuration under the app's own id, never another app's and never TraQuity's.
 - `Read` covers `GET` and `HEAD`, `Read & Write` also `POST`, `PUT`, `PATCH` and `DELETE`.
-- The admin operations and the authorization operations accept TraQuity's token only, except the entry points.
-- An operation outside the token's rights returns `403`.
-- Rights are looked up on every request, so a change takes effect on the next one.
-- An area added later starts at `None` for every registered app.
+- The admin operations and the third-party access operations accept TraQuity's token only, except the entry points.
+- An operation outside the token's permissions returns `403`.
+- Permissions are looked up on every request, so a change takes effect on the next one.
+- An area added later starts without a permission for every registered app.
 
-**Rationale:** The areas the specs already draw are the ones a user can reason about. Mapping rights to methods holds because no
+**Rationale:** The areas the specs already draw are the ones a user can reason about. Mapping permissions to methods holds because no
 state-changing operation uses `GET`.
 
 **Consequences, accepted:**
 
 - A state-changing `GET` would slip past `Read`. Never add one.
 - Own Settings compares a path segment, so it has to run on the decoded, normalized path.
-- Rights decide which operations an app reaches, not which data a response embeds. A response of one area may include data of another,
+- Permissions decide which operations an app reaches, not which data a response embeds. A response of one area may include data of another,
   such as a holding naming its security.
-- Some features of third-party apps may be broken if not all required access rights are granted. For example, allowing to read holdings
+- Some features of third-party apps may be broken if not all required permissions are granted. For example, allowing to read holdings
   without allowing to read portfolios may fail, since the third-party app needs to know which portfolios exist before querying their
   holdings.
 
@@ -426,6 +442,7 @@ state-changing operation uses `GET`.
 - With the token check switched off (ADR-009), the backend accepts the socket without a token.
 - The backend accepts the handshake only from the allowed CORS origins, whether the token check is on or off.
 - The backend sends a message when a request starts waiting for a decision and when it stops waiting. Decisions go back over the REST API.
+  The message contains no data ([API ADR-015](./api.md#adr-015-the-api-serves-the-data-sockets-hint-to-updates)).
 
 **Rationale:** A browser cannot set headers on a WebSocket handshake, and a token in the URL ends up in logs and history. The first message
 keeps it out of both, and ADR-007 allows a message the page sends itself. CORS does not cover WebSockets, so the origin check is
@@ -438,23 +455,30 @@ handed over. A program on the backend's port never receives the token, and a pro
 
 - OpenAPI cannot describe a WebSocket, so the specs do not list it. It is TraQuity's internal channel.
 - The page's content security policy adds the socket's exact `wss://` address (ADR-004) and no `ws://` address.
-- TraQuity reconnects when the socket drops and loads the requests still waiting.
+- TraQuity reconnects when the socket drops. Messages sent in the meantime are lost.
 - Third-party apps are unable to use the socket.
 
-## ADR-014: Images from the backend are fetched with the token, never linked by address
+## ADR-014: Electron adds the token to the requests for logos
 
 **Status:** ACCEPTED
 
 **Context:** TraQuity shows security and portfolio logos by pointing an image element at the backend's address. An image element cannot
 send a header.
 
-**Decision:** TraQuity fetches every image from the backend through the generated clients, which send the token, and shows it from a local
-object address. The slice holding the entities keeps one object address per logo, fetches each logo once per run, and replaces and frees
-the address when the logo changes.
+**Decision:** Electron's main process adds the token to the requests image elements send for logos. It covers the two logo addresses of the
+backend only. Every other request gets its token from the generated clients.
 
-**Rationale:** Exempting the logo operations from the token check would let any program list which securities and portfolios exist.
+**Rationale:**
 
-**Consequences, accepted:** The content security policy needs no image source for the backend anymore.
+- Exempting the logo operations from the token check would let any program list which securities and portfolios exist.
+- The main process receives the token from the backend anyway (ADR-008).
+- Fetching every logo through the generated clients takes a cache of object addresses per entity, which the app has to fill, replace and
+  free itself.
+
+**Consequences, accepted:**
+
+- The content security policy keeps the backend as an image source.
+- The framed database console can trigger such a request too (ADR-007).
 
 ## ADR-015: The database console listens only while dev mode is on
 

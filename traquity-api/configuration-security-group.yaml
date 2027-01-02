@@ -4,8 +4,11 @@ info:
   description: The API definitions for grouping securities that are to be treated as one holding
   version: 1.0.0
 servers:
-  - url: 'http://localhost:23726'
-    description: Locally serving the API
+  - url: 'https://127.0.0.1:23726'
+    description: The TraQuity backend
+
+security:
+  - bearerToken: []
 
 paths:
   /config/security-groups:
@@ -110,15 +113,18 @@ paths:
           description: No security group with the given ID exists
 
 components:
+  securitySchemes:
+    bearerToken:
+      type: http
+      scheme: bearer
+
   responses:
     Unauthorized:
       description: |
-        The request carried no valid credentials, or credentials the server rejected. A deployment that does not authenticate never
-        answers this, and a caller must not treat its absence as a promise that the endpoint is open.
+        The request's token is missing, unknown or expired.
     Forbidden:
       description: |
-        The caller is authenticated but not permitted to perform this operation - a read-only registration issuing a write, for
-        instance. A deployment that does not authorize never answers this.
+        The operation is outside the permissions of the request's token.
 
   schemas:
     Id:

@@ -1,4 +1,4 @@
-import {AuthState} from '../../../../bridge/startup-bridge.type';
+import {AuthState, BackendStartFailure} from '../../../../bridge/startup-bridge.type';
 import {StartupPhase} from '../startup.store';
 
 /**
@@ -19,9 +19,13 @@ export function startupRouteFor(phase: StartupPhase): string | null {
 }
 
 /**
- * A pending database (no record yet) goes back to the unlock screen, while a verified `scrypt` entry or a `passwordless` database goes to
- * the configuration screen.
+ * Returns the phase that follows a failed start. This is `unlock` for a `pending` database whose start failed as `unreachable`. Every other
+ * combination leads to `configure`.
+ *
+ * @param startedFrom the auth state of the database when the start began
+ * @param failure the reason the start failed
+ * @returns the phase to enter
  */
-export function phaseAfterFailedStart(startedFrom: AuthState): StartupPhase {
-  return startedFrom === 'pending' ? 'unlock' : 'configure';
+export function phaseAfterFailedStart(startedFrom: AuthState, failure: BackendStartFailure): StartupPhase {
+  return startedFrom === 'pending' && failure === 'unreachable' ? 'unlock' : 'configure';
 }

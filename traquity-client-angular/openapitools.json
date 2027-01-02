@@ -70,6 +70,12 @@
         "output": "src/gen/api/security",
         "inputSpec": "../traquity-api/security.yaml",
         "config": "api/openapi-config.json"
+      },
+      "traquity-third-party-access": {
+        "generatorName": "typescript-angular",
+        "output": "src/gen/api/third-party-access",
+        "inputSpec": "../traquity-api/third-party-access.yaml",
+        "config": "api/openapi-config.json"
       }
     }
   }

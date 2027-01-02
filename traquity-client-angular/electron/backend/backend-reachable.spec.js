@@ -4,7 +4,10 @@ const {createBackendReachability} = require('./backend-reachable.js');
 /** @import {BackendReachability, BackendReachabilityOptions, SpawnedProcess} from './backend-reachable.js' */
 
 describe('backendReachability', () => {
-  const fetchPid = jest.fn(async () => true);
+  const certificate = '-----BEGIN CERTIFICATE-----';
+  const token = 'token';
+
+  const fetchPid = jest.fn(/** @type {BackendReachabilityOptions['fetchPid']} */ (async (_certificate, _token) => true));
   const delay = jest.fn(/** @type {BackendReachabilityOptions['delay']} */ (async (_milliseconds) => {
   }));
 
@@ -27,25 +30,25 @@ describe('backendReachability', () => {
     listeners = new Map();
     child = {on: registerListener};
 
-    reachability = createBackendReachability({fetchPid, delay});
+    reachability = createBackendReachability({fetchPid, delay, log: () => undefined});
   });
 
   it('reports a backend that answers on the first poll as reachable', async () => {
-    await expect(reachability.waitUntilReachable(child)).resolves.toBe(true);
+    await expect(reachability.waitUntilReachable(child, certificate, token)).resolves.toBe(true);
 
     expect(fetchPid).toHaveBeenCalledTimes(1);
-    expect(fetchPid).toHaveBeenCalledWith();
+    expect(fetchPid).toHaveBeenCalledWith(certificate, token);
     expect(delay).not.toHaveBeenCalled();
   });
 
   it('keeps polling until the backend answers', async () => {
     fetchPid.mockResolvedValueOnce(false);
 
-    await expect(reachability.waitUntilReachable(child)).resolves.toBe(true);
+    await expect(reachability.waitUntilReachable(child, certificate, token)).resolves.toBe(true);
 
     expect(fetchPid).toHaveBeenCalledTimes(2);
-    expect(fetchPid).toHaveBeenNthCalledWith(1);
-    expect(fetchPid).toHaveBeenNthCalledWith(2);
+    expect(fetchPid).toHaveBeenNthCalledWith(1, certificate, token);
+    expect(fetchPid).toHaveBeenNthCalledWith(2, certificate, token);
     expect(delay).toHaveBeenCalledTimes(1);
     expect(delay).toHaveBeenCalledWith(pollIntervalMillis);
   });
@@ -53,10 +56,10 @@ describe('backendReachability', () => {
   it('treats a failing poll as not reachable rather than as an error', async () => {
     fetchPid.mockRejectedValueOnce(new Error('connect ECONNREFUSED 127.0.0.1:23726'));
 
-    await expect(reachability.waitUntilReachable(child)).resolves.toBe(true);
+    await expect(reachability.waitUntilReachable(child, certificate, token)).resolves.toBe(true);
 
     expect(fetchPid).toHaveBeenCalledTimes(2);
-    expect(fetchPid).toHaveBeenCalledWith();
+    expect(fetchPid).toHaveBeenCalledWith(certificate, token);
     expect(delay).toHaveBeenCalledTimes(1);
     expect(delay).toHaveBeenCalledWith(pollIntervalMillis);
   });
@@ -67,26 +70,26 @@ describe('backendReachability', () => {
     });
 
     it('reports a child that exits as not reachable and stops polling', async () => {
-      const reachable = reachability.waitUntilReachable(child);
+      const reachable = reachability.waitUntilReachable(child, certificate, token);
       emit('exit');
 
       await expect(reachable).resolves.toBe(false);
 
       await flushPendingWork();
       expect(fetchPid).toHaveBeenCalledTimes(1);
-      expect(fetchPid).toHaveBeenCalledWith();
+      expect(fetchPid).toHaveBeenCalledWith(certificate, token);
       expect(delay).not.toHaveBeenCalled();
     });
 
     it('reports a child that never spawned as not reachable and stops polling', async () => {
-      const reachable = reachability.waitUntilReachable(child);
+      const reachable = reachability.waitUntilReachable(child, certificate, token);
       emit('error');
 
       await expect(reachable).resolves.toBe(false);
 
       await flushPendingWork();
       expect(fetchPid).toHaveBeenCalledTimes(1);
-      expect(fetchPid).toHaveBeenCalledWith();
+      expect(fetchPid).toHaveBeenCalledWith(certificate, token);
       expect(delay).not.toHaveBeenCalled();
     });
 
@@ -97,7 +100,7 @@ describe('backendReachability', () => {
 
       /** @type {string | boolean} */
       let outcome = 'still waiting';
-      void reachability.waitUntilReachable(child).then(reachable => outcome = reachable);
+      void reachability.waitUntilReachable(child, certificate, token).then(reachable => outcome = reachable);
 
       await flushPendingWork();
 

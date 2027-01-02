@@ -68,6 +68,11 @@
         </dependency>
 
         <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-websocket</artifactId>
+        </dependency>
+
+        <dependency>
             <groupId>jakarta.validation</groupId>
             <artifactId>jakarta.validation-api</artifactId>
             <version>4.0.0-M1</version>
@@ -131,6 +136,12 @@
             <groupId>com.h2database</groupId>
             <artifactId>h2</artifactId>
             <version>2.6.260</version>
+        </dependency>
+
+        <dependency>
+            <groupId>org.bouncycastle</groupId>
+            <artifactId>bcpkix-jdk18on</artifactId>
+            <version>1.87</version>
         </dependency>
 
         <dependency>
@@ -432,6 +443,27 @@
                                 </apiPackage>
                                 <modelPackage>de.as.traquity.notification.dividendannouncement.api.model
                                 </modelPackage>
+                            </configOptions>
+                        </configuration>
+                    </execution>
+                    <!-- Generate source code for the Third-Party Access API -->
+                    <execution>
+                        <id>generate-third-party-access-api</id>
+                        <phase>generate-sources</phase>
+                        <goals>
+                            <goal>generate</goal>
+                        </goals>
+                        <configuration>
+                            <inputSpec>
+                                ${project.basedir}/../traquity-api/third-party-access.yaml
+                            </inputSpec>
+                            <generatorName>spring</generatorName>
+                            <configurationFile>
+                                ${project.basedir}/api/openapi-config.json
+                            </configurationFile>
+                            <configOptions>
+                                <apiPackage>de.as.traquity.thirdpartyaccess.api.controller</apiPackage>
+                                <modelPackage>de.as.traquity.thirdpartyaccess.api.model</modelPackage>
                             </configOptions>
                         </configuration>
                     </execution>

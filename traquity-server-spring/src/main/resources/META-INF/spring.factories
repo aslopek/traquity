@@ -1,2 +1,5 @@
 org.springframework.boot.EnvironmentPostProcessor=\
 de.as.traquity.common.startup.StdinPasswordEnvironmentPostProcessor
+org.springframework.context.ApplicationContextInitializer=\
+de.as.traquity.common.tls.ServerIdentityInitializer,\
+de.as.traquity.common.authorization.TraquityTokenInitializer

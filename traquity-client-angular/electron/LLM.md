@@ -196,6 +196,7 @@ The parent `LLM.md`'s testing conventions apply unchanged. Specific to this dire
 - The same config disables the transform that normally hoists `jest.mock()` calls — write the mock call **before** the
   `require` of the module under test, or the module has already captured the real collaborator.
 - The custom-asymmetric-matcher convention applies here too, with its own `testing/` folder standing in for the renderer's.
+- The `satisfies` convention applies here too, written as `toEqual(/** @satisfies {Type} */ ({...}))`.
 - Declare mock functions standalone, assemble them into the declared dependency type, and assert on the standalone bindings —
   a stub typed `any` means the stub and the real dependency have diverged; fix the stub instead.
 - A stub standing in for something asynchronous must model *waiting*, not just resolving immediately — an immediately-resolving

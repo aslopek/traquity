@@ -19,8 +19,11 @@ import {DividendAnnouncementEffects} from '../store/dividend-announcement/divide
 import {dividendAnnouncementReducer} from '../store/dividend-announcement/dividend-announcement.reducer';
 import {NotificationEffects} from '../store/notification/notification.effects';
 import {notificationReducer} from '../store/notification/notification.reducer';
+import {ThirdPartyAccessEffects} from '../store/third-party-access/third-party-access.effects';
+import {thirdPartyAccessReducer} from '../store/third-party-access/third-party-access.reducer';
 import {UpdateEffects} from '../store/update/update.effects';
 import {updateReducer} from '../store/update/update.reducer';
+import {apiProviders, backendSocketProvider} from './api.providers';
 import {routes} from './app.routes';
 import {initializeStartup} from './startup/startup.initializer';
 import {BarChart, LineChart, PieChart} from 'echarts/charts';
@@ -35,6 +38,7 @@ import {
   notificationSlice,
   portfolioSlice,
   securitySlice,
+  thirdPartyAccessSlice,
   updateSlice,
 } from '../store/app.state';
 import {securityReducer} from '../store/security/security.reducer';
@@ -68,6 +72,8 @@ export const appConfig: ApplicationConfig = {
   providers: [
     provideRouter(routes),
     provideHttpClient(withXhr()),
+    ...apiProviders,
+    backendSocketProvider,
     provideEchartsCore({echarts}),
     provideStore({
       [aiSlice]: aiReducer,
@@ -76,6 +82,7 @@ export const appConfig: ApplicationConfig = {
       [dividendAnnouncementSlice]: dividendAnnouncementReducer,
       [notificationSlice]: notificationReducer,
       [securitySlice]: securityReducer,
+      [thirdPartyAccessSlice]: thirdPartyAccessReducer,
       [updateSlice]: updateReducer,
     }),
     provideEffects(
@@ -85,6 +92,7 @@ export const appConfig: ApplicationConfig = {
       DividendAnnouncementEffects,
       NotificationEffects,
       SecurityEffects,
+      ThirdPartyAccessEffects,
       UpdateEffects),
     importProvidersFrom(MatNativeDateModule),
     TqDatePipe,

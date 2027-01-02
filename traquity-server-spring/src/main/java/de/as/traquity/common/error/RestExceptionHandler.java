@@ -24,6 +24,11 @@ class RestExceptionHandler {
     return ResponseEntity.status(HttpStatus.CONFLICT).build();
   }
 
+  @ExceptionHandler(ForbiddenException.class)
+  public ResponseEntity<Void> handleForbiddenException() {
+    return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+  }
+
   @ExceptionHandler(InternalServerErrorException.class)
   public ResponseEntity<Void> handleInternalServerErrorException() {
     return ResponseEntity.internalServerError().build();
@@ -32,6 +37,11 @@ class RestExceptionHandler {
   @ExceptionHandler(NotFoundException.class)
   public ResponseEntity<Void> handleNotFoundException() {
     return ResponseEntity.notFound().build();
+  }
+
+  @ExceptionHandler(UnauthorizedException.class)
+  public ResponseEntity<Void> handleUnauthorizedException() {
+    return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
   }
 
   @ExceptionHandler(UnprocessableEntityException.class)

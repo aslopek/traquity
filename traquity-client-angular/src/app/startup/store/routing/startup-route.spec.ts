@@ -21,14 +21,18 @@ describe('startupRouteFor', (): void => {
 
 describe('phaseAfterFailedStart', (): void => {
   it('returns unlock for a pending database', (): void => {
-    expect(phaseAfterFailedStart('pending')).toBe('unlock');
+    expect(phaseAfterFailedStart('pending', 'unreachable')).toBe('unlock');
+  });
+
+  it('returns configure for a pending database whose start failed as invalid-handover', (): void => {
+    expect(phaseAfterFailedStart('pending', 'invalid-handover')).toBe('configure');
   });
 
   it('returns configure for a scrypt database', (): void => {
-    expect(phaseAfterFailedStart('scrypt')).toBe('configure');
+    expect(phaseAfterFailedStart('scrypt', 'unreachable')).toBe('configure');
   });
 
   it('returns configure for a passwordless database', (): void => {
-    expect(phaseAfterFailedStart('passwordless')).toBe('configure');
+    expect(phaseAfterFailedStart('passwordless', 'unreachable')).toBe('configure');
   });
 });
