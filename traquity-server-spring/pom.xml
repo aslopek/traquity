@@ -26,7 +26,7 @@
         <application.version>${project.version}</application.version>
         <spring-boot.version>${project.parent.version}</spring-boot.version>
         <lombok.version>1.18.48</lombok.version>
-        <mapstruct.version>1.6.3</mapstruct.version>
+        <mapstruct.version>1.7.0</mapstruct.version>
     </properties>
 
     <dependencies>
@@ -200,7 +200,7 @@
             <plugin>
                 <groupId>org.openapitools</groupId>
                 <artifactId>openapi-generator-maven-plugin</artifactId>
-                <version>7.28.0</version>
+                <version>7.29.0</version>
                 <executions>
                     <!-- Generate source code for the Admin API -->
                     <execution>
